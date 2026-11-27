@@ -15,10 +15,11 @@
 | 椭圆型 · 势场与平衡 | 调和函数：矩形与长方体 | `Δu=0`；Strauss 6.1–6.2、分离变量、边界模态衰减和最大值原理；需联网加载 3D 与公式库 | [打开交互页](topics/laplace-rectangles-cuboids/index.html) · [说明](topics/laplace-rectangles-cuboids/README.md) |
 | 椭圆型 · 势场与平衡 | 调和函数：从边界到内部 | `Δu=0`；Poisson 公式、平均值性质、强最大值原理、Green 恒等式与能量 | [打开交互页](topics/harmonic-functions/index.html) · [说明](topics/harmonic-functions/README.md) |
 | 椭圆型 · 势场与平衡 | Hopf 最大值原理 | `Δu ≥ 0`；边界点引理、障碍函数与外法向导数 | [打开交互页](topics/hopf-maximum-principle/index.html) · [说明](topics/hopf-maximum-principle/README.md) |
+| 非线性与耦合 | Burgers 方程：激波形成与粘性平滑 | `uₜ+uuₓ=νuₓₓ`；特征线交叠、Cole–Hopf 激波、有限体积网格收敛 | [打开交互页](topics/burgers-equation/index.html) · [说明](topics/burgers-equation/README.md) |
 | 分析工具 · 级数与收敛 | 幂级数同径图解 | `Σaₙzⁿ` 与其逐项积分、逐项求导的收敛半径相同；比值判别法、水墨风格交互图；需联网加载公式库与字体 | [打开交互页](topics/power-series-radius/index.html) · [说明](topics/power-series-radius/README.md) |
 | 分析工具 · 级数与收敛 | 傅里叶级数：部分和与 Gibbs 现象 | 正弦／余弦／完整级数与延拓；Gibbs 超调、Fejér 平均、系数衰减与光滑性、Parseval | [打开交互页](topics/fourier-series/index.html) · [说明](topics/fourier-series/README.md) |
 
-目前收录 9 个专题。后续可按**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**继续扩展；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
+目前收录 10 个专题。后续可按**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**继续扩展；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
 
 ## 仓库结构
 
@@ -27,6 +28,11 @@ pde-visualization/
 ├── index.html                         # 全部专题的分类入口
 ├── README.md                          # 专题索引与新增规则
 └── topics/
+    ├── burgers-equation/
+    │   ├── index.html                 # Burgers 方程单文件交互页（离线）
+    │   ├── preview.png
+    │   ├── README.md
+    │   └── source/                    # 数学与结构验证脚本
     ├── damped-wave/
     │   ├── index.html                 # 可离线打开的单文件交互页
     │   ├── preview.png                # 专题预览图
@@ -90,3 +96,4 @@ Maxwell 与 Euler 专题已通过 47 项数值检查、重建及单文件结构�
 热方程专题已通过 15 项数值检查，见其 [验证脚本](topics/heat-equation/source/verify.cjs)。
 波动方程 d'Alembert 专题已通过 12 项数值检查，见其 [验证脚本](topics/wave-dalembert/source/verify.cjs)。
 傅里叶级数专题已通过 13 项数值检查，见其 [验证脚本](topics/fourier-series/source/verify.cjs)。
+Burgers 方程专题已通过 22 项数学与结构检查，见其 [验证脚本](topics/burgers-equation/source/verify.cjs)。

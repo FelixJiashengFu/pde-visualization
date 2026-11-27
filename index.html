@@ -109,7 +109,7 @@
       <h1 id="page-title">让偏微分方程<br><em>动起来。</em></h1>
       <p class="lead">按方程类型整理交互实验、数学说明和数值验证。每个专题都可独立打开；需要在线依赖的专题会明确标注。</p>
       <div class="stats" aria-label="专题概况">
-        <span class="stat"><strong id="topic-count">9</strong> 个已收录专题</span>
+        <span class="stat"><strong id="topic-count">10</strong> 个已收录专题</span>
         <span class="stat">5 个分类方向</span>
         <span class="stat">单文件 · 可独立打开</span>
       </div>
@@ -241,10 +241,23 @@
     </section>
 
     <section class="group" id="nonlinear" aria-labelledby="nonlinear-title">
-      <div class="group-head"><h3 id="nonlinear-title">非线性与耦合</h3><span class="group-count">0 个专题</span></div>
+      <div class="group-head"><h3 id="nonlinear-title">非线性与耦合</h3><span class="group-count">1 个专题</span></div>
       <p class="group-description">多个机制相互作用时的涌现结构。</p>
-      <div class="cards"></div>
-      <div class="empty-category">专题待加入</div>
+      <div class="cards">
+        <article class="card" data-search="Burgers 伯格 非线性 耦合 激波 冲击波 特征线 交叠 粘性 扩散 Cole-Hopf 科尔霍普 Godunov 有限体积 守恒律 shock viscosity">
+          <img src="topics/burgers-equation/preview.png" alt="Burgers 方程特征线交叠、粘性激波剖面与网格收敛图的页面预览" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>Burgers 方程：激波形成与粘性平滑</h4>
+            <p class="equation">uₜ + uuₓ = νuₓₓ · 特征线 · Cole–Hopf</p>
+            <p>看压缩初值的特征线如何交叠，用 Cole–Hopf 变换得到移动激波，再比较三个网格的有限体积解与精确剖面。</p>
+            <div class="links">
+              <a href="topics/burgers-equation/index.html">打开专题 →</a>
+              <a href="topics/burgers-equation/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="group" id="analysis" aria-labelledby="analysis-title">

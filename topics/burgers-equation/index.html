@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="Burgers 方程交互可视化：特征线交叠与激波形成、Cole–Hopf 粘性激波、有限体积网格收敛。">
+<title>Burgers 方程｜激波如何形成</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:55px 0 32px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(2rem,4.8vw,3.6rem);line-height:1.12;letter-spacing:-.035em;margin:12px 0}.hero p{max-width:840px;color:var(--soft);font-size:1.07rem;margin:0}.hero .sub{margin-top:12px;color:var(--muted);font-size:.92rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#121c34;color:var(--soft);font-size:.86rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}h3{font-size:1.1rem}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.short{height:280px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+@media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.short{height:250px}.hero{padding:38px 0 22px}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="eyebrow">Burgers equation · 非线性与耦合</div>
+  <h1>Burgers 方程：<br>激波如何从光滑初值长出来</h1>
+  <p>无粘时，每个点沿自己的速度前进；后方的快波追上慢波，特征线交叠，古典解失效。加入粘性后，交叠被抹成有限宽度的激波。本页把这三件事放在同一套坐标里。</p>
+  <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、速度、时间和粘性系数都是无量纲教学单位。</p>
+  <nav class="nav" aria-label="页内导航">
+    <a href="#problem">方程与结论</a><a href="#exp1">实验一 · 特征线</a><a href="#exp2">实验二 · 粘性激波</a><a href="#exp3">实验三 · 网格收敛</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
+  </nav>
+</header>
+<main class="wrap">
+<section id="problem">
+  <div class="section-kicker">Problem</div>
+  <h2>同一个输运机制，两种激波图像</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>无粘 Burgers 方程</h3>
+      <div class="eq">u<sub>t</sub> + u u<sub>x</sub> = 0,&nbsp;&nbsp; u(x,0)=u<sub>0</sub>(x)</div>
+      <p class="symbol-note"><b>读法：</b>“u 对时间的变化率，加上 u 乘 u 对位置的变化率，等于零”。<b>u(x,t)</b> 可看作速度场；非线性项 <b>uu<sub>x</sub></b> 意味着波速依赖波自身的振幅。</p>
+      <div class="eq">dx/dt = u(x,t),&nbsp;&nbsp; du/dt = 0</div>
+      <p class="symbol-note">沿特征线，位置按速度 u 前进，而 u 保持不变。从初始标记 ξ 出发：<b>x = ξ + t u₀(ξ)</b>，<b>u(x,t)=u₀(ξ)</b>。</p>
+    </div>
+    <div class="card">
+      <h3>有粘 Burgers 方程</h3>
+      <div class="eq">u<sub>t</sub> + u u<sub>x</sub> = ν u<sub>xx</sub>,&nbsp;&nbsp; ν&gt;0</div>
+      <p class="symbol-note"><b>ν</b> 是粘性系数；右侧二阶扩散把陡峭梯度抹平。它不是外加的“数值 smoothing”，而是方程本身的一项。</p>
+      <div class="eq">φ<sub>t</sub>=νφ<sub>xx</sub>,&nbsp;&nbsp; u=−2ν <span class="frac"><span>φ<sub>x</sub></span><span>φ</span></span></div>
+      <p class="symbol-note"><b>Cole–Hopf 变换</b>把非线性 Burgers 方程变成线性热方程。对阶梯初值，变换后的解可以直接积分，得到实验二的双曲正切剖面。</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（交叠）：</strong>特征映射 X(ξ)=ξ+t u₀(ξ) 的导数为 1+t u₀′(ξ)。它首次降到 0 时，古典解开始失效。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（激波速度）：</strong>对守恒形式 u<sub>t</sub>+(u²/2)<sub>x</sub>=0，跨激波的 Rankine–Hugoniot 条件给出 s=(u<sub>L</sub>+u<sub>R</sub>)/2。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（粘性）：</strong>压缩阶梯 u<sub>L</sub>&gt;u<sub>R</sub> 形成移动激波，宽度尺度 δ=4ν/(u<sub>L</sub>−u<sub>R</sub>)；ν→0 时回到间断。</div></div>
+  </div>
+</section>
+
+<section id="exp1">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：特征线交叠——古典解在哪里失效</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="b1-profile">初始速度 u₀(x)</label><select id="b1-profile"><option value="compression">压缩正弦 −sin x</option><option value="asymmetric">非对称压缩 −sin x−0.35sin 2x</option><option value="expansion">线性稀疏 x/π</option></select></div>
+      <div class="control range"><label for="b1-time">时间 t <output id="b1-time-o">0.45</output></label><input id="b1-time" type="range" min="0" max="1.4" step="0.01" value="0.45"></div>
+      <div class="control range"><label for="b1-xi">追踪初始标记 ξ <output id="b1-xi-o">−1.10</output></label><input id="b1-xi" type="range" min="-4.2" max="4.2" step="0.01" value="-1.1"></div>
+      <div class="btns"><button id="b1-play">▶ 播放</button><button class="ghost" id="b1-reset">重置</button></div>
+      <p class="hint">左图的参数曲线由所有 ξ 参数化；交叠后同一 x 会对应多个 u，这正是古典解失效的直观表现。右图金线是当前时刻，粉色线追踪选中的 ξ。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>u–x 平面上的特征映射</h3><span>参数点 (ξ+t u₀(ξ), u₀(ξ))</span></div>
+        <canvas id="b1-u" class="plot" role="img" aria-label="Burgers 方程特征线在 u-x 平面上的参数曲线"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>当前特征映射</span><span style="color:#cbd5e1"><i class="swatch dash"></i>初值 u₀(x)</span><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>选中的 (x,u)</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>x–t 平面上的特征线</h3><span>每条线满足 x=ξ+t u₀(ξ)</span></div>
+        <canvas id="b1-xt" class="plot" role="img" aria-label="Burgers 方程特征线及当前时刻"></canvas>
+        <div class="legend"><span style="color:#8fa8cf"><i class="swatch" style="background:#8fa8cf"></i>不同 ξ 的特征线</span><span><i class="swatch" style="background:var(--pink)"></i>选中的 ξ</span><span><i class="swatch" style="background:var(--gold)"></i>当前 t</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">最早交叠时刻 t*</span><strong id="b1-r-ts">—</strong></div>
+      <div class="metric"><span class="metric-label">当前最小映射斜率</span><strong id="b1-r-slope">—</strong></div>
+      <div class="metric"><span class="metric-label">选中特征线位置 x</span><strong id="b1-r-x">—</strong></div>
+      <div class="metric"><span class="metric-label">沿特征线速度 u</span><strong id="b1-r-speed">—</strong></div>
+    </div>
+    <div class="status" id="b1-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="exp2">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：Cole–Hopf——粘性把交叠抹成激波</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="b2-preset">两侧初值 (uL,uR)</label><select id="b2-preset"><option value="strong">强压缩：1.5 → −0.5</option><option value="weak">弱压缩：0.8 → −0.2</option><option value="fast">快速移动：1.2 → 0.2</option></select></div>
+      <div class="control range"><label for="b2-nu">粘性系数 ν（对数刻度） <output id="b2-nu-o">0.050</output></label><input id="b2-nu" type="range" min="-2.3" max="-0.3" step="0.01" value="-1.3"></div>
+      <div class="control range"><label for="b2-time">时间 t <output id="b2-time-o">0.50</output></label><input id="b2-time" type="range" min="0" max="1.2" step="0.01" value="0.5"></div>
+      <div class="btns"><button id="b2-play">▶ 播放</button><button class="ghost" id="b2-reset">重置</button></div>
+      <p class="hint">ν 越小，剖面越陡。t=0 显示原始阶梯；任意 t&gt;0 显示由该阶梯初值生成的精确粘性剖面。势函数图略去只依赖 t 的正因子。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>速度剖面 u(x,t)</h3><span>横轴 x∈[−5,5]；虚线为 t=0 阶梯</span></div>
+        <canvas id="b2-u" class="plot" role="img" aria-label="粘性 Burgers 方程的精确激波剖面"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>精确 u(x,t)</span><span style="color:#cbd5e1"><i class="swatch dash"></i>初值阶梯</span><span><i class="swatch" style="background:var(--pink)"></i>激波位置 x=st</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>Cole–Hopf 势函数 φ</h3><span>归一化到 max φ=1；u=−2ν ∂x log φ</span></div>
+        <canvas id="b2-phi" class="plot" role="img" aria-label="归一化 Cole-Hopf 势函数"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>φ(x,t)/max φ</span><span><i class="swatch" style="background:var(--violet)"></i>∂x log φ（缩放）</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">激波速度 s=(uL+uR)/2</span><strong id="b2-r-speed">—</strong></div>
+      <div class="metric"><span class="metric-label">过渡尺度 δ=4ν/(uL−uR)</span><strong id="b2-r-width">—</strong></div>
+      <div class="metric"><span class="metric-label">max |uₓ|</span><strong id="b2-r-grad">—</strong></div>
+      <div class="metric"><span class="metric-label">当前粘性 ν</span><strong id="b2-r-nu">—</strong></div>
+    </div>
+    <div class="status" id="b2-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="exp3">
+  <div class="section-kicker">Experiment 3</div>
+  <h2>实验三：有限体积——比较三个网格与精确解</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control range"><label for="b3-nu">粘性系数 ν <output id="b3-nu-o">0.050</output></label><input id="b3-nu" type="range" min="0.005" max="0.2" step="0.005" value="0.05"></div>
+      <div class="control range"><label for="b3-time">时间 t <output id="b3-time-o">0.70</output></label><input id="b3-time" type="range" min="0.05" max="1.2" step="0.01" value="0.7"></div>
+      <div class="btns"><button id="b3-play">▶ 播放</button><button class="ghost" id="b3-reset">重置</button></div>
+      <p class="hint">固定 uL=1.5、uR=−0.5，区域 [−5,5]。三条数值曲线使用 Godunov 通量加中心粘性通量，时间步同时满足对流 CFL≤0.45 与扩散约束。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>三个网格与精确解</h3><span>N=40 / 80 / 160 个单元</span></div>
+        <canvas id="b3-u" class="plot" role="img" aria-label="不同网格的有限体积解与精确激波剖面"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>N=40</span><span><i class="swatch" style="background:var(--cyan)"></i>N=80</span><span><i class="swatch" style="background:var(--gold)"></i>N=160</span><span style="color:#cbd5e1"><i class="swatch dash"></i>精确解</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>L¹ 误差 vs 网格数 N</h3><span>双对数坐标；灰线为 N⁻¹ 参考</span></div>
+        <canvas id="b3-err" class="plot" role="img" aria-label="有限体积解的 L1 误差网格收敛图"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>当前误差</span><span style="color:#cbd5e1"><i class="swatch dash"></i>一阶参考 N⁻¹</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">L¹ 误差 · N=40</span><strong id="b3-r-e40">—</strong></div>
+      <div class="metric"><span class="metric-label">L¹ 误差 · N=80</span><strong id="b3-r-e80">—</strong></div>
+      <div class="metric"><span class="metric-label">L¹ 误差 · N=160</span><strong id="b3-r-e160">—</strong></div>
+      <div class="metric"><span class="metric-label">观测阶数 log₂(e₄₀/e₈₀)</span><strong id="b3-r-order">—</strong></div>
+    </div>
+    <div class="status" id="b3-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="derivation">
+  <div class="section-kicker">Derivation</div>
+  <h2>从方程到图：六个要点</h2>
+  <div class="steps">
+    <div class="card step"><span class="step-num">1</span><h3>守恒形式</h3><p>因为 u u<sub>x</sub>=(u²/2)<sub>x</sub>，无粘 Burgers 方程可写成 u<sub>t</sub>+f(u)<sub>x</sub>=0，其中 f(u)=u²/2。非线性输运与守恒律由此连在一起。</p></div>
+    <div class="card step"><span class="step-num">2</span><h3>特征线</h3><p>在光滑区域沿 dx/dt=u 求导：du/dt=u<sub>t</sub>+u u<sub>x</sub>=0。因此 u 沿特征线不变，初始标记 ξ 满足 x=ξ+t u₀(ξ)。要恢复 u(x,t)，只需反解这个方程。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>首次交叠</h3><p>X′(ξ)=1+t u₀′(ξ)。若 min u₀′=−m&lt;0，则 t*=1/m。对 u₀=−sin x，m=1，所以 t*=1；非对称预设的最小导数为 −1.7，所以 t*=1/1.7。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>熵激波</h3><p>交叠后参数曲线出现多个 u 对应同一 x，古典解不存在。守恒律的弱解用 Rankine–Hugoniot 条件 s[u]=[f]，对 Burgers 得 s=(u<sub>L</sub>+u<sub>R</sub>)/2；还需熵条件排除非物理分支。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>Cole–Hopf</h3><p>令 u=−2ν φ<sub>x</sub>/φ，代入有粘方程可化为 φ<sub>t</sub>=νφ<sub>xx</sub>。对压缩阶梯，积分 ∂<sub>x</sub>log φ=−u/(2ν) 得 φ∝e<sup>−stx/(2ν)</sup> cosh((u<sub>L</sub>−u<sub>R</sub>)(x−st)/(4ν))，再求导就得到双曲正切。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>有限体积</h3><p>把区域分成 N 个单元，用 Godunov 数值通量近似 f(u)=u²/2，再加中心扩散通量 −ν(u<sub>R</sub>−u<sub>L</sub>)/Δx。守恒更新为 u<sub>i</sub><sup>n+1</sup>=u<sub>i</sub><sup>n</sup>−(Δt/Δx)(F<sub>i+1/2</sub>−F<sub>i−1/2</sub>)。</p></div>
+  </div>
+</section>
+
+<section id="symbols">
+  <div class="section-kicker">Symbols</div>
+  <h2>数学符号速查表</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>符号</th><th>读法</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>u(x,t), u₀(x)</td><td>速度场；初始速度</td><td>本页用速度场演示非线性输运；u₀ 是 t=0 的剖面。</td></tr>
+      <tr><td>ξ</td><td>初始标记</td><td>跟随时，可理解为流体质点的初始位置。</td></tr>
+      <tr><td>X(ξ,t)</td><td>特征映射</td><td>X=ξ+t u₀(ξ)；X′≤0 表示不同特征线开始交叉。</td></tr>
+      <tr><td>t*</td><td>最早交叠时刻</td><td>t*=−1/min u₀′（当 min u₀′&lt;0）；否则不形成古典激波。</td></tr>
+      <tr><td>uL, uR, s</td><td>左状态、右状态、激波速度</td><td>s=(uL+uR)/2；压缩激波要求 uL&gt;uR。</td></tr>
+      <tr><td>ν, δ</td><td>粘性系数、过渡尺度</td><td>δ=4ν/(uL−uR) 是双曲正切的自变量尺度，不等于固定的 10%–90% 宽度。</td></tr>
+      <tr><td>φ</td><td>Cole–Hopf 势函数</td><td>φ<sub>t</sub>=νφ<sub>xx</sub>，且 u=−2ν φ<sub>x</sub>/φ；φ 只确定到正因子。</td></tr>
+      <tr><td>Δx, Δt, CFL</td><td>网格与时间步长</td><td>本页有限体积格式采用 CFL=max|u|Δt/Δx≤0.45。</td></tr>
+      <tr><td>F<sub>i+1/2</sub></td><td>界面数值通量</td><td>Godunov 对流通量加中心扩散通量，跨单元界面守恒更新。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="limits">
+  <div class="section-kicker">Scope</div>
+  <h2>限制与小结</h2>
+  <div class="card">
+    <ul class="limit-list">
+      <li><b>古典解 vs 弱解：</b>实验一只展示特征线交叠前的古典解和交叠后的多值参数曲线；t≥t* 后没有把它误画成单值解。熵弱解需要用激波或稀疏波拼接，本页不实现完整 Riemann 求解器。</li>
+      <li><b>精确 vs 数值：</b>实验二的双曲正切和 Cole–Hopf 势函数是解析结论；t=0 保留原始阶梯。实验三是有限体积数值近似，误差在单元中心与精确解比较。</li>
+      <li><b>阶梯初值：</b>实验二、三针对压缩阶梯 uL&gt;uR。若 uL&lt;uR，无粘极限是稀疏波而不是移动激波，不能直接套用本页的激波公式。</li>
+      <li><b>边界：</b>有限体积实验在 [−5,5] 使用固定的两侧状态作为 ghost cell；计算时间内激波没有碰到边界，因此可将其与无穷直线上的精确解比较。</li>
+      <li><b>稳定性：</b>Godunov 通量加中心扩散是本教学格式；更一般的问题可能需要通量限制器、隐式扩散或专用边界条件。</li>
+    </ul>
+    <div class="conclusion"><strong>一句话：</strong>Burgers 方程把“波速依赖振幅”这件事直接画出来：压缩让特征线相撞，粘性把相撞处抹成激波，而守恒的有限体积格式让计算机也能稳定地追踪它。</div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · Burgers 方程专题。验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+const BurgersCore=(()=>{
+  const PI=Math.PI;
+  const presets={
+    compression:{f:x=>-Math.sin(x),df:x=>-Math.cos(x)},
+    asymmetric:{f:x=>-Math.sin(x)-0.35*Math.sin(2*x),df:x=>-Math.cos(x)-0.7*Math.cos(2*x)},
+    expansion:{f:x=>x/PI,df:x=>1/PI}
+  };
+  function charX(f,xi,t){return xi+t*f(xi)}
+  function charSlope(df,xi,t){return 1+t*df(xi)}
+  function shockTime(p){
+    const n=8192,lo=-4*PI,hi=4*PI,step=(hi-lo)/n;
+    let bestXi=0,best=Infinity;
+    for(let i=0;i<=n;i++){const xi=lo+i*step,d=p.df(xi);if(d<best){best=d;bestXi=xi}}
+    let a=bestXi-step,b=bestXi+step;
+    const ratio=(Math.sqrt(5)-1)/2;
+    let c=b-ratio*(b-a),d=a+ratio*(b-a),fc=p.df(c),fd=p.df(d);
+    for(let i=0;i<70;i++){if(fc<fd){b=d;d=c;fd=fc;c=b-ratio*(b-a);fc=p.df(c)}else{a=c;c=d;fc=fd;d=a+ratio*(b-a);fd=p.df(d)}}
+    const minimum=Math.min(fc,fd,p.df((a+b)/2));
+    return minimum<0?-1/minimum:Infinity;
+  }
+  function classicalAt(p,x,t){
+    const ts=shockTime(p);
+    if(t>=ts)return null;
+    let lo=x-4*t-4,hi=x+4*t+4;
+    while(charX(p.f,lo,t)>x)lo*=2;
+    while(charX(p.f,hi,t)<x)hi*=2;
+    for(let i=0;i<80;i++){const mid=(lo+hi)/2;if(charX(p.f,mid,t)<x)lo=mid;else hi=mid}
+    const xi=(lo+hi)/2;
+    return{xi,u:p.f(xi)};
+  }
+  function exactViscous(x,t,nu,uL,uR){
+    if(t<=0)return x<0?uL:(x>0?uR:(uL+uR)/2);
+    const c=(uL+uR)/2,A=uL-uR,z=x-c*t;
+    return c-A/2*Math.tanh(A*z/(4*nu));
+  }
+  function logCosh(y){const a=Math.abs(y);return a+Math.log1p(Math.exp(-2*a))-Math.LN2}
+  function logColeHopf(x,t,nu,uL,uR){
+    if(t<=0)return x<0?-uL*x/(2*nu):(x>0?-uR*x/(2*nu):0);
+    const c=(uL+uR)/2,A=uL-uR,z=x-c*t;
+    return -c*z/(2*nu)+logCosh(A*z/(4*nu));
+  }
+  function coleHopfLogDerivative(x,t,nu,uL,uR){
+    if(t<=0)return x<0?-uL/(2*nu):(x>0?-uR/(2*nu):-(uL+uR)/(4*nu));
+    const c=(uL+uR)/2,A=uL-uR,z=x-c*t;
+    return -c/(2*nu)+A/(4*nu)*Math.tanh(A*z/(4*nu));
+  }
+  function normalizedColeHopf(count,t,nu,uL,uR,L=5){
+    const logs=new Float64Array(count);let max=-Infinity;
+    for(let i=0;i<count;i++){const x=-L+2*L*i/(count-1),v=logColeHopf(x,t,nu,uL,uR);logs[i]=v;if(v>max)max=v}
+    const values=new Float64Array(count);for(let i=0;i<count;i++)values[i]=Math.exp(logs[i]-max);return values;
+  }
+  function godunovFlux(uL,uR){
+    if(uL>uR)return uL+uR>=0?0.5*uL*uL:0.5*uR*uR;
+    if(uL<=0&&uR>=0)return 0;
+    return uL>=0?0.5*uL*uL:0.5*uR*uR;
+  }
+  function fvStep(u,dx,dt,nu,uL,uR){
+    const n=u.length,flux=new Float64Array(n+1);
+    for(let i=0;i<=n;i++){const left=i===0?uL:u[i-1],right=i===n?uR:u[i];flux[i]=godunovFlux(left,right)-nu*(right-left)/dx}
+    const next=new Float64Array(n);
+    for(let i=0;i<n;i++)next[i]=u[i]-dt/dx*(flux[i+1]-flux[i]);
+    return next;
+  }
+  function solveViscous({N=80,nu=0.05,uL=1.5,uR=-0.5,t=0.7,L=5}){
+    const dx=2*L/N,x=new Float64Array(N);let u=new Float64Array(N);
+    for(let i=0;i<N;i++){x[i]=-L+(i+0.5)*dx;u[i]=x[i]<0?uL:uR}
+    const maxSpeed=Math.max(Math.abs(uL),Math.abs(uR),1);
+    const dtMax=Math.min(0.45*dx/maxSpeed,nu>0?0.4*dx*dx/nu:Infinity,nu>0?0.9*dx*dx/(maxSpeed*dx+2*nu):Infinity);
+    let time=0,steps=0,lastDt=dtMax;
+    while(time<t-1e-14){const dt=Math.min(dtMax,t-time);u=fvStep(u,dx,dt,nu,uL,uR);time+=dt;lastDt=dt;steps++}
+    return{x,u,t:time,steps,dt:lastDt,cfl:maxSpeed*lastDt/dx};
+  }
+  function l1Error(result,nu,uL,uR){
+    let sum=0;for(let i=0;i<result.u.length;i++)sum+=Math.abs(result.u[i]-exactViscous(result.x[i],result.t,nu,uL,uR));return sum/result.u.length;
+  }
+  return{presets,charX,charSlope,shockTime,classicalAt,exactViscous,logColeHopf,coleHopfLogDerivative,normalizedColeHopf,godunovFlux,fvStep,solveViscous,l1Error};
+})();
+</script>
+<script>
+const B=BurgersCore;
+const C={bg:'#0a0e27',grid:'rgba(120,145,190,.13)',axis:'#5b6f93',tick:'#9fb0cc',text:'#dfe8f7',cyan:'#2dd4bf',pink:'#ec4899',gold:'#fbbf24',violet:'#a78bfa',blue:'#77a6ff',orange:'#fb923c',white:'#edf4ff'};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=3)=>Number.isFinite(v)?v.toFixed(d):'∞';
+const sci=v=>Math.abs(v)>0?Math.abs(v).toExponential(2):'0';
+function fit(cv){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect(),w=Math.max(40,r.width),h=Math.max(40,r.height),W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h}}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function tickText(v,s){if(Math.abs(v)<s*1e-6)return'0';const d=Math.max(0,-Math.floor(Math.log10(s)+1e-9));return v.toFixed(Math.min(d,4))}
+function frame(cv,o){
+  const{ctx,w,h}=fit(cv),p=Object.assign({l:54,r:16,t:16,b:42},o.pad||{});ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const[x0,x1]=o.x,[y0,y1]=o.y,pw=w-p.l-p.r,ph=h-p.t-p.b,X=x=>p.l+(x-x0)/(x1-x0)*pw,Y=y=>p.t+(1-(y-y0)/(y1-y0))*ph;
+  const xt=o.xticks||(()=>{const s=niceStep(x1-x0,7),a=[];for(let v=Math.ceil(x0/s)*s;v<=x1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  const yt=o.yticks||(()=>{const s=niceStep(y1-y0,5),a=[];for(let v=Math.ceil(y0/s)*s;v<=y1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';ctx.lineWidth=1;ctx.strokeStyle=C.grid;ctx.fillStyle=C.tick;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const[v,l]of xt){const px=X(v);ctx.beginPath();ctx.moveTo(px,p.t);ctx.lineTo(px,p.t+ph);ctx.stroke();ctx.fillText(l,px,p.t+ph+6)}
+  ctx.textAlign='right';ctx.textBaseline='middle';for(const[v,l]of yt){const py=Y(v);ctx.beginPath();ctx.moveTo(p.l,py);ctx.lineTo(p.l+pw,py);ctx.stroke();ctx.fillText(l,p.l-7,py)}
+  ctx.strokeStyle=C.axis;ctx.strokeRect(p.l+.5,p.t+.5,pw-1,ph-1);if(y0<0&&y1>0){ctx.beginPath();ctx.moveTo(p.l,Y(0));ctx.lineTo(p.l+pw,Y(0));ctx.stroke()}
+  ctx.fillStyle=C.text;ctx.font='12.5px system-ui,"Microsoft YaHei",sans-serif';if(o.xl){ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(o.xl,p.l+pw-4,p.t+ph-4)}if(o.yl){ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(o.yl,p.l+6,p.t+5)}
+  return{ctx,w,h,X,Y,p,pw,ph,clip(){ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,pw,ph);ctx.clip()},unclip(){ctx.restore()}};
+}
+function polyline(f,xs,ys,color,width=2,dash=null,alpha=1){const c=f.ctx;c.save();c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';if(dash)c.setLineDash(dash);c.beginPath();let pen=false;for(let i=0;i<xs.length;i++){const y=ys[i];if(!Number.isFinite(y)){pen=false;continue}const px=f.X(xs[i]),py=f.Y(y);if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py)}c.stroke();c.restore()}
+function dot(f,x,y,color,r=4){const c=f.ctx;c.save();c.fillStyle=color;c.beginPath();c.arc(f.X(x),f.Y(y),r,0,2*Math.PI);c.fill();c.restore()}
+function label(f,text,x,y,color=C.text,align='left',base='bottom'){const c=f.ctx;c.save();c.font='12.5px system-ui,"Microsoft YaHei",sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline=base;c.fillText(text,x,y);c.restore()}
+function stepPath(f,uL,uR,x0=-5,x1=5){const c=f.ctx;c.save();c.strokeStyle='#cbd5e1';c.globalAlpha=.65;c.lineWidth=1.5;c.setLineDash([6,5]);c.beginPath();c.moveTo(f.X(x0),f.Y(uL));c.lineTo(f.X(0),f.Y(uL));c.lineTo(f.X(0),f.Y(uR));c.lineTo(f.X(x1),f.Y(uR));c.stroke();c.restore()}
+const shockCache=new Map();
+function cachedShockTime(p){if(!shockCache.has(p))shockCache.set(p,B.shockTime(p));return shockCache.get(p)}
+function minDerivative(p){let m=Infinity;for(let i=0;i<=4096;i++)m=Math.min(m,p.df(-4*Math.PI+8*Math.PI*i/4096));return m}
+function setText(id,value){$(id).textContent=value}
+function syncOutput(inputId,outputId,value){setText(outputId,value)}
+
+function render1(){
+  const p=B.presets[$('b1-profile').value],t=+$('b1-time').value,xi=+$('b1-xi').value,ts=cachedShockTime(p),minDf=minDerivative(p);
+  syncOutput('b1-time','b1-time-o',fmt(t,2));syncOutput('b1-xi','b1-xi-o',fmt(xi,2));
+  const xMax=Math.max(4.4,Math.abs(B.charX(p.f,4.2,t))+.35),xs=[],ys=[],initial=[];
+  for(let i=0;i<=900;i++){const q=-xMax+2*xMax*i/900;initial.push(p.f(q))}
+  for(let i=0;i<=900;i++){const q=-4.4+8.8*i/900;xs.push(B.charX(p.f,q,t));ys.push(p.f(q))}
+  const grid=Array.from({length:901},(_,i)=>-xMax+2*xMax*i/900),f=frame($('b1-u'),{x:[-xMax,xMax],y:[-1.6,1.6],xl:'x',yl:'u'});
+  polyline(f,grid,initial,'#cbd5e1',1.5,[6,5],.65);f.clip();polyline(f,xs,ys,C.gold,2.4);f.unclip();
+  const px=B.charX(p.f,xi,t),pu=p.f(xi);dot(f,px,pu,C.pink,5);label(f,`ξ=${fmt(xi,2)}`,f.X(px)+8,f.Y(pu)-8,C.pink);
+  const tf=frame($('b1-xt'),{x:[-xMax,xMax],y:[0,1.4],xl:'x',yl:'t'});
+  for(let k=0;k<=14;k++){const q=-4.2+8.4*k/14;polyline(tf,[q,B.charX(p.f,q,1.4)],[0,1.4],'#8fa8cf',1,null,.34)}
+  if(Number.isFinite(ts)&&ts<=1.4){tf.ctx.save();tf.ctx.strokeStyle=C.pink;tf.ctx.globalAlpha=.65;tf.ctx.setLineDash([4,5]);tf.ctx.beginPath();tf.ctx.moveTo(tf.p.l,tf.Y(ts));tf.ctx.lineTo(tf.p.l+tf.pw,tf.Y(ts));tf.ctx.stroke();tf.ctx.restore();label(tf,`t*=${fmt(ts,2)}`,tf.p.l+8,tf.Y(ts)-6,C.pink)}
+  tf.clip();polyline(tf,[xi,B.charX(p.f,xi,1.4)],[0,1.4],C.pink,2.2);polyline(tf,[-xMax,xMax],[t,t],C.gold,1.8);tf.unclip();dot(tf,px,t,C.pink,4.5);
+  setText('b1-r-ts',Number.isFinite(ts)?fmt(ts,3):'∞（不交叠）');setText('b1-r-slope',fmt(1+t*minDf,3));setText('b1-r-x',fmt(px,3));setText('b1-r-speed',fmt(pu,3));
+  const status=$('b1-status');status.classList.toggle('warn',t>=ts);
+  if(t===0)status.innerHTML='<b>初始时刻：</b>特征映射就是 u₀(ξ)，所有特征线互不相交。';
+  else if(t<ts)status.innerHTML=`<b>t &lt; t*：</b>最小映射斜率 ${fmt(1+t*minDf,3)} &gt; 0，仍可由 ξ 唯一反解 x，古典解存在。`;
+  else status.innerHTML='<b>t ≥ t*：</b>特征线已经交叠，参数曲线出现多值区域；单值古典解不存在，必须用熵弱解（激波／稀疏波）描述。';
+}
+
+function render2(){
+  const pair={strong:[1.5,-.5],weak:[.8,-.2],fast:[1.2,.2]}[$('b2-preset').value],[uL,uR]=pair,nu=10**(+$('b2-nu').value),t=+$('b2-time').value,c=(uL+uR)/2,A=uL-uR;
+  syncOutput('b2-nu','b2-nu-o',fmt(nu,3));syncOutput('b2-time','b2-time-o',fmt(t,2));
+  const xs=Array.from({length:801},(_,i)=>-5+10*i/800),us=xs.map(x=>B.exactViscous(x,t,nu,uL,uR));
+  const f=frame($('b2-u'),{x:[-5,5],y:[uR-.3,uL+.3],xl:'x',yl:'u'});stepPath(f,uL,uR);f.clip();polyline(f,xs,us,C.gold,2.5);f.unclip();
+  const shockX=c*t;f.ctx.save();f.ctx.strokeStyle=C.pink;f.ctx.lineWidth=1.5;f.ctx.setLineDash([5,5]);f.ctx.beginPath();f.ctx.moveTo(f.X(shockX),f.p.t);f.ctx.lineTo(f.X(shockX),f.p.t+f.ph);f.ctx.stroke();f.ctx.restore();label(f,'激波',f.X(shockX)+7,f.p.t+14,C.pink);
+  const count=401,phi=B.normalizedColeHopf(count,t,nu,uL,uR),pxs=Array.from({length:count},(_,i)=>-5+10*i/(count-1)),deriv=pxs.map(x=>B.coleHopfLogDerivative(x,t,nu,uL,uR));
+  const maxDeriv=Math.max(...deriv.map(Math.abs),1e-12),pf=frame($('b2-phi'),{x:[-5,5],y:[-.08,1.08],xl:'x',yl:'归一化值'});
+  polyline(pf,pxs,[...phi],C.cyan,2.4);polyline(pf,pxs,deriv.map(v=>.5+.45*v/maxDeriv),C.violet,1.8,[5,4]);
+  setText('b2-r-speed',fmt(c,3));setText('b2-r-width',fmt(4*nu/A,4));setText('b2-r-grad',t===0?'∞（阶梯）':sci(A*A/(8*nu)));setText('b2-r-nu',fmt(nu,4));
+  const status=$('b2-status');status.classList.toggle('warn',nu<.015);
+  status.innerHTML=t===0?'<b>t=0：</b>显示原始压缩阶梯。任意 t&gt;0 后，热核型扩散立即把间断变成有限宽度的光滑剖面。':`<b>当前状态：</b>激波位于 x=${fmt(shockX,3)}，以 s=${fmt(c,3)} 向右移动；ν=${fmt(nu,4)}，过渡尺度 δ=${fmt(4*nu/A,4)}。ν 越小，最大梯度越大。`;
+}
+
+function render3(){
+  const nu=+$('b3-nu').value,t=+$('b3-time').value,uL=1.5,uR=-.5;syncOutput('b3-nu','b3-nu-o',fmt(nu,3));syncOutput('b3-time','b3-time-o',fmt(t,2));
+  const grids=[40,80,160],results=grids.map(N=>B.solveViscous({N,nu,uL,uR,t,L:5})),errors=results.map(r=>B.l1Error(r,nu,uL,uR));
+  const exactX=Array.from({length:801},(_,i)=>-5+10*i/800),exactU=exactX.map(x=>B.exactViscous(x,t,nu,uL,uR)),f=frame($('b3-u'),{x:[-5,5],y:[uR-.25,uL+.25],xl:'x',yl:'u'});
+  polyline(f,exactX,exactU,'#cbd5e1',1.6,[6,5],.8);const colors=[C.blue,C.cyan,C.gold];results.forEach((r,i)=>polyline(f,[...r.x],[...r.u],colors[i],i===2?2.3:1.7));
+  const lx=grids.map(N=>Math.log10(N)),ly=errors.map(v=>Math.log10(v)),lo=Math.min(...ly),hi=Math.max(...ly),pad=Math.max(.12,(hi-lo)*.18),ef=frame($('b3-err'),{x:[lx[0]-.04,lx[2]+.04],y:[lo-pad,hi+pad],xl:'log₁₀ N',yl:'log₁₀ L¹ 误差',xticks:lx.map((v,i)=>[v,String(grids[i])])});
+  const ref=lx.map(v=>ly[0]-(v-lx[0]));polyline(ef,lx,ref,'#cbd5e1',1.4,[6,5],.65);polyline(ef,lx,ly,C.pink,2);lx.forEach((v,i)=>dot(ef,v,ly[i],C.pink,4.5));
+  setText('b3-r-e40',sci(errors[0]));setText('b3-r-e80',sci(errors[1]));setText('b3-r-e160',sci(errors[2]));setText('b3-r-order',fmt(Math.log2(errors[0]/errors[1]),2));
+  const maxCfl=Math.max(...results.map(r=>r.cfl)),monotone=errors[0]>errors[1]&&errors[1]>errors[2];
+  $('b3-status').innerHTML=`<b>网格${monotone?'收敛':'比较'}：</b>N=40/80/160 的 L¹ 误差分别为 ${sci(errors[0])}、${sci(errors[1])}、${sci(errors[2])}。${monotone?'误差随网格加密单调下降。':'当前参数下误差并非单调下降。'} 当前最大 CFL=${fmt(maxCfl,3)}；格式仍带有数值耗散。`;
+}
+
+let animation=null,playing=null;
+function stopPlay(){if(animation!==null)cancelAnimationFrame(animation);animation=null;playing=null;for(const id of['b1-play','b2-play','b3-play'])$(id).textContent='▶ 播放'}
+function startPlay(key,inputId,render,max){
+  if(playing===key){stopPlay();return}stopPlay();playing=key;$(key+'-play').textContent='Ⅱ 暂停';let last=performance.now();
+  const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const input=$(inputId),value=Math.min(max,+input.value+dt*.32);input.value=value;render();if(value>=max){stopPlay();return}animation=requestAnimationFrame(tick)};
+  animation=requestAnimationFrame(tick);
+}
+function bindRange(inputId,outputId,render,digits=2){$(inputId).addEventListener('input',()=>{stopPlay();syncOutput(inputId,outputId,fmt(+$(inputId).value,digits));render()})}
+$('b1-profile').addEventListener('change',()=>{stopPlay();render1()});bindRange('b1-time','b1-time-o',render1);bindRange('b1-xi','b1-xi-o',render1);
+$('b1-play').addEventListener('click',()=>startPlay('b1','b1-time',render1,1.4));$('b1-reset').addEventListener('click',()=>{stopPlay();$('b1-profile').value='compression';$('b1-time').value=.45;$('b1-xi').value=-1.1;render1()});
+$('b2-preset').addEventListener('change',()=>{stopPlay();render2()});$('b2-nu').addEventListener('input',()=>{stopPlay();syncOutput('b2-nu','b2-nu-o',fmt(10**(+$('b2-nu').value),3));render2()});bindRange('b2-time','b2-time-o',render2);
+$('b2-play').addEventListener('click',()=>startPlay('b2','b2-time',render2,1.2));$('b2-reset').addEventListener('click',()=>{stopPlay();$('b2-preset').value='strong';$('b2-nu').value=-1.3;$('b2-time').value=.5;render2()});
+bindRange('b3-nu','b3-nu-o',render3,3);bindRange('b3-time','b3-time-o',render3);$('b3-play').addEventListener('click',()=>startPlay('b3','b3-time',render3,1.2));$('b3-reset').addEventListener('click',()=>{stopPlay();$('b3-nu').value=.05;$('b3-time').value=.7;render3()});
+let resizeFrame=null;window.addEventListener('resize',()=>{if(resizeFrame!==null)cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{render1();render2();render3();resizeFrame=null})});
+render1();render2();render3();
+</script>
+</body>
+</html>
