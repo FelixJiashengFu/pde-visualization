@@ -13,6 +13,7 @@
 | 双曲型 · 波动与振动 | 波动方程：d'Alembert 与特征线 | `u_tt = c²u_xx`；行波分解、特征线与依赖域、有限弦镜像反射与能量守恒 | [打开交互页](topics/wave-dalembert/index.html) · [说明](topics/wave-dalembert/README.md) |
 | 双曲型 · 波动与振动 | 圆形鼓面：Bessel 模态与节线 | `uₜₜ=c²Δu`；单位圆盘、`J_m` 零点、节圆与节径、圆膜频率比 | [打开交互页](topics/circle-drum/index.html) · [说明](topics/circle-drum/README.md) |
 | 双曲型 · 波动与振动 | 一阶方程与特征线：输运、源项与冲击 | `uₜ+c uₓ=f`；特征线、变系数、冲击时刻 `t*`、Rankine–Hugoniot 速度与 Lax 熵条件 | [打开交互页](topics/first-order-characteristics/index.html) · [说明](topics/first-order-characteristics/README.md) |
+| 双曲型 · 波动与振动 | 二维与三维波动：Huygens 原理与柱面波的尾巴 | `u=f(r−ct)/r`；二维拖尾、三维干净通过、CFL 稳定界与能量 | [打开交互页](topics/wave-huygens/index.html) · [说明](topics/wave-huygens/README.md) |
 | 抛物型 · 热与扩散 | 热方程：分离变量、热核与差分稳定性 | `u_t = k u_xx`；模态衰减、热核卷积与无穷传播速度、显式差分 `r ≤ ½` | [打开交互页](topics/heat-equation/index.html) · [说明](topics/heat-equation/README.md) |
 | 抛物型 · 热与扩散 | Fisher–KPP 反应扩散：行波前沿与最小波速 | `uₜ=Duₓₓ+ru(1−u)`；行波、`c*=2√(Dr)`、显式差分测速与最大值原理 | [打开交互页](topics/fisher-kpp/index.html) · [说明](topics/fisher-kpp/README.md) |
 | 椭圆型 · 势场与平衡 | 调和函数：矩形与长方体 | `Δu=0`；Strauss 6.1–6.2、分离变量、边界模态衰减和最大值原理；需联网加载 3D 与公式库 | [打开交互页](topics/laplace-rectangles-cuboids/index.html) · [说明](topics/laplace-rectangles-cuboids/README.md) |
@@ -27,7 +28,7 @@
 | 数值方法 · 稳定性与求解 | 数值稳定性与色散：von Neumann 判据、CFL 与相位误差 | `|G(θ)|≤1`；FTCS、迎风、中心、Lax–Wendroff、Crank–Nicolson、波动格式与数值相速度 | [打开交互页](topics/numerical-schemes/index.html) · [说明](topics/numerical-schemes/README.md) |
 | 数值方法 · 稳定性与求解 | Laplace 方程的迭代解法：Jacobi、Gauss–Seidel、SOR 与谱半径 | 五点差分；`ρ_J=cos πh`、`ρ_GS=ρ_J²`、SOR 最优 `ω`，收敛曲线与网格依赖 | [打开交互页](topics/laplace-iterative/index.html) · [说明](topics/laplace-iterative/README.md) |
 
-目前收录 18 个专题。分类方向：**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**、**数值方法（稳定性与求解）**；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
+目前收录 19 个专题。分类方向：**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**、**数值方法（稳定性与求解）**；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
 
 ## 仓库结构
 
@@ -121,11 +122,16 @@ pde-visualization/
     │   ├── preview.png                # 专题预览图
     │   ├── README.md                  # 专题说明
     │   └── source/                    # 色散关系与斑图验证脚本
-    └── wave-dalembert/
-        ├── index.html                 # 波动方程 d'Alembert 单文件交互页（离线）
-        ├── preview.png
-        ├── README.md
-        └── source/                    # 数值验证脚本
+    ├── wave-dalembert/
+    │   ├── index.html                 # 波动方程 d'Alembert 单文件交互页（离线）
+    │   ├── preview.png
+    │   ├── README.md
+    │   └── source/                    # 数值验证脚本
+    └── wave-huygens/
+        ├── index.html                 # 单文件交互页（离线）
+        ├── preview.png                # 专题预览图
+        ├── README.md                  # 专题说明
+        └── source/                    # Huygens 数值验证脚本
 ```
 
 ## 今后新增专题
@@ -153,3 +159,4 @@ Poisson 方程与格林函数专题已通过 36 项数学与结构检查，见�
 KdV 孤立子专题已通过 28 项数学与结构检查，见其 [源码说明](topics/kdv-soliton/source/README.md)。
 Turing 斑图专题已通过 37 项数学与结构检查，见其 [源码说明](topics/turing-patterns/source/README.md)。
 Laplace 迭代解法专题已通过 27 项数学与结构检查，见其 [源码说明](topics/laplace-iterative/source/README.md)。
+二维与三维波动 Huygens专题已通过 28 项数学与结构检查，见其 [源码说明](topics/wave-huygens/source/README.md)。
