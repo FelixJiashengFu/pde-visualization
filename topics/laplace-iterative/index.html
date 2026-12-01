@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Laplace 方程五点差分的迭代解法：Jacobi、Gauss–Seidel、SOR 的谱半径 cos(πh)、cos²(πh)、ω*−1，半对数收敛曲线、实测与理论斜率对照，以及为什么网格越细越慢。">
+<title>Laplace 方程的迭代解法｜Jacobi · Gauss–Seidel · SOR 与谱半径</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}
+.hero{padding:46px 0 24px}.hero-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:28px;align-items:center}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}
+.hero h1{font-size:clamp(1.9rem,4.2vw,3.2rem);line-height:1.13;letter-spacing:-.035em;margin:12px 0}.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{max-width:860px;color:var(--soft);font-size:1.04rem;margin:0 0 10px}.hero .sub{margin-top:10px;color:var(--muted);font-size:.9rem}
+.hero-fig{margin:0;padding:14px 14px 10px}.hero-fig canvas.plot{height:330px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#121c34;color:var(--soft);font-size:.86rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}
+.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}
+.card h3{margin:0 0 10px;font-size:1.1rem}.card p{margin:8px 0;color:var(--soft)}
+.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}
+.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}
+.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}
+code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 170px}
+.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}
+.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}
+.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.control.range{flex:2 1 190px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}
+button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}
+button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}
+.viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}
+.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}
+canvas.plot{display:block;width:100%;height:380px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:430px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{height:0;border-top:2px dashed currentColor;background:none}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}
+.metric label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}
+.status.warn{border-color:#b45353;background:#2a1520}.status.good{border-color:#2f6f5e;background:#0f2a24}
+table.tbl{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;margin-top:10px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #263955;text-align:right}.tbl th{color:var(--muted);font-weight:650;font-size:.78rem}.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl td{color:var(--soft)}.tbl-wrap{overflow-x:auto}
+footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(--muted);font-size:.86rem}
+@media(max-width:900px){.hero-grid,.grid2,.grid3,.viz-grid{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:320px}.hero-fig canvas.plot{height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Iterative solvers · 椭圆型 · 数值线性代数</p>
+        <h1>Laplace 方程的迭代解法：<br><em>Jacobi、Gauss–Seidel、SOR 与谱半径</em></h1>
+        <p class="lead">五点差分把 Laplace 方程变成一个巨大的线性方程组。迭代法每一步只用邻点做平均，误差按 <code>ρᵏ</code> 衰减：<b>谱半径 ρ</b> 决定了快慢。Jacobi 是 cos πh，Gauss–Seidel 恰好是它的平方，SOR 选对 ω 后降到 ω*−1。</p>
+        <p class="sub">右图是 N = 32 时三种方法的误差曲线（纵轴取对数）：直线的斜率就是 ln ρ，虚线是理论斜率。单位正方形、无量纲，全部在浏览器内实时计算，单文件、可离线打开。</p>
+        <nav class="nav">
+          <a href="#model">方程与条件</a>
+          <a href="#exp1">实验一 · 解与误差</a>
+          <a href="#exp2">实验二 · 收敛曲线</a>
+          <a href="#exp3">实验三 · ρ 与网格</a>
+          <a href="#read">读数</a>
+          <a href="#scope">适用范围与验证</a>
+          <a href="../../index.html">← 专题目录</a>
+        </nav>
+      </div>
+      <figure class="card hero-fig">
+        <canvas class="plot" id="heroCv" aria-label="N=32 时 Jacobi、Gauss–Seidel、SOR 的相对误差半对数曲线"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Jacobi</span><span><i class="swatch" style="background:var(--cyan)"></i>Gauss–Seidel</span><span><i class="swatch" style="background:var(--gold)"></i>SOR（最优 ω*）</span><span style="color:var(--muted)"><i class="swatch dash"></i>理论斜率 ln ρ</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <main>
+  <section id="model">
+    <p class="section-kicker">Problem</p>
+    <h2>边值问题、五点差分与三种迭代</h2>
+    <div class="grid2">
+      <article class="card">
+        <span class="tag">连续问题 · 有解析解</span>
+        <h3>单位正方形上的 Dirichlet 问题</h3>
+        <p class="eq">Δ<i>u</i> = <i>u</i><sub>xx</sub> + <i>u</i><sub>yy</sub> = 0,&nbsp; (<i>x</i>,<i>y</i>) ∈ (0,1)²</p>
+        <p class="eq"><i>u</i>(0,<i>y</i>)=<i>u</i>(1,<i>y</i>)=<i>u</i>(<i>x</i>,0)=0,&nbsp; <i>u</i>(<i>x</i>,1)=sin(π<i>x</i>)</p>
+        <p class="eq"><i>u</i>(<i>x</i>,<i>y</i>) = sin(π<i>x</i>) · <span class="frac"><span>sinh(π<i>y</i>)</span><span>sinh π</span></span></p>
+        <p class="symbol-note"><b>读法：</b>三边接地、顶边按正弦抬起。验证：<i>u</i><sub>xx</sub> = −π²<i>u</i>，<i>u</i><sub>yy</sub> = +π²<i>u</i>，相加为 0，边界值吻合。这个解析解是我们判断“算得对不对”的参考。</p>
+      </article>
+      <article class="card">
+        <span class="tag">离散化 · 线性方程组</span>
+        <h3>五点差分</h3>
+        <p class="eq"><span class="frac"><span>4<i>u</i><sub>i,j</sub> − <i>u</i><sub>i+1,j</sub> − <i>u</i><sub>i−1,j</sub> − <i>u</i><sub>i,j+1</sub> − <i>u</i><sub>i,j−1</sub></span><span><i>h</i>²</span></span> = <i>f</i><sub>i,j</sub></p>
+        <p class="symbol-note"><b>读法：</b>每个内部节点的值等于四个邻点的平均（Laplace 方程 <i>f</i>=0）。<b><i>N</i></b> 是每边内部节点数，共 <i>N</i>² 个未知数；网格步长 <b><i>h</i> = 1/(<i>N</i>+1)</b>；边界节点值已知。</p>
+        <p class="eq"><i>A</i><sub>h</sub><i>u</i> = <i>b</i>,&nbsp; 特征值 <i>λ</i><sub>pq</sub> = <span class="frac"><span>4 − 2cos(<i>p</i>π<i>h</i>) − 2cos(<i>q</i>π<i>h</i>)</span><span><i>h</i>²</span></span></p>
+        <p class="symbol-note">矩阵很大（<i>N</i>²×<i>N</i>²）但极稀疏：每行只有 5 个非零元，所以用迭代法而不做稠密分解。</p>
+      </article>
+      <article class="card">
+        <span class="tag">三种迭代</span>
+        <h3>用邻点做平均，只是“旧值还是新值”之别</h3>
+        <p class="eq">Jacobi：<i>u</i><sup>k+1</sup><sub>ij</sub> = ¼( <i>u</i><sup>k</sup><sub>i±1,j</sub> + <i>u</i><sup>k</sup><sub>i,j±1</sub> + <i>h</i>²<i>f</i><sub>ij</sub> )</p>
+        <p class="eq">Gauss–Seidel：同上，但已更新过的邻点用 <i>u</i><sup>k+1</sup></p>
+        <p class="eq">SOR：<i>u</i><sup>k+1</sup><sub>ij</sub> = (1−ω)<i>u</i><sup>k</sup><sub>ij</sub> + ω · (Gauss–Seidel 值)</p>
+        <p class="symbol-note"><b>读法：</b>Jacobi 整层同时更新，需要两份数组；Gauss–Seidel 按字典序（先 <i>i</i> 后 <i>j</i>）原地更新，新值立刻被后面的节点使用；SOR 在 GS 基础上“多走一点”，ω∈(0,2)，ω=1 退化为 GS。</p>
+      </article>
+      <article class="card">
+        <span class="tag">误差传播 · 谱半径</span>
+        <h3>为什么谱半径说了算</h3>
+        <p class="eq"><i>e</i><sub>k+1</sub> = <i>B</i> <i>e</i><sub>k</sub> &nbsp;⟹&nbsp; ‖<i>e</i><sub>k</sub>‖ ∼ <i>ρ</i><sup>k</sup>,&nbsp; <i>ρ</i> = max|<i>λ</i>(<i>B</i>)|</p>
+        <p class="eq"><i>ρ</i><sub>J</sub> = cos(π<i>h</i>),&nbsp; <i>ρ</i><sub>GS</sub> = <i>ρ</i><sub>J</sub>² = cos²(π<i>h</i>),&nbsp; ω* = <span class="frac"><span>2</span><span>1 + sin(π<i>h</i>)</span></span>,&nbsp; <i>ρ</i><sub>SOR</sub> = ω* − 1</p>
+        <p class="symbol-note"><b>读法：</b><i>e</i><sub>k</sub> = <i>u</i><sup>k</sup> − <i>u</i><sub>h</sub> 是迭代误差（<i>u</i><sub>h</sub> 是差分方程的精确解）；<i>B</i> 是迭代矩阵。每步误差大约乘 <i>ρ</i>；降到 <i>tol</i> 约需 <b>ln(<i>tol</i>)/ln <i>ρ</i></b> 步。这三个公式对本页的模型问题（Young 一致排序理论）是精确成立的。</p>
+      </article>
+    </div>
+    <div class="conclusion"><strong>一句话：</strong>ρ<sub>J</sub> = 1 − π²<i>h</i>²/2 + O(<i>h</i>⁴)，所以网格加密一倍（<i>h</i> 减半），Jacobi 与 Gauss–Seidel 的步数要乘 4；SOR 取最优 ω* 后 ρ ≈ 1 − 2π<i>h</i>，步数只乘 2——这是“把 O(<i>N</i>²) 压到 O(<i>N</i>)”的收益。</div>
+  </section>
+
+  <section id="exp1">
+    <p class="section-kicker">Experiment 01</p>
+    <h2>实验一：迭代解的生长与误差</h2>
+    <div class="controls">
+      <div class="control range"><label for="n1">每边内部节点数 N <output id="n1Out">24</output></label><input id="n1" type="range" min="6" max="48" step="1" value="24"></div>
+      <div class="control sel"><label for="meth1">迭代方法</label>
+        <select id="meth1"><option value="jacobi">Jacobi</option><option value="gs" selected>Gauss–Seidel</option><option value="sor">SOR</option></select>
+      </div>
+      <div class="control range"><label for="w1">松弛因子 ω（仅 SOR） <output id="w1Out">—</output></label><input id="w1" type="range" min="1" max="1.99" step="0.01" value="1.8"></div>
+      <div class="btns"><button class="ghost" id="wopt1" type="button">取最优 ω*</button></div>
+      <div class="control range"><label for="k1">迭代步数 k <output id="k1Out">59</output></label><input id="k1" type="range" min="0" max="100" step="1" value="14"></div>
+      <div class="control sel" style="flex:0 1 120px"><label for="speed1">播放速度</label>
+        <select id="speed1"><option value="1">1 步/帧</option><option value="2" selected>2 步/帧</option><option value="6">6 步/帧</option><option value="20">20 步/帧</option></select>
+      </div>
+      <div class="btns"><button id="play1" type="button">播放</button><button class="ghost" id="reset1" type="button">复位</button></div>
+    </div>
+    <div class="viz-grid">
+      <div class="card viz-card">
+        <div class="viz-title"><h3>迭代解 u<sub>k</sub>(x,y)</h3><span>热图 + 等值线（Δu = 0.1）</span></div>
+        <canvas class="plot tall" id="solCv" aria-label="迭代解热图与等值线"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:linear-gradient(90deg,#13125e,#6b2fb0,#d1478e,#fb923c,#fde68a);width:34px"></i>u：0 → 1</span><span><i class="swatch" style="background:#edf4ff"></i>等值线</span><span style="color:var(--muted)">初值：内部为 0，只有顶边 sin πx</span></div>
+      </div>
+      <div class="card viz-card">
+        <div class="viz-title"><h3>误差 u<sub>k</sub> − u<sub>exact</sub></h3><span>相对解析解，色标自动缩放</span></div>
+        <canvas class="plot tall" id="errCv" aria-label="相对解析解的误差热图"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>u<sub>k</sub> &lt; u<sub>exact</sub></span><span><i class="swatch" style="background:var(--orange)"></i>u<sub>k</sub> &gt; u<sub>exact</sub></span><span style="color:var(--muted)">色标端点见图右侧数值</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>当前步数 k</label><strong id="m1k">—</strong></div>
+      <div class="metric"><label>迭代误差 ‖e_k‖/‖e_0‖</label><strong id="m1e">—</strong></div>
+      <div class="metric"><label>最大误差 max|u_k − u_exact|</label><strong id="m1max">—</strong></div>
+      <div class="metric"><label>离散误差 max|u_h − u_exact|</label><strong id="m1disc">—</strong></div>
+    </div>
+    <div class="status" id="status1">—</div>
+  </section>
+
+  <section id="exp2">
+    <p class="section-kicker">Experiment 02</p>
+    <h2>实验二：半对数收敛曲线与步数</h2>
+    <div class="controls">
+      <div class="control range"><label for="n2">每边内部节点数 N <output id="n2Out">32</output></label><input id="n2" type="range" min="4" max="48" step="1" value="32"></div>
+      <div class="control range"><label for="w2">SOR 的 ω <output id="w2Out">—</output></label><input id="w2" type="range" min="1" max="1.99" step="0.01" value="1.83"></div>
+      <div class="btns"><button class="ghost" id="wopt2" type="button">取最优 ω*</button></div>
+      <div class="control sel"><label for="metric2">纵轴量</label>
+        <select id="metric2"><option value="err">误差 ‖u_k − u_h‖</option><option value="res">残差 ‖f − A u_k‖</option></select>
+      </div>
+      <div class="control sel"><label for="xr2">横轴范围</label>
+        <select id="xr2"><option value="jacobi">到 Jacobi 收敛</option><option value="gs">到 Gauss–Seidel 收敛</option><option value="sor">到 SOR 收敛</option></select>
+      </div>
+      <div class="btns"><button id="play2" type="button">竞速播放</button><button class="ghost" id="reset2" type="button">复位</button></div>
+    </div>
+    <div class="card viz-card">
+      <div class="viz-title"><h3>相对误差 vs 迭代步数 k（纵轴对数）</h3><span>直线斜率 = ln ρ；虚线为理论斜率，对齐到曲线上 k = 25% 收敛步数处</span></div>
+      <canvas class="plot tall" id="convCv" aria-label="三种方法的半对数收敛曲线"></canvas>
+      <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Jacobi</span><span><i class="swatch" style="background:var(--cyan)"></i>Gauss–Seidel</span><span><i class="swatch" style="background:var(--gold)"></i>SOR</span><span style="color:var(--muted)"><i class="swatch dash"></i>理论 ρᵏ 斜率</span><span><i class="swatch" style="background:var(--pink)"></i>容限 10⁻⁶ 与命中点</span></div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>Jacobi 达 10⁻⁶ 步数（实测 / 理论）</label><strong id="m2sj">—</strong></div>
+      <div class="metric"><label>Gauss–Seidel 步数（实测 / 理论）</label><strong id="m2sg">—</strong></div>
+      <div class="metric"><label>SOR 步数（实测 / 理论）</label><strong id="m2ss">—</strong></div>
+      <div class="metric"><label>SOR 相对 Jacobi 加速比</label><strong id="m2sp">—</strong></div>
+      <div class="metric"><label>ρ_J：理论 cos πh / 实测</label><strong id="m2rj">—</strong></div>
+      <div class="metric"><label>ρ_GS：理论 cos²πh / 实测</label><strong id="m2rg">—</strong></div>
+      <div class="metric"><label>ρ_SOR(ω)：理论 / 实测</label><strong id="m2rs">—</strong></div>
+      <div class="metric"><label>当前 ω / 最优 ω*</label><strong id="m2w">—</strong></div>
+    </div>
+    <div class="status" id="status2">—</div>
+  </section>
+
+  <section id="exp3">
+    <p class="section-kicker">Experiment 03</p>
+    <h2>实验三：谱半径随网格变化——为什么越细越慢</h2>
+    <div class="controls">
+      <div class="control range"><label for="n3">每边内部节点数 N <output id="n3Out">32</output></label><input id="n3" type="range" min="3" max="128" step="1" value="32"></div>
+      <div class="control sel"><label for="tol3">收敛容限（相对）</label>
+        <select id="tol3"><option value="1e-3">10⁻³</option><option value="1e-6" selected>10⁻⁶</option><option value="1e-9">10⁻⁹</option></select>
+      </div>
+    </div>
+    <div class="viz-grid">
+      <div class="card viz-card">
+        <div class="viz-title"><h3>谱半径 ρ 随 N</h3><span>越靠近 1 越慢</span></div>
+        <canvas class="plot" id="rhoCv" aria-label="谱半径随 N 的变化"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>ρ_J = cos πh</span><span><i class="swatch" style="background:var(--cyan)"></i>ρ_GS = cos²πh</span><span><i class="swatch" style="background:var(--gold)"></i>ρ_SOR = ω*−1</span><span><i class="swatch" style="background:var(--pink)"></i>当前 N</span></div>
+      </div>
+      <div class="card viz-card">
+        <div class="viz-title"><h3>达到容限所需步数（双对数）</h3><span>斜率 2 → O(N²)，斜率 1 → O(N)</span></div>
+        <canvas class="plot" id="stepsCv" aria-label="达到容限所需步数随 N 的变化"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Jacobi</span><span><i class="swatch" style="background:var(--cyan)"></i>Gauss–Seidel</span><span><i class="swatch" style="background:var(--gold)"></i>SOR</span><span style="color:var(--muted)">实线＝ln tol / ln ρ；圆点＝实测（零初值）</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>ρ_J = cos πh</label><strong id="m3rj">—</strong></div>
+      <div class="metric"><label>ρ_GS = cos²πh</label><strong id="m3rg">—</strong></div>
+      <div class="metric"><label>ω* 与 ρ_SOR = ω*−1</label><strong id="m3rs">—</strong></div>
+      <div class="metric"><label>1 − ρ_J ≈ π²h²/2</label><strong id="m3gap">—</strong></div>
+      <div class="metric"><label>Jacobi 预测步数</label><strong id="m3sj">—</strong></div>
+      <div class="metric"><label>Gauss–Seidel 预测步数</label><strong id="m3sg">—</strong></div>
+      <div class="metric"><label>SOR 预测步数</label><strong id="m3ss">—</strong></div>
+      <div class="metric"><label>双对数斜率（J / SOR）</label><strong id="m3sl">—</strong></div>
+    </div>
+    <div class="status" id="status3">—</div>
+    <div class="conclusion"><strong>为什么 ρ = 1 − O(<i>h</i>²)：</strong>最难消除的误差是波长为整个区域的光滑模态 sin πx sin πy。一次 Jacobi 只是邻点平均，对它几乎无作用：每步只把它乘 cos πh ≈ 1 − π²<i>h</i>²/2。信息每步只传一格，要穿过 <i>N</i> 格就得 ~<i>N</i> 步；而“平均”是扩散式的，扩散走 <i>N</i> 格要 ~<i>N</i>² 步。Gauss–Seidel 利用新值把每步“推进”翻倍（ρ 平方），SOR 则把扩散型变成近似波动型，所以只要 ~<i>N</i> 步。</div>
+  </section>
+
+  <section id="read">
+    <p class="section-kicker">Readout</p>
+    <h2>读数：不同 N 的谱半径与步数</h2>
+    <div class="card">
+      <p class="eq"><i>ρ</i><sub>J</sub> = cos(π<i>h</i>) &nbsp;·&nbsp; <i>ρ</i><sub>GS</sub> = cos²(π<i>h</i>) &nbsp;·&nbsp; ω* = 2/(1+sin π<i>h</i>) &nbsp;·&nbsp; <i>ρ</i><sub>SOR</sub> = ω* − 1 = <span class="frac"><span>1 − sin π<i>h</i></span><span>1 + sin π<i>h</i></span></span></p>
+      <p class="symbol-note"><b>三条读数规则：</b>① 1 − ρ 越小越慢，且 1 − ρ<sub>GS</sub> ≈ 2(1 − ρ<sub>J</sub>)，即 GS 的步数约为 Jacobi 的一半；② 达到容限所需步数是 ln(tol)/ln ρ 的整数上取；③ SOR 的 ρ 在 ω* 处最小，偏小或偏大都变差——偏大时 ρ = ω − 1 随 ω 线性变坏。</p>
+      <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
+      <p class="symbol-note">表中步数是渐近预测 ⌈ln10⁻⁶ / ln ρ⌉；实测（零初值、欧氏范数）对 Jacobi 与 GS 一般少 2–4%，对 SOR 因 ω* 处迭代矩阵的约当块（<i>k</i>ρᵏ 型过渡）会比预测多约 30–40%。</p>
+    </div>
+  </section>
+
+  <section id="scope">
+    <p class="section-kicker">Scope</p>
+    <h2>适用范围与验证</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>哪些是精确结论，哪些是数值与示意</h3>
+        <p><b>精确结论：</b>五点差分对线性函数残差为 0、对 <i>x</i>²+<i>y</i>² 给出 −4；离散解 <i>u</i><sub>ij</sub> = sin(π<i>x</i><sub>i</sub>) sinh(λ<i>y</i><sub>j</sub>)/sinh λ（cosh λh = 2 − cos πh）；ρ<sub>J</sub>=cos πh、ρ<sub>GS</sub>=cos²πh、ω*=2/(1+sin πh)、ρ<sub>SOR</sub>=ω*−1，以及 SOR 对任意 ω 的 ρ(ω) 公式。</p>
+        <p><b>数值近似：</b>收敛曲线、实测斜率、步数与误差都是在 Float64 上真实迭代得到的；它们与理论一致到有限步、有限窗口的拟合精度。离散误差 O(<i>h</i>²) 由数值实验确认比值 ≈ 4。</p>
+        <p><b>教学示意：</b>虚线对齐到曲线上的一点只为比较斜率；热图与误差图色标自动缩放，不同帧之间不可直接比较色深；步数表为渐近预测。</p>
+      </div>
+      <div class="card">
+        <h3>局限与验证方式</h3>
+        <p>谱半径公式只适用于<b>正方形网格上的 Dirichlet 模型问题与字典序（或红黑序）</b>；一般区域、变系数或各向异性方程没有这么干净的公式，ω* 需要估计。迭代数据全部取零初值；SOR 在 ω* 处残差第一步可能上升，只有渐近率才是 ω*−1。页面不涉及多重网格、共轭梯度等更快的方法。</p>
+        <p>运行 <code>node topics/laplace-iterative/source/verify.cjs</code>，共 27 项检查：差分格式、离散解、谱半径与幂迭代、实测收敛率、步数加速比、O(<i>h</i>²) 误差、单调性、单文件结构与内核无 DOM 依赖。验证脚本从 <code>index.html</code> 抽取 <code>&lt;script id="core"&gt;</code> 独立运行。</p>
+        <p><a href="source/README.md">源码与验证说明 →</a> · <a href="README.md">专题说明 →</a></p>
+      </div>
+    </div>
+  </section>
+  </main>
+</div>
+
+<footer><div class="wrap">PDE Visualization · Laplace 方程的迭代解法 · 可独立打开的交互专题</div></footer>
+
+<script id="core">
+const LapIterCore = (function () {
+  const PI = Math.PI;
+  // 网格：N×N 个内部节点，h = 1/(N+1)；数组含边界，大小 (N+2)²，下标 i + (N+2)·j，x=ih, y=jh。
+  function size(N) { return (N + 2) * (N + 2); }
+  function idx(N, i, j) { return i + (N + 2) * j; }
+  function hOf(N) { return 1 / (N + 1); }
+
+  // 精确解 u = sin(πx) sinh(πy)/sinh(π)：Δu=0，u=0（x=0,1 与 y=0），u(x,1)=sin(πx)
+  function exactSolution(x, y) { return Math.sin(PI * x) * Math.sinh(PI * y) / Math.sinh(PI); }
+  function exactGrid(N) {
+    const h = hOf(N), g = new Float64Array(size(N));
+    for (let j = 0; j <= N + 1; j++) for (let i = 0; i <= N + 1; i++) g[idx(N, i, j)] = exactSolution(i * h, j * h);
+    return g;
+  }
+  // 初值：内部为 0，只填 Dirichlet 边界（顶边 sin πx）
+  function boundaryGrid(N) {
+    const h = hOf(N), g = new Float64Array(size(N));
+    for (let i = 0; i <= N + 1; i++) g[idx(N, i, N + 1)] = Math.sin(PI * i * h);
+    return g;
+  }
+  // 五点差分方程 A_h u = 0 的精确（离散）解：u_ij = sin(πx_i) sinh(λy_j)/sinh λ，cosh(λh)=2−cos(πh)
+  function discreteSolution(N) {
+    const h = hOf(N), lam = Math.acosh(2 - Math.cos(PI * h)) / h, g = new Float64Array(size(N));
+    const den = Math.sinh(lam);
+    for (let j = 0; j <= N + 1; j++) for (let i = 0; i <= N + 1; i++) g[idx(N, i, j)] = Math.sin(PI * i * h) * Math.sinh(lam * j * h) / den;
+    return g;
+  }
+
+  // (A_h u)_ij = (4u_ij − 邻点和)/h² ，即 −Δ_h u
+  function laplacian5Stencil(u, N, i, j) {
+    const h = hOf(N), W = N + 2, k = i + W * j;
+    return (4 * u[k] - u[k - 1] - u[k + 1] - u[k - W] - u[k + W]) / (h * h);
+  }
+  // 残差场 r = f − A_h u（内部节点；边界置 0）
+  function residualField(u, f, N) {
+    const r = new Float64Array(size(N));
+    for (let j = 1; j <= N; j++) for (let i = 1; i <= N; i++) r[idx(N, i, j)] = f[idx(N, i, j)] - laplacian5Stencil(u, N, i, j);
+    return r;
+  }
+  function residualNorm(u, f, N) {
+    let s = 0;
+    for (let j = 1; j <= N; j++) for (let i = 1; i <= N; i++) { const r = f[idx(N, i, j)] - laplacian5Stencil(u, N, i, j); s += r * r; }
+    return Math.sqrt(s);
+  }
+  // 内部节点上 u 与 ref 之差的范数：type = '2'（欧氏）或 'inf'（最大模）
+  function errorNorm(u, ref, N, type) {
+    let s = 0, m = 0;
+    for (let j = 1; j <= N; j++) for (let i = 1; i <= N; i++) {
+      const d = Math.abs(u[idx(N, i, j)] - ref[idx(N, i, j)]); s += d * d; if (d > m) m = d;
+    }
+    return type === 'inf' ? m : Math.sqrt(s);
+  }
+
+  // Jacobi：全部用旧值，写入 out（缺省则新建）
+  function jacobiStep(u, f, N, out) {
+    const h2 = hOf(N) * hOf(N), W = N + 2;
+    out = out || new Float64Array(u.length);
+    if (out !== u) out.set(u);
+    for (let j = 1; j <= N; j++) for (let i = 1; i <= N; i++) {
+      const k = i + W * j;
+      out[k] = (u[k - 1] + u[k + 1] + u[k - W] + u[k + W] + h2 * f[k]) / 4;
+    }
+    return out;
+  }
+  // Gauss–Seidel：字典序（i 快、j 慢）原地更新，新值立即使用
+  function gsStep(u, f, N) { return sorStep(u, f, N, 1); }
+  // SOR：u ← (1−ω)u + ω·(GS 值)，ω=1 即 Gauss–Seidel
+  function sorStep(u, f, N, omega) {
+    const h2 = hOf(N) * hOf(N), W = N + 2;
+    for (let j = 1; j <= N; j++) for (let i = 1; i <= N; i++) {
+      const k = i + W * j;
+      const g = (u[k - 1] + u[k + 1] + u[k - W] + u[k + W] + h2 * f[k]) / 4;
+      u[k] += omega * (g - u[k]);
+    }
+    return u;
+  }
+
+  // ---- 谱半径（Dirichlet 模型问题，Young 一致排序理论）----
+  function spectralRadiusJ(N) { return Math.cos(PI * hOf(N)); }
+  function spectralRadiusGS(N) { const c = spectralRadiusJ(N); return c * c; }
+  function sorOptimalOmega(N) { return 2 / (1 + Math.sin(PI * hOf(N))); }
+  // 任意 ω∈(0,2) 的 SOR 谱半径：ω≤ω* 时取 [(ωμ+√(ω²μ²−4(ω−1)))/2]²，ω≥ω* 时为 ω−1
+  function sorSpectralRadius(N, omega) {
+    const mu = spectralRadiusJ(N), wopt = sorOptimalOmega(N);
+    if (omega >= wopt) return omega - 1;
+    const d = omega * omega * mu * mu - 4 * (omega - 1), r = (omega * mu + Math.sqrt(Math.max(0, d))) / 2;
+    return r * r;
+  }
+  function rhoOf(method, N, omega) {
+    if (method === 'jacobi') return spectralRadiusJ(N);
+    if (method === 'gs') return spectralRadiusGS(N);
+    return sorSpectralRadius(N, omega === undefined ? sorOptimalOmega(N) : omega);
+  }
+  // 误差缩小到 tol 所需步数的渐近预测 ln(tol)/ln ρ
+  function predictedSteps(rho, tol) { return Math.log(tol) / Math.log(rho); }
+
+  // ---- 迭代驱动 ----
+  // method: 'jacobi'|'gs'|'sor'；返回 {u, err, res, hit}，err[k]=‖u_k−u_h‖₂，res[k]=‖f−A u_k‖₂；
+  // opts: f, u0, ref, maxSteps, tol（相对 err[0] 的命中阈值）, stopTol（相对误差降到它就停）
+  function iterate(method, N, omega, opts) {
+    opts = opts || {};
+    const f = opts.f || new Float64Array(size(N));
+    let u = opts.u0 ? Float64Array.from(opts.u0) : boundaryGrid(N);
+    const ref = opts.ref || discreteSolution(N);
+    const maxSteps = opts.maxSteps === undefined ? 1000 : opts.maxSteps;
+    let tmp = method === 'jacobi' ? Float64Array.from(u) : null;
+    const err = [errorNorm(u, ref, N, '2')], res = [residualNorm(u, f, N)];
+    let hit = null;
+    for (let k = 1; k <= maxSteps; k++) {
+      if (method === 'jacobi') { jacobiStep(u, f, N, tmp); const t = u; u = tmp; tmp = t; }
+      else if (method === 'gs') gsStep(u, f, N);
+      else sorStep(u, f, N, omega);
+      err.push(errorNorm(u, ref, N, '2')); res.push(residualNorm(u, f, N));
+      if (opts.tol && hit === null && err[k] / err[0] < opts.tol) hit = k;
+      if (opts.stopTol && err[k] / err[0] < opts.stopTol) break;
+    }
+    return { u: u, err: err, res: res, hit: hit };
+  }
+  // 对 ln(hist) 在 [k0,k1] 上做最小二乘，返回每步收缩率 e^slope
+  function fitRate(hist, k0, k1) {
+    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let k = k0; k <= k1; k++) {
+      const y = Math.log(hist[k]), x = k; n++; sx += x; sy += y; sxx += x * x; sxy += x * y;
+    }
+    return Math.exp((n * sxy - sx * sy) / (n * sxx - sx * sx));
+  }
+
+  return {
+    size: size, idx: idx, hOf: hOf, exactSolution: exactSolution, exactGrid: exactGrid, boundaryGrid: boundaryGrid,
+    discreteSolution: discreteSolution, laplacian5Stencil: laplacian5Stencil, residualField: residualField,
+    residualNorm: residualNorm, errorNorm: errorNorm, jacobiStep: jacobiStep, gsStep: gsStep, sorStep: sorStep,
+    spectralRadiusJ: spectralRadiusJ, spectralRadiusGS: spectralRadiusGS, sorOptimalOmega: sorOptimalOmega,
+    sorSpectralRadius: sorSpectralRadius, rhoOf: rhoOf, predictedSteps: predictedSteps, iterate: iterate, fitRate: fitRate
+  };
+})();
+</script>
+
+<script>
+(function () {
+  const C = LapIterCore, PI = Math.PI;
+  const $ = function (id) { return document.getElementById(id); };
+  const COL = { blue: '#77a6ff', cyan: '#2dd4bf', gold: '#fbbf24', pink: '#ec4899', violet: '#a78bfa', orange: '#fb923c' };
+  const METHODS = ['jacobi', 'gs', 'sor'];
+  const MCOL = { jacobi: COL.blue, gs: COL.cyan, sor: COL.gold };
+  const MNAME = { jacobi: 'Jacobi', gs: 'Gauss–Seidel', sor: 'SOR' };
+  const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+
+  function fit(canvas) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    return { ctx: ctx, w: r.width, h: r.height };
+  }
+  function sci(x, d) {
+    if (x === 0) return '0';
+    d = d === undefined ? 1 : d;
+    const e = Math.floor(Math.log10(Math.abs(x))); let m = x / Math.pow(10, e);
+    if (Math.abs(m.toFixed(d)) >= 10) { m /= 10; return m.toFixed(d) + '×10' + String(e + 1).split('').map(function (c) { return SUP[c]; }).join(''); }
+    return m.toFixed(d) + '×10' + String(e).split('').map(function (c) { return SUP[c]; }).join('');
+  }
+  function fmtInt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  // ---------- 色表 ----------
+  function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+  function makeLut(stops) {
+    const lut = new Uint8Array(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255; let a = 0;
+      while (a < stops.length - 2 && t > stops[a + 1][0]) a++;
+      const s0 = stops[a], s1 = stops[a + 1], u = Math.max(0, Math.min(1, (t - s0[0]) / (s1[0] - s0[0])));
+      const c0 = hex(s0[1]), c1 = hex(s1[1]);
+      for (let k = 0; k < 3; k++) lut[i * 3 + k] = Math.round(c0[k] + (c1[k] - c0[k]) * u);
+    }
+    return lut;
+  }
+  const LUT_SEQ = makeLut([[0, '#13125e'], [0.3, '#6b2fb0'], [0.55, '#d1478e'], [0.8, '#fb923c'], [1, '#fde68a']]);
+  const LUT_DIV = makeLut([[0, '#77a6ff'], [0.28, '#2c4a99'], [0.5, '#0f1733'], [0.72, '#a8453f'], [1, '#fb923c']]);
+
+  const off = document.createElement('canvas');
+  function heat(ctx, g, N, x0, y0, s, vmin, vmax, lut) {
+    const S = 160; off.width = S; off.height = S;
+    const oc = off.getContext('2d'), im = oc.createImageData(S, S), W = N + 2, nI = N + 1, span = (vmax - vmin) || 1;
+    for (let py = 0; py < S; py++) {
+      const fy = (1 - (py + 0.5) / S) * nI, j0 = Math.min(nI - 1, Math.floor(fy)), ty = fy - j0;
+      for (let px = 0; px < S; px++) {
+        const fx = (px + 0.5) / S * nI, i0 = Math.min(nI - 1, Math.floor(fx)), tx = fx - i0, k = i0 + W * j0;
+        const v = (g[k] * (1 - tx) + g[k + 1] * tx) * (1 - ty) + (g[k + W] * (1 - tx) + g[k + W + 1] * tx) * ty;
+        let t = (v - vmin) / span; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const c = Math.round(t * 255) * 3, o = (py * S + px) * 4;
+        im.data[o] = lut[c]; im.data[o + 1] = lut[c + 1]; im.data[o + 2] = lut[c + 2]; im.data[o + 3] = 255;
+      }
+    }
+    oc.putImageData(im, 0, 0);
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, x0, y0, s, s); ctx.restore();
+  }
+  // 等值线（marching squares）
+  function isolines(ctx, g, N, x0, y0, s, levels) {
+    const W = N + 2, nI = N + 1, EDGES = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[3, 2]], 9: [[0, 2]], 10: [[0, 1], [3, 2]], 11: [[1, 2]], 12: [[3, 1]], 13: [[0, 1]], 14: [[3, 0]] };
+    ctx.save(); ctx.strokeStyle = 'rgba(237,244,255,.62)'; ctx.lineWidth = 1; ctx.beginPath();
+    levels.forEach(function (L) {
+      for (let j = 0; j < nI; j++) for (let i = 0; i < nI; i++) {
+        const va = g[i + W * j], vb = g[i + 1 + W * j], vc = g[i + 1 + W * (j + 1)], vd = g[i + W * (j + 1)];
+        const code = (va >= L ? 1 : 0) | (vb >= L ? 2 : 0) | (vc >= L ? 4 : 0) | (vd >= L ? 8 : 0);
+        const segs = EDGES[code]; if (!segs) continue;
+        const pt = function (e) {
+          let X, Y, t;
+          if (e === 0) { t = (L - va) / (vb - va); X = i + t; Y = j; }
+          else if (e === 1) { t = (L - vb) / (vc - vb); X = i + 1; Y = j + t; }
+          else if (e === 2) { t = (L - vd) / (vc - vd); X = i + t; Y = j + 1; }
+          else { t = (L - va) / (vd - va); X = i; Y = j + t; }
+          return [x0 + X / nI * s, y0 + s - Y / nI * s];
+        };
+        segs.forEach(function (sg) { const p = pt(sg[0]), q = pt(sg[1]); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); });
+      }
+    });
+    ctx.stroke(); ctx.restore();
+  }
+  function drawField(cv, g, N, o) {
+    const f = fit(cv), ctx = f.ctx, w = f.w, h = f.h;
+    const s = Math.max(60, Math.min(h - 46, w - 122)), x0 = 38, y0 = 14;
+    heat(ctx, g, N, x0, y0, s, o.vmin, o.vmax, o.lut);
+    if (o.iso) isolines(ctx, g, N, x0, y0, s, o.iso);
+    if (N <= 16) {
+      ctx.fillStyle = 'rgba(237,244,255,.35)';
+      for (let j = 0; j <= N + 1; j++) for (let i = 0; i <= N + 1; i++) { ctx.beginPath(); ctx.arc(x0 + i / (N + 1) * s, y0 + s - j / (N + 1) * s, 1.6, 0, 7); ctx.fill(); }
+    }
+    ctx.strokeStyle = 'rgba(150,175,215,.45)'; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, s, s);
+    ctx.fillStyle = '#93a5c4'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'center';
+    [0, 0.5, 1].forEach(function (t) { ctx.fillText(String(t), x0 + t * s, y0 + s + 15); });
+    ctx.textAlign = 'right';
+    [0, 0.5, 1].forEach(function (t) { ctx.fillText(String(t), x0 - 7, y0 + s - t * s + 4); });
+    ctx.textAlign = 'left'; ctx.fillText('x', x0 + s + 4, y0 + s + 15); ctx.fillText('y', 8, y0 + 4);
+    // 色标
+    const bx = x0 + s + 18, bw = 12;
+    for (let k = 0; k < s; k++) { const t = 1 - k / s, c = Math.round(t * 255) * 3; ctx.fillStyle = 'rgb(' + o.lut[c] + ',' + o.lut[c + 1] + ',' + o.lut[c + 2] + ')'; ctx.fillRect(bx, y0 + k, bw, 1.5); }
+    ctx.strokeStyle = 'rgba(150,175,215,.45)'; ctx.strokeRect(bx + 0.5, y0 + 0.5, bw, s);
+    ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'left';
+    ctx.fillText(o.fmt(o.vmax), bx + bw + 6, y0 + 9); ctx.fillText(o.fmt((o.vmin + o.vmax) / 2), bx + bw + 6, y0 + s / 2 + 4); ctx.fillText(o.fmt(o.vmin), bx + bw + 6, y0 + s);
+  }
+
+  // ---------- 收敛数据缓存 ----------
+  const convCache = new Map();
+  function convData(N, omega) {
+    const key = N + '|' + omega.toFixed(6);
+    if (convCache.has(key)) return convCache.get(key);
+    const o = { tol: 1e-6, stopTol: 1e-7, maxSteps: 60000 };
+    const d = { jacobi: C.iterate('jacobi', N, 1, o), gs: C.iterate('gs', N, 1, o), sor: C.iterate('sor', N, omega, o) };
+    convCache.set(key, d);
+    if (convCache.size > 12) convCache.delete(convCache.keys().next().value);
+    return d;
+  }
+  function rateOf(r) { const L = r.err.length - 1; return L >= 8 ? C.fitRate(r.err, Math.floor(L / 2), L) : NaN; }
+
+  // ---------- 收敛曲线（半对数）----------
+  function sampleKs(kmax, logx) {
+    const ks = [0], M = 700;
+    if (logx) { for (let j = 1; j <= M; j++) { const k = Math.min(kmax, Math.max(1, Math.round(Math.pow(kmax, j / M)))); if (k !== ks[ks.length - 1]) ks.push(k); } }
+    else { for (let j = 1; j <= M; j++) { const k = Math.round(kmax * j / M); if (k !== ks[ks.length - 1]) ks.push(k); } }
+    return ks;
+  }
+  function drawConv(cv, data, o) {
+    const f = fit(cv), ctx = f.ctx, w = f.w, h = f.h;
+    const b = { x0: 56, y0: 20, x1: w - 18, y1: h - 36 };
+    const metric = o.metric, key = metric === 'res' ? 'res' : 'err';
+    const ref = data[o.xr] || data.jacobi;
+    const kmax = Math.max(20, Math.round(((ref.hit || ref.err.length - 1)) * 1.12));
+    const ymin = -7.4; let ymax = 0.3;
+    METHODS.forEach(function (m) { const a = data[m][key]; for (let k = 0; k < Math.min(a.length, kmax + 1); k++) ymax = Math.max(ymax, Math.log10(a[k] / a[0]) + 0.1); });
+    ymax = Math.ceil(ymax * 2) / 2;
+    const X = function (k) { return b.x0 + (k / kmax) * (b.x1 - b.x0); };
+    const Y = function (lg) { return b.y1 - (lg - ymin) / (ymax - ymin) * (b.y1 - b.y0); };
+    ctx.font = '11px system-ui,sans-serif';
+    // 网格
+    ctx.lineWidth = 1;
+    for (let e = Math.ceil(ymin); e <= ymax; e++) {
+      ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.beginPath(); ctx.moveTo(b.x0, Y(e)); ctx.lineTo(b.x1, Y(e)); ctx.stroke();
+      ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'right'; ctx.fillText('10' + String(e).split('').map(function (c) { return SUP[c]; }).join(''), b.x0 - 7, Y(e) + 4);
+    }
+    const nt = 5;
+    for (let i = 0; i <= nt; i++) {
+      const k = kmax * i / nt, x = X(k);
+      ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.beginPath(); ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); ctx.stroke();
+      ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'center'; ctx.fillText(fmtInt(k), x, b.y1 + 16);
+    }
+    ctx.strokeStyle = 'rgba(150,175,215,.4)'; ctx.beginPath(); ctx.moveTo(b.x0, b.y0); ctx.lineTo(b.x0, b.y1); ctx.lineTo(b.x1, b.y1); ctx.stroke();
+    ctx.fillStyle = '#9fb0cc'; ctx.textAlign = 'left';
+    ctx.fillText(metric === 'res' ? '‖r_k‖ / ‖r_0‖' : '‖e_k‖ / ‖e_0‖', 8, 14); ctx.textAlign = 'right'; ctx.fillText('迭代步数 k', b.x1, b.y1 + 30);
+    ctx.save(); ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+    // 容限线
+    ctx.strokeStyle = 'rgba(236,72,153,.7)'; ctx.setLineDash([2, 5]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(b.x0, Y(-6)); ctx.lineTo(b.x1, Y(-6)); ctx.stroke(); ctx.setLineDash([]);
+    const ks = sampleKs(kmax, false);
+    METHODS.forEach(function (m) {
+      const r = data[m], a = r[key], rho = o.rho[m], col = MCOL[m];
+      // 理论虚线：对齐到曲线上 k_a = 25% 命中步数处
+      const kHit = r.hit || a.length - 1, ka = Math.max(1, Math.min(a.length - 1, Math.round(0.25 * kHit))), la = Math.log10(a[ka] / a[0]);
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.62; ctx.setLineDash([7, 5]); ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.moveTo(X(0), Y(la - ka * Math.log10(rho))); ctx.lineTo(X(kmax), Y(la + (kmax - ka) * Math.log10(rho))); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      // 实测曲线
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); let st = false;
+      for (let q = 0; q < ks.length; q++) {
+        const k = ks[q]; if (k >= a.length) break;
+        const px = X(k), py = Y(Math.log10(Math.max(1e-300, a[k] / a[0])));
+        if (!st) { ctx.moveTo(px, py); st = true; } else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
+    // 命中点
+    METHODS.forEach(function (m, idx) {
+      const r = data[m]; if (r.hit === null || r.hit > kmax) return;
+      const x = X(r.hit), y = Y(-6);
+      ctx.fillStyle = COL.pink; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 7); ctx.fill();
+      ctx.strokeStyle = MCOL[m]; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = MCOL[m]; ctx.textAlign = x > b.x1 - 90 ? 'right' : 'left';
+      ctx.fillText(MNAME[m] + ' ' + fmtInt(r.hit) + ' 步', x + (x > b.x1 - 90 ? -9 : 9), m === 'gs' ? y + 19 : y - 9);
+    });
+    // 竞速游标
+    if (o.cursor !== null && o.cursor !== undefined) {
+      const kc = Math.min(o.cursor, kmax), x = X(kc);
+      ctx.strokeStyle = 'rgba(237,244,255,.75)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); ctx.stroke(); ctx.setLineDash([]);
+      METHODS.forEach(function (m) {
+        const a = data[m][key], k = Math.min(kc, a.length - 1);
+        ctx.fillStyle = MCOL[m]; ctx.beginPath(); ctx.arc(x, Y(Math.log10(Math.max(1e-300, a[k] / a[0]))), 4.5, 0, 7); ctx.fill();
+      });
+      ctx.fillStyle = '#edf4ff'; ctx.textAlign = x > b.x1 - 60 ? 'right' : 'left'; ctx.fillText('k = ' + kc, x + (x > b.x1 - 60 ? -6 : 6), b.y0 + 12);
+    }
+    return kmax;
+  }
+
+  // ---------- Hero ----------
+  function drawHero() {
+    const N = 32, d = convData(N, C.sorOptimalOmega(N));
+    drawConv($('heroCv'), d, { metric: 'err', xr: 'jacobi', rho: { jacobi: C.spectralRadiusJ(N), gs: C.spectralRadiusGS(N), sor: C.sorOptimalOmega(N) - 1 }, cursor: null });
+  }
+
+  // ---------- 实验一 ----------
+  const S1 = { N: 24, method: 'gs', omega: 1.8, useOpt: true, k: 59, playing: false, speed: 2 };
+  const KS = 0.3;
+  let sim = null, raf1 = null;
+  function omega1() { return S1.useOpt ? C.sorOptimalOmega(S1.N) : S1.omega; }
+  function simEnsure() {
+    const N = S1.N, w = S1.method === 'sor' ? omega1() : 1, key = N + '|' + S1.method + '|' + w.toFixed(6);
+    if (!sim || sim.key !== key || S1.k < sim.k) {
+      const u = C.boundaryGrid(N);
+      sim = { key: key, N: N, k: 0, u: u, tmp: C.boundaryGrid(N), f: new Float64Array(C.size(N)), ref: C.discreteSolution(N), exact: C.exactGrid(N) };
+      sim.e0 = C.errorNorm(u, sim.ref, N, '2'); sim.r0 = C.residualNorm(u, sim.f, N); sim.disc = C.errorNorm(sim.ref, sim.exact, N, 'inf');
+    }
+    while (sim.k < S1.k) {
+      if (S1.method === 'jacobi') { C.jacobiStep(sim.u, sim.f, N, sim.tmp); const t = sim.u; sim.u = sim.tmp; sim.tmp = t; }
+      else if (S1.method === 'gs') C.gsStep(sim.u, sim.f, N);
+      else C.sorStep(sim.u, sim.f, N, w);
+      sim.k++;
+    }
+  }
+  function drawExp1() {
+    simEnsure();
+    const N = S1.N, g = sim.u, W = N + 2;
+    const err = new Float64Array(g.length); let mx = 0, itInf = 0;
+    for (let q = 0; q < g.length; q++) { err[q] = g[q] - sim.exact[q]; if (Math.abs(err[q]) > mx) mx = Math.abs(err[q]); const d = Math.abs(g[q] - sim.ref[q]); if (d > itInf) itInf = d; }
+    if (mx < 1e-300) mx = 1e-300;
+    drawField($('solCv'), g, N, { vmin: 0, vmax: 1, lut: LUT_SEQ, iso: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], fmt: function (v) { return v.toFixed(2); } });
+    drawField($('errCv'), err, N, { vmin: -mx, vmax: mx, lut: LUT_DIV, iso: null, fmt: function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + sci(Math.abs(v), 1); } });
+    const e = C.errorNorm(g, sim.ref, N, '2'), rel = e / sim.e0, rho = C.rhoOf(S1.method, N, omega1());
+    $('m1k').textContent = String(sim.k);
+    $('m1e').textContent = sci(rel, 2);
+    $('m1max').textContent = sci(mx, 2);
+    $('m1disc').textContent = sci(sim.disc, 2);
+    const st = $('status1'), name = MNAME[S1.method] + (S1.method === 'sor' ? '（ω = ' + omega1().toFixed(3) + '）' : '');
+    if (sim.k === 0) {
+      st.className = 'status';
+      st.innerHTML = '<b>k = 0：</b>内部全是 0，只有顶边抬着 sin πx，所以解答图只有最上面一圈有颜色，误差图就是 −u<sub>exact</sub>。拖动步数或点“播放”，看 ' + name + ' 如何把顶边的信息一格一格“抹”进内部；理论每步收缩 ρ = ' + rho.toFixed(5) + '。';
+    } else if (itInf > 2 * sim.disc) {
+      st.className = 'status warn';
+      st.innerHTML = '<b>迭代误差仍占主导：</b>' + name + ' 已迭代 ' + sim.k + ' 步，‖e<sub>k</sub>‖ 降到初值的 ' + sci(rel, 1) + '；此时 max|u<sub>k</sub> − u<sub>h</sub>| = ' + sci(itInf, 1) + ' 大于离散误差 ' + sci(sim.disc, 1) + '，误差图是一个光滑的大鼓包——正是最慢的 sin πx sin πy 模态，每步只乘 ρ = ' + rho.toFixed(5) + '。';
+    } else {
+      st.className = 'status good';
+      st.innerHTML = '<b>迭代误差已小于离散误差：</b>max|u<sub>k</sub> − u<sub>h</sub>| = ' + sci(itInf, 1) + '，而 max|u<sub>h</sub> − u<sub>exact</sub>| = ' + sci(sim.disc, 1) + '。继续迭代只是收敛到差分方程的解 u<sub>h</sub>，剩下的误差图是 O(h²) 的离散误差；想再降它要加密网格，不是多迭代。';
+    }
+    $('k1Out').textContent = String(S1.k);
+    $('n1Out').textContent = String(N);
+    $('w1Out').textContent = (S1.method === 'sor' ? omega1().toFixed(3) + (S1.useOpt ? '（=ω*）' : '') : '未使用');
+  }
+  function stop1() { S1.playing = false; if (raf1) cancelAnimationFrame(raf1); raf1 = null; $('play1').textContent = '播放'; }
+  function setK(k) { S1.k = Math.max(0, Math.min(3000, Math.round(k))); $('k1').value = String(Math.round(Math.sqrt(S1.k / KS))); }
+  function tick1() {
+    if (!S1.playing) return;
+    setK(S1.k + S1.speed);
+    drawExp1();
+    if (S1.k >= 3000) { stop1(); return; }
+    raf1 = requestAnimationFrame(tick1);
+  }
+  $('n1').addEventListener('input', function (e) { S1.N = Number(e.target.value); drawExp1(); });
+  $('meth1').addEventListener('change', function (e) { S1.method = e.target.value; drawExp1(); });
+  $('w1').addEventListener('input', function (e) { S1.omega = Number(e.target.value); S1.useOpt = false; S1.method = 'sor'; $('meth1').value = 'sor'; drawExp1(); });
+  $('wopt1').addEventListener('click', function () { S1.useOpt = true; S1.method = 'sor'; $('meth1').value = 'sor'; $('w1').value = String(Math.min(1.99, Math.max(1, C.sorOptimalOmega(S1.N)).toFixed(2))); drawExp1(); });
+  $('k1').addEventListener('input', function (e) { S1.k = Math.round(Number(e.target.value) * Number(e.target.value) * KS); drawExp1(); });
+  $('speed1').addEventListener('change', function (e) { S1.speed = Number(e.target.value); });
+  $('play1').addEventListener('click', function () {
+    if (S1.playing) { stop1(); return; }
+    if (S1.k >= 3000) setK(0);
+    S1.playing = true; $('play1').textContent = '暂停'; raf1 = requestAnimationFrame(tick1);
+  });
+  $('reset1').addEventListener('click', function () { stop1(); setK(0); drawExp1(); });
+
+  // ---------- 实验二 ----------
+  const S2 = { N: 32, omega: 1.83, useOpt: true, metric: 'err', xr: 'jacobi', cursor: null, playing: false };
+  let raf2 = null, kmax2 = 1;
+  function omega2() { return S2.useOpt ? C.sorOptimalOmega(S2.N) : S2.omega; }
+  function drawExp2() {
+    const N = S2.N, w = omega2(), d = convData(N, w);
+    const rho = { jacobi: C.spectralRadiusJ(N), gs: C.spectralRadiusGS(N), sor: C.sorSpectralRadius(N, w) };
+    kmax2 = drawConv($('convCv'), d, { metric: S2.metric, xr: S2.xr, rho: rho, cursor: S2.cursor });
+    const pred = {}, meas = {};
+    METHODS.forEach(function (m) { pred[m] = C.predictedSteps(rho[m], 1e-6); meas[m] = rateOf(d[m]); });
+    const fmtS = function (m) { return (d[m].hit === null ? '> ' + fmtInt(d[m].err.length - 1) : fmtInt(d[m].hit)) + ' / ' + fmtInt(Math.ceil(pred[m])); };
+    $('m2sj').textContent = fmtS('jacobi'); $('m2sg').textContent = fmtS('gs'); $('m2ss').textContent = fmtS('sor');
+    $('m2sp').textContent = (d.sor.hit && d.jacobi.hit) ? (d.jacobi.hit / d.sor.hit).toFixed(1) + '×（对 GS：' + (d.gs.hit / d.sor.hit).toFixed(1) + '×）' : '—';
+    $('m2rj').textContent = rho.jacobi.toFixed(5) + ' / ' + meas.jacobi.toFixed(5);
+    $('m2rg').textContent = rho.gs.toFixed(5) + ' / ' + meas.gs.toFixed(5);
+    $('m2rs').textContent = rho.sor.toFixed(5) + ' / ' + (isNaN(meas.sor) ? '—' : meas.sor.toFixed(5));
+    $('m2w').textContent = w.toFixed(3) + ' / ' + C.sorOptimalOmega(N).toFixed(3);
+    $('n2Out').textContent = String(N);
+    $('w2Out').textContent = w.toFixed(3) + (S2.useOpt ? '（=ω*）' : '');
+    const wo = C.sorOptimalOmega(N), st = $('status2');
+    let note;
+    if (Math.abs(w - wo) < 5e-3) note = 'ω 在最优值 ω* 处，ρ = ω* − 1 达到最小。';
+    else if (w < wo) note = 'ω < ω*（欠松弛）：ρ 由公式 [(ωμ+√(ω²μ²−4(ω−1)))/2]² 给出，比最优大。';
+    else note = 'ω > ω*（过松弛）：ρ = ω − 1 随 ω 增大而变差，误差曲线出现振荡。';
+    st.className = 'status good';
+    st.innerHTML = '<b>N = ' + N + '，h = 1/' + (N + 1) + '：</b>Jacobi 每步乘 ' + rho.jacobi.toFixed(5) + '，Gauss–Seidel 乘 ' + rho.gs.toFixed(5) + '，SOR 乘 ' + rho.sor.toFixed(4) + '。降到 10⁻⁶ 分别用 ' + (d.jacobi.hit === null ? '>' + (d.jacobi.err.length - 1) : fmtInt(d.jacobi.hit)) + '、' + (d.gs.hit === null ? '>' + (d.gs.err.length - 1) : fmtInt(d.gs.hit)) + '、' + (d.sor.hit === null ? '>' + (d.sor.err.length - 1) : fmtInt(d.sor.hit)) + ' 步。' + note + ' 实测直线斜率与虚线（理论 ln ρ）几乎平行。';
+    if (S2.cursor !== null) {
+      const kc = Math.min(S2.cursor, kmax2), key = S2.metric === 'res' ? 'res' : 'err';
+      const v = function (m) { const a = d[m][key]; return sci(a[Math.min(kc, a.length - 1)] / a[0], 1); };
+      st.innerHTML = '<b>竞速 k = ' + kc + '：</b>相对' + (S2.metric === 'res' ? '残差' : '误差') + ' Jacobi ' + v('jacobi') + '，Gauss–Seidel ' + v('gs') + '，SOR ' + v('sor') + '。SOR 早已越过 10⁻⁶ 时，Jacobi 还在原地几乎没动。';
+    }
+  }
+  function stop2() { S2.playing = false; if (raf2) cancelAnimationFrame(raf2); raf2 = null; $('play2').textContent = '竞速播放'; }
+  let last2 = 0;
+  function tick2(ts) {
+    if (!S2.playing) return;
+    if (!last2) last2 = ts; const dt = Math.min(0.05, (ts - last2) / 1000); last2 = ts;
+    S2.cursor = (S2.cursor === null ? 0 : S2.cursor) + Math.max(1, kmax2 * dt / 6);
+    if (S2.cursor >= kmax2) { S2.cursor = kmax2; stop2(); }
+    S2.cursor = Math.round(S2.cursor);
+    drawExp2();
+    if (S2.playing) raf2 = requestAnimationFrame(tick2);
+  }
+  $('n2').addEventListener('input', function (e) { S2.N = Number(e.target.value); S2.cursor = null; stop2(); drawExp2(); });
+  $('w2').addEventListener('input', function (e) { S2.omega = Number(e.target.value); S2.useOpt = false; S2.cursor = null; stop2(); drawExp2(); });
+  $('wopt2').addEventListener('click', function () { S2.useOpt = true; $('w2').value = String(Math.min(1.99, C.sorOptimalOmega(S2.N)).toFixed(2)); S2.cursor = null; stop2(); drawExp2(); });
+  $('metric2').addEventListener('change', function (e) { S2.metric = e.target.value; drawExp2(); });
+  $('xr2').addEventListener('change', function (e) { S2.xr = e.target.value; S2.cursor = null; stop2(); drawExp2(); });
+  $('play2').addEventListener('click', function () {
+    if (S2.playing) { stop2(); return; }
+    if (S2.cursor === null || S2.cursor >= kmax2) S2.cursor = 0;
+    S2.playing = true; last2 = 0; $('play2').textContent = '暂停'; raf2 = requestAnimationFrame(tick2);
+  });
+  $('reset2').addEventListener('click', function () { stop2(); S2.cursor = null; drawExp2(); });
+
+  // ---------- 实验三 ----------
+  const S3 = { N: 32, tol: 1e-6 };
+  const measured = {}; // N -> {jacobi:{1e-3:k,...},...}
+  const MEAS_N = [4, 8, 16, 24, 32, 48];
+  const TOLS = [1e-3, 1e-6, 1e-9];
+  function measureNext(i) {
+    if (i >= MEAS_N.length) return;
+    const N = MEAS_N[i], o = { stopTol: 1e-9, maxSteps: 40000 }, rec = {};
+    METHODS.forEach(function (m) {
+      const r = C.iterate(m, N, m === 'sor' ? C.sorOptimalOmega(N) : 1, o); rec[m] = {};
+      TOLS.forEach(function (t) { for (let k = 0; k < r.err.length; k++) if (r.err[k] / r.err[0] < t) { rec[m][t] = k; break; } });
+    });
+    measured[N] = rec; drawExp3();
+    setTimeout(function () { measureNext(i + 1); }, 20);
+  }
+  function drawRho() {
+    const f = fit($('rhoCv')), ctx = f.ctx, w = f.w, h = f.h, b = { x0: 50, y0: 18, x1: w - 16, y1: h - 36 };
+    const Nmin = 2, Nmax = 128, X = function (N) { return b.x0 + (N - Nmin) / (Nmax - Nmin) * (b.x1 - b.x0); }, Y = function (r) { return b.y1 - r * (b.y1 - b.y0); };
+    ctx.font = '11px system-ui,sans-serif'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) { const r = i / 5; ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.beginPath(); ctx.moveTo(b.x0, Y(r)); ctx.lineTo(b.x1, Y(r)); ctx.stroke(); ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'right'; ctx.fillText(r.toFixed(1), b.x0 - 7, Y(r) + 4); }
+    [2, 32, 64, 96, 128].forEach(function (N) { const x = X(N); ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.beginPath(); ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); ctx.stroke(); ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'center'; ctx.fillText(String(N), x, b.y1 + 16); });
+    ctx.strokeStyle = 'rgba(150,175,215,.4)'; ctx.beginPath(); ctx.moveTo(b.x0, b.y0); ctx.lineTo(b.x0, b.y1); ctx.lineTo(b.x1, b.y1); ctx.stroke();
+    ctx.fillStyle = '#9fb0cc'; ctx.textAlign = 'left'; ctx.fillText('谱半径 ρ', 8, 13); ctx.textAlign = 'right'; ctx.fillText('N（每边内部节点数）', b.x1, b.y1 + 31);
+    METHODS.forEach(function (m) {
+      ctx.strokeStyle = MCOL[m]; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let N = Nmin; N <= Nmax; N++) { const r = C.rhoOf(m, N), x = X(N), y = Y(r); if (N === Nmin) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.stroke();
+    });
+    const x = X(S3.N);
+    ctx.strokeStyle = 'rgba(236,72,153,.8)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); ctx.stroke(); ctx.setLineDash([]);
+    ctx.textAlign = x > b.x1 - 120 ? 'right' : 'left';
+    METHODS.forEach(function (m) {
+      const r = C.rhoOf(m, S3.N), y = Y(r);
+      ctx.fillStyle = MCOL[m]; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill();
+      ctx.fillText(r.toFixed(4), x + (x > b.x1 - 120 ? -9 : 9), y + (m === 'gs' ? 14 : m === 'jacobi' ? -7 : 4));
+    });
+  }
+  function drawSteps() {
+    const f = fit($('stepsCv')), ctx = f.ctx, w = f.w, h = f.h, b = { x0: 50, y0: 18, x1: w - 16, y1: h - 36 };
+    const lx0 = Math.log10(3), lx1 = Math.log10(135), ly0 = 0.3, ly1 = 5.1;
+    const X = function (N) { return b.x0 + (Math.log10(N) - lx0) / (lx1 - lx0) * (b.x1 - b.x0); }, Y = function (v) { return b.y1 - (Math.log10(v) - ly0) / (ly1 - ly0) * (b.y1 - b.y0); };
+    ctx.font = '11px system-ui,sans-serif'; ctx.lineWidth = 1;
+    for (let e = 1; e <= 5; e++) { const y = Y(Math.pow(10, e)); ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.beginPath(); ctx.moveTo(b.x0, y); ctx.lineTo(b.x1, y); ctx.stroke(); ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'right'; ctx.fillText('10' + SUP[String(e)], b.x0 - 7, y + 4); }
+    [4, 8, 16, 32, 64, 128].forEach(function (N) { const x = X(N); ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.beginPath(); ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); ctx.stroke(); ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'center'; ctx.fillText(String(N), x, b.y1 + 16); });
+    ctx.strokeStyle = 'rgba(150,175,215,.4)'; ctx.beginPath(); ctx.moveTo(b.x0, b.y0); ctx.lineTo(b.x0, b.y1); ctx.lineTo(b.x1, b.y1); ctx.stroke();
+    ctx.fillStyle = '#9fb0cc'; ctx.textAlign = 'left'; ctx.fillText('步数（容限 ' + sci(S3.tol, 0) + '）', 8, 13); ctx.textAlign = 'right'; ctx.fillText('N（对数轴）', b.x1, b.y1 + 31);
+    ctx.save(); ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+    METHODS.forEach(function (m) {
+      ctx.strokeStyle = MCOL[m]; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let q = 0; q <= 120; q++) { const N = 3 * Math.pow(135 / 3, q / 120), v = Math.max(1, C.predictedSteps(C.rhoOf(m, N), S3.tol)), x = X(N), y = Y(v); if (q === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.stroke();
+      MEAS_N.forEach(function (N) { const r = measured[N]; if (!r) return; const k = r[m][S3.tol]; if (!k) return; ctx.fillStyle = '#0a0e27'; ctx.strokeStyle = MCOL[m]; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(N), Y(k), 4, 0, 7); ctx.fill(); ctx.stroke(); });
+    });
+    const x = X(S3.N);
+    ctx.strokeStyle = 'rgba(236,72,153,.8)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, b.y0); ctx.lineTo(x, b.y1); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+    METHODS.forEach(function (m) { const v = C.predictedSteps(C.rhoOf(m, S3.N), S3.tol); ctx.fillStyle = MCOL[m]; ctx.beginPath(); ctx.arc(x, Y(Math.max(1, v)), 4.5, 0, 7); ctx.fill(); });
+  }
+  function drawExp3() {
+    drawRho(); drawSteps();
+    const N = S3.N, tol = S3.tol, wo = C.sorOptimalOmega(N), h = C.hOf(N);
+    const pj = C.predictedSteps(C.spectralRadiusJ(N), tol), pg = C.predictedSteps(C.spectralRadiusGS(N), tol), ps = C.predictedSteps(wo - 1, tol);
+    $('m3rj').textContent = C.spectralRadiusJ(N).toFixed(6);
+    $('m3rg').textContent = C.spectralRadiusGS(N).toFixed(6);
+    $('m3rs').textContent = wo.toFixed(4) + ' → ' + (wo - 1).toFixed(5);
+    $('m3gap').textContent = sci(1 - C.spectralRadiusJ(N), 3) + ' vs ' + sci(PI * PI * h * h / 2, 3);
+    $('m3sj').textContent = fmtInt(Math.ceil(pj)); $('m3sg').textContent = fmtInt(Math.ceil(pg)); $('m3ss').textContent = fmtInt(Math.ceil(ps));
+    const slope = function (m) { return Math.log(C.predictedSteps(C.rhoOf(m, 128), tol) / C.predictedSteps(C.rhoOf(m, 32), tol)) / Math.log(129 / 33); };
+    $('m3sl').textContent = slope('jacobi').toFixed(2) + ' / ' + slope('sor').toFixed(2);
+    $('n3Out').textContent = String(N);
+    const st = $('status3'), mr = measured[N];
+    st.className = 'status';
+    st.innerHTML = '<b>N = ' + N + '：</b>ρ<sub>J</sub> 离 1 只差 ' + sci(1 - C.spectralRadiusJ(N), 2) + '（≈ π²h²/2），要 ' + fmtInt(Math.ceil(pj)) + ' 步才降到 ' + sci(tol, 0) + '；Gauss–Seidel 约一半（' + fmtInt(Math.ceil(pg)) + '）；SOR 仅 ' + fmtInt(Math.ceil(ps)) + ' 步，是 Jacobi 的 ' + (pj / ps).toFixed(0) + ' 分之一。N 每翻一倍，Jacobi/GS 步数 ×4（斜率 ' + slope('jacobi').toFixed(2) + '），SOR 步数 ×2（斜率 ' + slope('sor').toFixed(2) + '）。' + (mr ? ' 实测（圆点）：' + ['jacobi', 'gs', 'sor'].map(function (m) { return mr[m][tol] ? MNAME[m] + ' ' + fmtInt(mr[m][tol]) : ''; }).join('、') + ' 步。' : '');
+  }
+  $('n3').addEventListener('input', function (e) { S3.N = Number(e.target.value); drawExp3(); });
+  $('tol3').addEventListener('change', function (e) { S3.tol = Number(e.target.value); drawExp3(); });
+
+  // ---------- 表格 ----------
+  function buildTable() {
+    let html = '<thead><tr><th>N（h）</th><th>ρ_J</th><th>ρ_GS</th><th>ω*</th><th>ρ_SOR</th><th>Jacobi 步数</th><th>GS 步数</th><th>SOR 步数</th></tr></thead><tbody>';
+    [8, 16, 32, 64, 128].forEach(function (N) {
+      const wo = C.sorOptimalOmega(N);
+      html += '<tr><td>' + N + '（1/' + (N + 1) + '）</td><td>' + C.spectralRadiusJ(N).toFixed(5) + '</td><td>' + C.spectralRadiusGS(N).toFixed(5) + '</td><td>' + wo.toFixed(4) + '</td><td>' + (wo - 1).toFixed(5) + '</td><td>' + fmtInt(Math.ceil(C.predictedSteps(C.spectralRadiusJ(N), 1e-6))) + '</td><td>' + fmtInt(Math.ceil(C.predictedSteps(C.spectralRadiusGS(N), 1e-6))) + '</td><td>' + fmtInt(Math.ceil(C.predictedSteps(wo - 1, 1e-6))) + '</td></tr>';
+    });
+    $('tbl').innerHTML = html + '</tbody>';
+  }
+
+  function drawAll() { drawHero(); drawExp1(); drawExp2(); drawExp3(); }
+  let rz = null;
+  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawAll, 80); });
+  // 初始状态
+  S1.k = Math.round(14 * 14 * KS);
+  $('w1').value = String(C.sorOptimalOmega(S1.N).toFixed(2));
+  $('w2').value = String(C.sorOptimalOmega(S2.N).toFixed(2));
+  buildTable();
+  drawAll();
+  setTimeout(function () { measureNext(0); }, 300);
+})();
+</script>
+</body>
+</html>
