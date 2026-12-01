@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="Poisson 方程交互可视化：ΔΦ=δ 的基本解、半平面/圆盘/球面的镜像格林函数、矩形级数解，以及五点差分与级数解的收敛对拍。">
+<title>Poisson 方程｜基本解 · 格林函数 · 镜像法</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:34px 0 22px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(1.8rem,3.8vw,2.75rem);line-height:1.14;letter-spacing:-.035em;margin:9px 0}.hero p{max-width:880px;color:var(--soft);font-size:1.03rem;margin:0}.hero .sub{margin-top:9px;color:var(--muted);font-size:.9rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#121c34;color:var(--soft);font-size:.85rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}h3{font-size:1.1rem}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control input:disabled{opacity:.45;cursor:not-allowed}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:408px}canvas.plot.mini{height:196px}canvas.plot.short{height:294px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}.swatch.ring{height:11px;width:11px;vertical-align:-1px;background:transparent!important;border:1.5px dashed currentColor;border-radius:50%}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+@media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.tall{height:330px}canvas.plot.mini{height:190px}canvas.plot.short{height:250px}.hero{padding:34px 0 20px}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="eyebrow">Poisson equation · 椭圆型 · 势与格林函数</div>
+  <h1>Poisson 方程：<br>点源的势、格林函数与镜像</h1>
+  <p>同一个 Δu = f 的三种问法：单位点源留下什么势（基本解）；边界条件怎样被一个“镜像源”抵消掉（Dirichlet 格林函数）；以及把两者拼成积分、同时算上 f 与边界值 g 的表示公式。本页把这三件事画在同一套坐标里。</p>
+  <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开；长度与势都是无量纲教学单位，约定 ΔΦ = δ，所以格林函数 G 是负的。</p>
+  <nav class="nav" aria-label="页内导航">
+    <a href="#problem">方程与约定</a><a href="#exp1">实验一 · 点源与镜像</a><a href="#exp2">实验二 · 矩形级数</a><a href="#exp3">实验三 · 数值对拍</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
+  </nav>
+</header>
+<main class="wrap">
+<section id="problem">
+  <div class="section-kicker">Setup</div>
+  <h2>先看图：Φ 不知道边界，G 知道</h2>
+  <div class="card">
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>Φ(x−ξ)：只有源</h3><span>上半平面 y&gt;0，源 ξ=(0.35,0.62)</span></div>
+        <canvas id="p0-a" class="plot mini" role="img" aria-label="基本解 Φ 在上半平面的热图与等值线"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:var(--cyan)"></i>源 ξ（Φ 的奇点）</span><span style="color:#cbd5e1"><i class="swatch ring"></i>镜像 ξ*（这里不参与）</span><span><i class="swatch" style="background:var(--pink)"></i>∂Ω：Φ 在这里不为 0</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>G = Φ(x−ξ) − Φ(x−ξ*)</h3><span>ξ*=(0.35,−0.62)；边界上 G≡0</span></div>
+        <canvas id="p0-b" class="plot mini" role="img" aria-label="上半平面格林函数的热图与等值线"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:var(--cyan)"></i>源 ξ</span><span style="color:#cbd5e1"><i class="swatch ring"></i>被减掉的镜像 ξ*</span><span><i class="swatch" style="background:var(--cyan)"></i>∂Ω：G = 0</span><span><i class="swatch" style="background:var(--gold)"></i>等值线</span></div>
+      </div>
+    </div>
+    <p class="caption">两张图画的是同一组坐标与同一个源，唯一的差别是右边减掉了以 ξ* 为中心的同强度源。因为 |x−ξ|=|x−ξ*| 在直线 y=0 上恒成立，两项在边界上正好抵消——这就是“镜像把边界条件吃掉”。颜色是按 |G| 压缩过的对数色标（见色条），不是线性刻度。</p>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>二维基本解：对数势</h3>
+      <div class="eq"><i>ΔΦ</i> = <i>δ</i>,&nbsp;&nbsp; <i>Φ</i>(<b>x</b>) = <span class="frac"><span>1</span><span>2π</span></span> log|<b>x</b>|,&nbsp;&nbsp; <b>x</b> ∈ ℝ²</div>
+      <p class="symbol-note"><b>读法：</b>“Φ 的 Laplace 算子等于单位点源 δ”。<b>|x|</b> 是场点到源的距离，<b>δ</b> 是二维 δ 函数（单位质量集中在一点）。Φ 就是单位点源在自由空间里留下的势。</p>
+      <div class="eq">∮<sub>|<i>x</i>|=<i>ε</i></sub> <span class="frac"><span>∂<i>Φ</i></span><span>∂<i>ν</i></span></span> d<i>s</i> = 1&nbsp;&nbsp;&nbsp;(常数 1/(2π) 正是由它定出)</div>
+      <p class="symbol-note"><b>归一化：</b>半径 ε 的圆周上，向外法向通量恒等于 1，与 ε 无关。<b>ν</b> 是外法向单位向量。这条性质就是 ΔΦ=δ 的“通量”含义，也是本页所有奇性归一化的来源。</p>
+    </div>
+    <div class="card">
+      <h3>三维基本解：负的牛顿势</h3>
+      <div class="eq"><i>ΔΦ</i> = <i>δ</i>,&nbsp;&nbsp; <i>Φ</i>(<b>x</b>) = −<span class="frac"><span>1</span><span>4π|<b>x</b>|</span></span>,&nbsp;&nbsp; <b>x</b> ∈ ℝ³</div>
+      <p class="symbol-note"><b>为什么带负号：</b>直接计算得 Δ(1/|<b>x</b>|) = −4π<i>δ</i>，所以要再乘 −1/(4π)，才把符号翻回 <b>ΔΦ = +δ</b>。于是 Φ&lt;0：越靠近源越负。半径 ε 的球面上，外法向通量仍然等于 1。</p>
+      <div class="eq">∮<sub>|<i>x</i>|=<i>ε</i></sub> <span class="frac"><span>∂<i>Φ</i></span><span>∂<i>ν</i></span></span> d<i>S</i> = 1&nbsp;&nbsp;&nbsp;(<i>Φ</i> ≈ −<span class="frac"><span>1</span><span>4π<i>ε</i></span></span>，面积 4π<i>ε</i>²)</div>
+      <p class="symbol-note">两个空间只差归一化常数与量纲：二维是对数、三维是 1/r。页面里选“球面”时画的是过源点的<b>截面</b>（平面 z=0），不是三维渲染。</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>Dirichlet 表示公式：f 与 g 各占一项</h3>
+    <div class="eq"><i>u</i>(<b>x</b>) = ∫<sub>Ω</sub> <i>G</i>(<b>x</b>,<b>y</b>) <i>f</i>(<b>y</b>) d<b>y</b> + ∫<sub>∂Ω</sub> <span class="frac"><span>∂<i>G</i></span><span>∂<i>ν</i><sub><b>y</b></sub></span></span>(<b>x</b>,<b>y</b>) <i>g</i>(<b>y</b>) d<i>S</i><sub><b>y</b></sub></div>
+    <p class="symbol-note"><b>读法：</b>“u 在 x 处的值 = 体源 f 乘格林函数在 Ω 上的积分 + 边界值 g 乘格林函数法向导数在 ∂Ω 上的积分”。<b>f</b> 决定第一项（区域里的源），<b>g</b> 决定第二项（边界上的源）；两者互不干扰，这正是格林函数的意义。</p>
+    <div class="eq"><i>Δ</i><sub><b>x</b></sub><i>G</i>(<b>x</b>,<b>y</b>) = <i>δ</i>(<b>x</b>−<b>y</b>),&nbsp;&nbsp; <i>G</i>|<sub>∂Ω</sub> = 0&nbsp;&nbsp;⇒&nbsp;&nbsp; <i>u</i>(<b>x</b>) = ∫<sub>Ω</sub> <i>G</i> <i>f</i> d<b>y</b>&nbsp;&nbsp;(当 <i>g</i>≡0)</div>
+    <p class="symbol-note">本页用的是 <b>Δu = f</b> 而不是 −Δu = f，所以格林函数在特征函数展开里分母带负号、并且 G&lt;0（在上半平面可以直接看出：|x−ξ|&lt;|x−ξ*|，对数差为负）。上半平面的边界项有一个闭式：∂G/∂ν<sub>y</sub> = (1/π)·x₂/((x₁−s)²+x₂²)，<b>s</b> 是边界点坐标，这正是熟知的 Poisson 核。</p>
+  </div>
+
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（基本解）：</strong>ΔΦ=δ 的解只确定到调和函数；用“通量为 1”把它定死，就得到 2D 的 (1/2π)log|x| 与 3D 的 −1/(4π|x|)。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（镜像）：</strong>G = Φ(x−ξ) − Φ(镜像项)，镜像位置的选择标准只有一个：让两项在 ∂Ω 上相等。于是 G 自动满足 G=0。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（表示）：</strong>u = ∫<sub>Ω</sub>Gf + ∮<sub>∂Ω</sub>g∂<sub>ν</sub>G 把“源”和“边界”拆成两个可分别计算的积分；矩形级数实验与五点差分实验都在验证同一件事。</div></div>
+  </div>
+</section>
+
+<section id="exp1">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：点源势与镜像源——三种区域一套图</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="p1-region">区域（决定镜像规则）</label><select id="p1-region">
+        <option value="half">上半平面 y&gt;0：ξ*=(ξ₁,−ξ₂)</option>
+        <option value="disk">单位圆盘 |x|&lt;1（二维）：ξ*=ξ/|ξ|²</option>
+        <option value="sphere">单位球 |x|&lt;1（三维，取截面）：ξ*=ξ/|ξ|²</option>
+      </select></div>
+      <div class="control sel"><label for="p1-show">左图显示</label><select id="p1-show">
+        <option value="G">格林函数 G（边界上为 0）</option>
+        <option value="Phi">基本解 Φ（边界上不为 0）</option>
+      </select></div>
+      <div class="control range"><label for="p1-x">源点横坐标 ξ₁ <output id="p1-xo">0.35</output></label><input id="p1-x" type="range" min="-1.40" max="1.40" step="0.01" value="0.35"></div>
+      <div class="control range"><label for="p1-y">源点纵坐标 ξ₂ <output id="p1-yo">0.62</output></label><input id="p1-y" type="range" min="0.12" max="1.45" step="0.01" value="0.62"></div>
+      <div class="btns"><button id="p1-play">▶ 播放</button><button class="ghost" id="p1-reset">重置</button></div>
+      <p class="hint">在左图上按住拖动可直接移动源点（按区域约束夹紧）。空心虚线点是被减掉的镜像源，它的位置由区域规定、不能单独调节。切换区域时纵坐标滑块范围会跟着变。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3 id="p1-maptitle">G(x;ξ)：热图 + 等值线</h3><span id="p1-mapnote">上半平面 · ξ=(0.35,0.62)</span></div>
+        <canvas id="p1-map" class="plot tall" role="img" aria-label="点源势与镜像源的热图、等值线与边界"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:var(--cyan)"></i><span id="p1-leg-src">源 ξ</span></span><span style="color:#cbd5e1"><i class="swatch ring"></i><span id="p1-leg-mir">镜像 ξ*（被减去）</span></span><span><i class="swatch" style="background:#8fa8cf"></i>等值线（对数色标）</span><span><i class="swatch" id="p1-leg-sw" style="background:var(--cyan)"></i>边界 ∂Ω：<span id="p1-leg-bnd">G=0</span></span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>过源点的竖直截线：Φ 与 G</h3><span id="p1-cutnote">横轴 y，纵轴势值</span></div>
+        <canvas id="p1-cut" class="plot tall" role="img" aria-label="沿过源点竖直截线的基本解与格林函数剖面"></canvas>
+        <div class="legend"><span style="color:#8fa8cf"><i class="swatch dash"></i>Φ(x−ξ)</span><span><i class="swatch" style="background:var(--gold)"></i>G(x;ξ)</span><span><i class="swatch" style="background:var(--pink)"></i>源点所在高度</span><span><i class="swatch box" style="background:var(--cyan);border-radius:50%"></i>G 的零点</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">源点 ξ</span><strong id="p1-r-xi">—</strong></div>
+      <div class="metric"><span class="metric-label">镜像 ξ*</span><strong id="p1-r-mir">—</strong></div>
+      <div class="metric"><span class="metric-label">|ξ|·|ξ*|（圆盘/球）</span><strong id="p1-r-prod">—</strong></div>
+      <div class="metric"><span class="metric-label">∂Ω 上 max|Φ| / max|G|</span><strong id="p1-r-bnd">—</strong></div>
+    </div>
+    <div class="status" id="p1-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="exp2">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：矩形格林函数的级数——一个点源，一张热图</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="p2-mode">画什么</label><select id="p2-mode">
+        <option value="G">单点源：G(x;ξ)</option>
+        <option value="U">f≡1 的解：u=∫G f</option>
+      </select></div>
+      <div class="control range"><label for="p2-xi">源点 ξ₁ <output id="p2-xio">0.37</output></label><input id="p2-xi" type="range" min="0.05" max="0.95" step="0.01" value="0.37"></div>
+      <div class="control range"><label for="p2-eta">源点 ξ₂ <output id="p2-etao">0.62</output></label><input id="p2-eta" type="range" min="0.05" max="0.95" step="0.01" value="0.62"></div>
+      <div class="control sel"><label for="p2-trunc">级数截断 M=N</label><select id="p2-trunc">
+        <option value="8">8（很粗）</option><option value="16">16</option><option value="24">24</option><option value="40" selected>40（默认）</option><option value="60">60</option>
+      </select></div>
+      <div class="btns"><button id="p2-play">▶ 播放</button><button class="ghost" id="p2-reset">重置</button></div>
+      <p class="hint">方形 Ω=[0,1]²，四项 Dirichlet 边界全为 0。源点也能在左图上拖动；播放时逐级加大截断 M=N，看源点附近的“尖峰”怎样被补出来（但永远补不到真正的 −∞）。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3 id="p2-maptitle">G(x;ξ) 的级数部分和</h3><span id="p2-mapnote">M=N=40 · ξ=(0.37,0.62)</span></div>
+        <canvas id="p2-map" class="plot tall" role="img" aria-label="矩形区域上格林函数的热图与等值线"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:var(--cyan)"></i>源 ξ</span><span><i class="swatch" style="background:var(--cyan)"></i>边界 ∂Ω：<span id="p2-leg-bnd">G=0</span></span><span style="color:#8fa8cf"><i class="swatch" style="background:#8fa8cf"></i>等值线</span><span><i class="swatch" style="background:var(--pink)"></i>剖面所在直线</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3 id="p2-cuttitle">过源点的水平剖面</h3><span id="p2-cutnote">横轴 x∈[0,1]</span></div>
+        <canvas id="p2-cut" class="plot tall" role="img" aria-label="沿水平线的格林函数或解剖面"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i><span id="p2-leg-cur">G(x,ξ₂;ξ)</span></span><span><i class="swatch" style="background:var(--cyan)"></i>两端：边界值 0</span><span><i class="swatch" style="background:var(--violet)"></i>x=ξ₁（源点位置）</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">边界上 max|<span id="p2-rl-bnd">G</span>|（4×81 点采样）</span><strong id="p2-r-bnd">—</strong></div>
+      <div class="metric"><span class="metric-label" id="p2-rl-src">源点处部分和 G(ξ;ξ)</span><strong id="p2-r-src">—</strong></div>
+      <div class="metric"><span class="metric-label">截断差（探针点，与 M=N=160 比）</span><strong id="p2-r-trunc">—</strong></div>
+      <div class="metric"><span class="metric-label">剖面最小值</span><strong id="p2-r-min">—</strong></div>
+    </div>
+    <div class="status" id="p2-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="exp3">
+  <div class="section-kicker">Experiment 3</div>
+  <h2>实验三：五点差分与级数解对拍——误差按 O(h²) 下降</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="p3-h">网格步长 h = 1/N</label><select id="p3-h">
+        <option value="0.0625">1/16（17×17 点）</option>
+        <option value="0.03125" selected>1/32（33×33 点）</option>
+        <option value="0.015625">1/64（65×65 点）</option>
+        <option value="0.0078125">1/128（129×129 点）</option>
+      </select></div>
+      <div class="btns"><button id="p3-play">▶ 逐级加密</button><button class="ghost" id="p3-reset">重置</button></div>
+      <p class="hint">方程 Δu=1、四边 u=0。左图沿 y=0.5 比较“级数解”与“五点差分解”；右图是同一网格上的 L² 误差随 h 的双对数图，灰虚线是 O(h²) 参考斜率。播放会依次把网格加密一档。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>沿 y=0.5 的剖面</h3><span id="p3-usub">级数解 vs h=1/32</span></div>
+        <canvas id="p3-u" class="plot" role="img" aria-label="级数解与五点差分解沿中线的剖面"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>级数解 u（M=N=200）</span><span><i class="swatch box" style="background:var(--gold);border-radius:50%"></i>五点差分解</span><span style="color:#8fa8cf"><i class="swatch dash"></i>u=0 边界</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>L² 误差 vs h</h3><span>双对数；灰虚线为 O(h²)</span></div>
+        <canvas id="p3-err" class="plot" role="img" aria-label="五点差分格式的 L2 误差收敛图"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>每一档 h 的 L² 误差</span><span style="color:#cbd5e1"><i class="swatch dash"></i>O(h²) 参考线</span><span><i class="swatch" style="background:var(--gold)"></i>当前 h</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">当前 h / 网格点数</span><strong id="p3-r-h">—</strong></div>
+      <div class="metric"><span class="metric-label">内点未知数</span><strong id="p3-r-n">—</strong></div>
+      <div class="metric"><span class="metric-label">L² 误差 ‖u<sub>h</sub>−u‖<sub>2</sub></span><strong id="p3-r-l2">—</strong></div>
+      <div class="metric"><span class="metric-label">观测阶（相邻两档）</span><strong id="p3-r-order">—</strong></div>
+    </div>
+    <div class="status" id="p3-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="derivation">
+  <div class="section-kicker">Derivation</div>
+  <h2>从 δ 到镜像：六步推导</h2>
+  <div class="steps">
+    <div class="card step"><span class="step-num">1</span><h3>为什么二维是 log、三维是 1/r</h3><p>假设 Φ 只依赖半径 r。通量守恒要求：半径 r 的球面（圆）上流出的总通量与 r 无关。二维周长 2πr，若 ∂Φ/∂r ∝ 1/r 则总通量恒定，于是 Φ ∝ log r；三维面积 4πr²，需要 ∂Φ/∂r ∝ 1/r²，于是 Φ ∝ 1/r。两者的差别不是技巧，而是“面积随半径增长的幂次”。</p></div>
+    <div class="card step"><span class="step-num">2</span><h3>常数由“通量=1”定死</h3><p>二维取 Φ=(1/2π)log r，则 ∂<sub>r</sub>Φ=1/(2πr)，乘周长 2πr 得 1。三维取 Φ=−1/(4πr)，则 ∂<sub>r</sub>Φ=1/(4πr²)，乘面积 4πr² 也得 1。负号来自 Δ(1/r)=−4πδ：要让 ΔΦ=+δ，就必须带负号。这两个常数在页面上由“圆周/球面通量”检查直接验证。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>半平面：为什么是“减”</h3><p>区域 Ω={y&gt;0} 的边界是直线。把源 ξ=(ξ₁,ξ₂) 关于这条直线反射得 ξ*=(ξ₁,−ξ₂)。对边界上任意点 x，距离 |x−ξ| 与 |x−ξ*| 相等，所以 Φ(x−ξ)−Φ(x−ξ*)=0。而 x 在 Ω 内部时两个距离不等，差不为零。减法既保留了“源在 ξ”的奇性，又刚好在边界上归零。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>圆盘与球：反演点 ξ/|ξ|²</h3><p>单位圆（球）的镜像是反演：ξ*=ξ/|ξ|²，满足 |ξ||ξ*|=1。关键恒等式是：当 |x|=1 时 |x−ξ*| = |x−ξ|/|ξ|。于是二维里把第二项写成 (1/2π)log(|ξ||x−ξ*|)，三维里把它写成 1/(4π|ξ||x−ξ*|)，两项在 |x|=1 上恰好相等、相减归零；而在区域内部，第二项是光滑的调和函数，不引入新奇性。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>表示公式：Green 第二恒等式</h3><p>对 u 与 G(x,·) 用 Green 第二恒等式：∫<sub>Ω</sub>(uΔG−GΔu) = ∮<sub>∂Ω</sub>(u∂<sub>ν</sub>G−G∂<sub>ν</sub>u)。代入 ΔG=δ、Δu=f、G|<sub>∂Ω</sub>=0、u|<sub>∂Ω</sub>=g，左边变成 u(x)−∫Gf，右边只剩 ∮g∂<sub>ν</sub>G，移项即得 u(x)=∫Gf+∮g∂<sub>ν</sub>G。边界项的形状由 ∂<sub>ν</sub>G 决定：上半平面它就是 Poisson 核 (1/π)x₂/((x₁−s)²+x₂²)，对 s 积分等于 1。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>矩形：特征函数展开与五点格式</h3><p>在 [0,a]×[0,b] 上，−Δ 的特征函数是 sin(mπx/a)sin(nπy/b)，特征值 λ<sub>mn</sub>=(mπ/a)²+(nπ/b)²。把 δ 也按这组正交基展开，就得到 G 的双重正弦级数（分母带负号，因为 Δ=−(−Δ)）。数值上把 Ω 划成正方形网格，用五点格式 Δ<sub>h</sub>u<sub>ij</sub>=(u<sub>i+1,j</sub>+u<sub>i−1,j</sub>+u<sub>i,j+1</sub>+u<sub>i,j−1</sub>−4u<sub>ij</sub>)/h²=f<sub>ij</sub>，再用红黑 SOR 迭代到残差 ~10⁻¹³；截断误差是 O(h²)。</p></div>
+  </div>
+</section>
+
+<section id="symbols">
+  <div class="section-kicker">Symbols</div>
+  <h2>数学符号速查表</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>符号</th><th>读法</th><th>含义与本页约定</th></tr></thead>
+    <tbody>
+      <tr><td>Δ, Δ<sub>h</sub></td><td>Laplace 算子；离散 Laplace 算子</td><td>Δ=∂<sub>xx</sub>+∂<sub>yy</sub>（三维再加 ∂<sub>zz</sub>）；Δ<sub>h</sub> 是五点格式。全页用 Δu=f，不是 −Δu=f。</td></tr>
+      <tr><td>δ</td><td>delta（δ 函数）</td><td>单位质量集中在一点：∫δ=1，且它只在源点“起作用”。</td></tr>
+      <tr><td>Φ</td><td>phi，基本解</td><td>ΔΦ=δ 的解：二维 (1/2π)log|x|，三维 −1/(4π|x|)。</td></tr>
+      <tr><td>G(x,ξ)</td><td>格林函数</td><td>Δ<sub>x</sub>G=δ(x−ξ) 且 G|<sub>∂Ω</sub>=0；本页约定下 G&lt;0。</td></tr>
+      <tr><td>ξ, ξ*</td><td>源点；镜像点</td><td>ξ* 由区域决定：上半平面取反射，圆盘/球取反演 ξ/|ξ|²。</td></tr>
+      <tr><td>ν</td><td>nu，外法向</td><td>∂G/∂ν 是沿外法向的方向导数；边界项 ∮g∂<sub>ν</sub>G 就由它加权。</td></tr>
+      <tr><td>f, g</td><td>体源；边界值</td><td>f 是 Δu=f 的右端；g 是 u 在 ∂Ω 上的给定值（本页数值实验取 g=0）。</td></tr>
+      <tr><td>λ<sub>mn</sub></td><td>特征值</td><td>(mπ/a)²+(nπ/b)²；矩形级数分母是 −λ<sub>mn</sub>。</td></tr>
+      <tr><td>M, N</td><td>截断阶</td><td>级数在 x、y 方向各保留多少项；页面上取 8–60，默认 40。</td></tr>
+      <tr><td>h, N=1/h</td><td>步长；网格数</td><td>五点格式的网格步长；内点未知数 (N−1)²。</td></tr>
+      <tr><td>L² 误差</td><td>均方根误差</td><td>√(mean((u<sub>h</sub>−u)²))，在整张网格（含边界）上取平均。</td></tr>
+      <tr><td>O(h²)</td><td>二阶收敛</td><td>log-log 图上斜率 −2 的参考线；五点格式的截断误差阶。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="limits">
+  <div class="section-kicker">Scope</div>
+  <h2>适用范围、已知限制与验证</h2>
+  <div class="card">
+    <ul class="limit-list">
+      <li><b>精确 vs 数值：</b>基本解、三种镜像格林函数、矩形级数、Poisson 核都是精确结论；热图与剖面是采样出来的图像，颜色按对数压缩。五点差分解、SOR 迭代与“M=N=40 的部分和”是数值近似，误差分别由 h 与截断阶控制。</li>
+      <li><b>源点处的奇性：</b>G 在 ξ 处真正发散（二维 log、三维 1/r）。级数截断到 M=N=40 时，源点附近的部分和只有有限值（默认参数下约 −0.65），它不是 G(ξ;ξ)，也不能当成真值。热图与剖面在源点附近都被画框截断。</li>
+      <li><b>反演的限制：</b>圆盘/球要求 0&lt;|ξ|&lt;1；ξ→0 时镜像趋向无穷远，公式退化为 G=Φ。页面把源半径限制在 0.15–0.85（球面截面同理），避免除零与画面外的镜像点。</li>
+      <li><b>三维球只画截面：</b>“单位球”一张图是过源点、过原点的平面截面（z=0），不是三维体渲染；球对称性保证截面足以看清结构，但不能从一张截面读出球面上的所有方向。</li>
+      <li><b>数值实验的边界：</b>实验三只解正方形 [0,1]²、四边 u=0、f≡1 的 Dirichlet 问题；不含 g 的边界项，也不含非正方形网格。级数解取 120×120 项作参照；与 400×400 项相比最大相差约 4×10⁻⁷（实测，最坏点靠近边界），远小于所检验的差分误差，但并非严格精确值。</li>
+      <li><b>验证：</b>运行 <code>node source/verify.cjs</code>，它会从本页抽出 <code>&lt;script id="core"&gt;</code> 里的 <code>PoissonCore</code>，做 36 项独立检查：圆周/球面通量、远处调和性、三个边界上的零值、对称性、反演恒等式、Green 表示恒等式、对数奇性斜率、五点格式的相容性与收敛阶，以及单文件结构。</li>
+    </ul>
+    <div class="conclusion"><strong>一句话：</strong>基本解回答“一个点源留下什么”，镜像法回答“边界怎样被伪装成另一个点源”，而表示公式把这两件事拼成一个可以直接算的积分——本页的三组图分别对应这三句话。</div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · Poisson 方程专题。验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+/* PoissonCore：纯数学内核（不依赖 DOM）。约定：Δ 为 Laplace 算子，Δu=f；Φ 是 ΔΦ=δ 的基本解；
+   G 是 ΔG=δ 且 G|∂Ω=0 的 Dirichlet 格林函数，因此本页的 G<0。source/verify.cjs 直接抽取本段做数值检查。 */
+const PoissonCore=(()=>{
+  const PI=Math.PI, INV2PI=1/(2*PI), INV4PI=1/(4*PI);
+
+  /* ---------- 基本解 ---------- */
+  // ΔΦ=δ：二维 Φ=(1/2π)log|x|；半径 ε 圆周上的外法向通量恒为 1
+  function fundamental2D(dx,dy){const r=Math.hypot(dx,dy);return r===0?-Infinity:Math.log(r)/(2*PI);}
+  // ΔΦ=δ：三维 Φ=−1/(4π|x|)（Δ(1/|x|)=−4πδ，负号把符号翻回 +δ）；半径 ε 球面上的通量也是 1
+  function fundamental3D(dx,dy,dz){const r=Math.hypot(dx,dy,dz);return r===0?-Infinity:-1/(4*PI*r);}
+
+  /* ---------- 单位圆/单位球的反演点 ξ* = ξ/|ξ|² ---------- */
+  function mirrorPoint(x,y,z){
+    const r2=x*x+y*y+(z===undefined?0:z*z);
+    if(!(r2>0))return z===undefined?[NaN,NaN]:[NaN,NaN,NaN];
+    return z===undefined?[x/r2,y/r2]:[x/r2,y/r2,z/r2];
+  }
+
+  /* ---------- 三种区域的镜像格林函数（G = Φ(x−ξ) − 镜像项） ---------- */
+  // 上半平面 y>0：ξ*=(ξ₁,−ξ₂)；|x−ξ|=|x−ξ*| 在 y=0 上恒成立
+  function halfPlaneGreen(x,y,xi,eta){return fundamental2D(x-xi,y-eta)-fundamental2D(x-xi,y+eta);}
+  // 单位圆盘 |x|<1：ξ*=ξ/|ξ|²，第二项为 (1/2π)log(|ξ||x−ξ*|)；边界上两项相消
+  function diskGreen(x,y,xi,eta){
+    const r=Math.hypot(xi,eta);
+    if(!(r>0))return fundamental2D(x,y);          // 源在圆心：镜像在无穷远，退化为基本解
+    const s=mirrorPoint(xi,eta);
+    return INV2PI*(Math.log(Math.hypot(x-xi,y-eta))-Math.log(r*Math.hypot(x-s[0],y-s[1])));
+  }
+  // 单位球 |x|<1：ξ*=ξ/|ξ|²，第二项为 1/(4π|ξ||x−ξ*|)
+  function sphereGreen(x,y,z,xi,eta,zeta){
+    const r=Math.hypot(xi,eta,zeta);
+    if(!(r>0))return fundamental3D(x-xi,y-eta,z-zeta);
+    const s=mirrorPoint(xi,eta,zeta);
+    return -INV4PI/Math.hypot(x-xi,y-eta,z-zeta)+INV4PI/(r*Math.hypot(x-s[0],y-s[1],z-s[2]));
+  }
+
+  /* ---------- 边界法向核 ∂G/∂ν（表示公式第二项的权重） ---------- */
+  // 上半平面：∂G/∂ν_y 在边界点 (s,0) 处就是 Poisson 核 (1/π)x₂/((x₁−s)²+x₂²)
+  function halfPlaneKernel(x,y,s){return y/(PI*((x-s)*(x-s)+y*y));}
+  // 单位圆盘：∂G/∂ν_ξ 在边界点 e^{iθ} 处为 (1/2π)(1−|x|²)/|x−e^{iθ}|²
+  function diskKernel(x,y,theta){
+    const c=Math.cos(theta),s=Math.sin(theta);
+    return (1-(x*x+y*y))/(2*PI*((x-c)*(x-c)+(y-s)*(y-s)));
+  }
+
+  /* ---------- 矩形 [0,a]×[0,b] 的 Dirichlet 格林函数 ----------
+     G(x,y;ξ,η) = Σ_{m,n≥1} 4/(ab) · sin(mπx/a)sin(nπy/b)sin(mπξ/a)sin(nπη/b) / (−[(mπ/a)²+(nπ/b)²]) */
+  function rectGreenSeries(x,y,xi,eta,a,b,M,N){
+    const c=4/(a*b);let s=0;
+    for(let m=1;m<=M;m++){
+      const am=m*PI/a,am2=am*am,xm=Math.sin(am*x),xsm=Math.sin(am*xi);
+      let row=0;
+      for(let n=1;n<=N;n++){const bn=n*PI/b;row+=Math.sin(bn*eta)*Math.sin(bn*y)/(am2+bn*bn);}
+      s+=xsm*xm*row;
+    }
+    return -c*s;
+  }
+  // 同一级数在规则网格上的快速版本（分离变量两趟求和），与 rectGreenSeries 逐点一致
+  function rectGreenGrid(xi,eta,a,b,M,N,nx,ny){
+    const out=new Float64Array(nx*ny);
+    const rows=new Float64Array(M*ny);
+    const V=new Float64Array(N+1);
+    for(let n=1;n<=N;n++)V[n]=Math.sin(n*PI*eta/b);
+    for(let m=1;m<=M;m++){
+      const am=m*PI/a,am2=am*am,row=(m-1)*ny;
+      for(let n=1;n<=N;n++){
+        const bn=n*PI/b,co=V[n]/(am2+bn*bn);
+        for(let j=0;j<ny;j++)rows[row+j]+=co*Math.sin(bn*(b*j/(ny-1)));
+      }
+    }
+    const c=-4/(a*b);
+    for(let m=1;m<=M;m++){
+      const am=m*PI/a,co=c*Math.sin(am*xi),row=(m-1)*ny;
+      for(let i=0;i<nx;i++){
+        const sx=Math.sin(am*(a*i/(nx-1)));
+        for(let j=0;j<ny;j++)out[j*nx+i]+=co*sx*rows[row+j];
+      }
+    }
+    return out;
+  }
+  /* 矩形上 f≡1 的级数解：u=∫G f = −Σ_{m,n 奇} 16 sin(mπx/a)sin(nπy/b) / (mnπ²[(mπ/a)²+(nπ/b)²]) */
+  function rectUnitSolution(x,y,a,b,M,N){
+    let s=0;
+    for(let m=1;m<=M;m+=2){
+      const am=m*PI/a;
+      for(let n=1;n<=N;n+=2){
+        const bn=n*PI/b;
+        s+=Math.sin(am*x)*Math.sin(bn*y)/(m*n*(am*am+bn*bn));
+      }
+    }
+    return -16/(PI*PI)*s;
+  }
+  // 同一解的网格快速版本（同样只取奇数项）
+  function rectUnitGrid(a,b,M,N,nx,ny){
+    const out=new Float64Array(nx*ny);
+    const mMax=M%2?M:M-1,nMax=N%2?N:N-1;
+    const cnt=Math.floor((mMax+1)/2);
+    const rows=new Float64Array(cnt*ny);
+    for(let k=0;k<cnt;k++){
+      const m=2*k+1,am=m*PI/a,am2=am*am,row=k*ny;
+      for(let n=1;n<=nMax;n+=2){
+        const bn=n*PI/b,co=1/(n*(am2+bn*bn));
+        for(let j=0;j<ny;j++)rows[row+j]+=co*Math.sin(bn*(b*j/(ny-1)));
+      }
+    }
+    const c=-16/(PI*PI);
+    for(let k=0;k<cnt;k++){
+      const m=2*k+1,am=m*PI/a,co=c/m,row=k*ny;
+      for(let i=0;i<nx;i++){
+        const sx=Math.sin(am*(a*i/(nx-1)));
+        for(let j=0;j<ny;j++)out[j*nx+i]+=co*sx*rows[row+j];
+      }
+    }
+    return out;
+  }
+
+  /* ---------- 五点差分 ----------
+     Δ_h u_ij = (u_{i+1,j}+u_{i−1,j})/dx² + (u_{i,j+1}+u_{i,j−1})/dy² − 2(1/dx²+1/dy²) u_ij */
+  function laplacian5(u,nx,ny,dx,dy){
+    const out=new Float64Array(nx*ny);
+    const ox=1/(dx*dx),oy=1/(dy*dy);
+    for(let j=1;j<ny-1;j++){
+      for(let i=1;i<nx-1;i++){
+        const k=j*nx+i;
+        out[k]=ox*(u[k-1]+u[k+1])+oy*(u[k-nx]+u[k+nx])-2*(ox+oy)*u[k];
+      }
+    }
+    return out;
+  }
+  /* 解 Δu=f、单位正方形（默认 a=b=1）、四边 u=0：红黑 SOR 迭代
+     f 可以是函数 f(x,y)，也可以是常数（如 f≡1）。返回网格上的解 u（ny*nx，行优先）。 */
+  function poisson5Point(f,h,opts){
+    const o=opts||{};
+    const a=o.a===undefined?1:o.a, b=o.b===undefined?1:o.b;
+    const nx=Math.round(a/h)+1, ny=Math.round(b/h)+1;
+    const dx=a/(nx-1), dy=b/(ny-1);
+    const u=new Float64Array(nx*ny), F=new Float64Array(nx*ny);
+    const fv=typeof f==='function'?f:function(){return f;};
+    for(let j=1;j<ny-1;j++){
+      for(let i=1;i<nx-1;i++)F[j*nx+i]=fv(dx*i,dy*j);
+    }
+    const ox=1/(dx*dx), oy=1/(dy*dy), diag=2*(ox+oy);
+    const omega=o.omega===undefined?2/(1+Math.sin(PI/Math.max(nx,ny))):o.omega;
+    const tol=o.tol===undefined?1e-13:o.tol;
+    const maxIter=o.maxIter===undefined?400000:o.maxIter;
+    let iterations=0, change=Infinity;
+    while(iterations<maxIter){
+      change=0;
+      for(let color=0;color<2;color++){
+        for(let j=1;j<ny-1;j++){
+          for(let i=1+((j+color)&1);i<nx-1;i+=2){
+            const k=j*nx+i;
+            const next=(ox*(u[k-1]+u[k+1])+oy*(u[k-nx]+u[k+nx])-F[k])/diag;
+            const d=omega*(next-u[k]);
+            u[k]+=d;
+            const ad=d<0?-d:d;
+            if(ad>change)change=ad;
+          }
+        }
+      }
+      iterations++;
+      if(change<tol)break;
+    }
+    return {u:u,nx:nx,ny:ny,h:h,dx:dx,dy:dy,iterations:iterations,change:change};
+  }
+
+  return {PI:PI,fundamental2D:fundamental2D,fundamental3D:fundamental3D,mirrorPoint:mirrorPoint,
+    halfPlaneGreen:halfPlaneGreen,diskGreen:diskGreen,sphereGreen:sphereGreen,
+    halfPlaneKernel:halfPlaneKernel,diskKernel:diskKernel,
+    rectGreenSeries:rectGreenSeries,rectGreenGrid:rectGreenGrid,
+    rectUnitSolution:rectUnitSolution,rectUnitGrid:rectUnitGrid,
+    laplacian5:laplacian5,poisson5Point:poisson5Point};
+})();
+</script>
+<script>
+/* ---------------- 基础工具 ---------------- */
+const C={bg:'#0a0e27',grid:'rgba(120,145,190,.13)',axis:'#5b6f93',tick:'#9fb0cc',text:'#dfe8f7',cyan:'#2dd4bf',pink:'#ec4899',gold:'#fbbf24',violet:'#a78bfa',blue:'#77a6ff',orange:'#fb923c',white:'#edf4ff',dim:'#8fa8cf'};
+const P=PoissonCore;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+function sup(s){return s.replace(/\^(-?\d+)/g,(m,n)=>[...n].map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(ch)]||(ch==='-'?'⁻':ch)).join(''))}
+function fmt(v,d){
+  d=d===undefined?3:d;
+  if(!isFinite(v))return v<0?'−∞':'∞';
+  const a=Math.abs(v);
+  if(a!==0&&(a<1e-3||a>=1e5)){
+    const parts=v.toExponential(2).split('e');
+    return parts[0].replace('-','−')+'×10'+sup('^'+parts[1].replace('+',''));
+  }
+  return v.toFixed(d).replace('-','−');
+}
+const fmtS=(v,d)=>fmt(v,d);
+function fit(cv){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect(),w=Math.max(60,r.width||600),h=Math.max(60,r.height||360),W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h,d}}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function tickText(v,s){if(Math.abs(v)<s*1e-6)return'0';const d=Math.max(0,-Math.floor(Math.log10(s)+1e-9));return v.toFixed(Math.min(d,4)).replace('-','−')}
+function frame(cv,o){
+  const{ctx,w,h}=fit(cv),p=Object.assign({l:50,r:14,t:14,b:44},o.pad||{});
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1],pw=w-p.l-p.r,ph=h-p.t-p.b;
+  const X=x=>p.l+(x-x0)/(x1-x0)*pw,Y=y=>p.t+(1-(y-y0)/(y1-y0))*ph;
+  const IX=px=>x0+(px-p.l)/pw*(x1-x0),IY=py=>y0+(1-(py-p.t)/ph)*(y1-y0);
+  const xt=o.xticks||(()=>{const s=niceStep(x1-x0,o.xn||6),a=[];for(let v=Math.ceil(x0/s)*s;v<=x1+1e-9;v+=s)a.push([v,o.xfmt?o.xfmt(v):tickText(v,s)]);return a})();
+  const yt=o.yticks||(()=>{const s=niceStep(y1-y0,o.yn||5),a=[];for(let v=Math.ceil(y0/s)*s;v<=y1+1e-9;v+=s)a.push([v,o.yfmt?o.yfmt(v):tickText(v,s)]);return a})();
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';ctx.lineWidth=1;
+  ctx.strokeStyle=C.grid;ctx.fillStyle=C.tick;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const[v,l]of xt){const px=X(v);ctx.beginPath();ctx.moveTo(px,p.t);ctx.lineTo(px,p.t+ph);ctx.stroke();ctx.fillText(l,px,p.t+ph+6)}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const[v,l]of yt){const py=Y(v);ctx.beginPath();ctx.moveTo(p.l,py);ctx.lineTo(p.l+pw,py);ctx.stroke();ctx.fillText(l,p.l-7,py)}
+  ctx.strokeStyle=C.axis;ctx.strokeRect(p.l+.5,p.t+.5,pw-1,ph-1);
+  ctx.fillStyle=C.text;ctx.font='12.5px system-ui,"Microsoft YaHei",sans-serif';
+  if(o.xl){ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(o.xl,p.l+pw-4,p.t+ph-4)}
+  if(o.yl){ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(o.yl,p.l+6,p.t+5)}
+  return{ctx,w,h,X,Y,IX,IY,p,pw,ph,x0,x1,y0,y1,
+    clip(){ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,pw,ph);ctx.clip()},unclip(){ctx.restore()}};
+}
+function polyline(f,xs,ys,color,width,dash,alpha){const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;c.strokeStyle=color;c.lineWidth=width===undefined?2:width;c.lineJoin='round';if(dash)c.setLineDash(dash);c.beginPath();let pen=false;for(let i=0;i<xs.length;i++){const y=ys[i];if(!isFinite(y)){pen=false;continue}const px=f.X(xs[i]),py=f.Y(y);if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py)}c.stroke();c.restore()}
+function dot(f,x,y,color,r){const c=f.ctx;c.save();c.fillStyle=color;c.beginPath();c.arc(f.X(x),f.Y(y),r===undefined?4:r,0,2*Math.PI);c.fill();c.restore()}
+function label(f,txt,x,y,color,align,base){const c=f.ctx;c.save();c.font='12.5px system-ui,"Microsoft YaHei",sans-serif';c.fillStyle=color||C.text;c.textAlign=align||'left';c.textBaseline=base||'bottom';c.fillText(txt,x,y);c.restore()}
+
+/* ---------------- 颜色：有符号的对数色标 ---------------- */
+const NEGSTOPS=[[14,20,38],[59,111,212],[45,212,191],[214,255,247]];
+const POSSTOPS=[[14,20,38],[251,191,36],[251,146,60],[255,229,196]];
+function ramp(stops,t){t=clamp(t,0,1);const n=stops.length-1,u=t*n,i=Math.min(n-1,Math.floor(u)),fr=u-i,A=stops[i],B=stops[i+1];return[A[0]+(B[0]-A[0])*fr,A[1]+(B[1]-A[1])*fr,A[2]+(B[2]-A[2])*fr]}
+function symT(v,vref){if(!isFinite(v))return v<0?-1:1;const s=Math.max(vref*0.03,1e-12);const t=(v<0?-1:1)*Math.log1p(Math.abs(v)/s)/Math.log1p(vref/s);return clamp(t,-1,1)}
+function symColor(v,vref){const t=symT(v,vref);return t>=0?ramp(POSSTOPS,t):ramp(NEGSTOPS,-t)}
+const css=c=>'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
+const offCache=new Map();
+function paintHeat(f,vals,nx,ny,vref){
+  const key=nx+'x'+ny;let off=offCache.get(key);
+  if(!off){off=document.createElement('canvas');off.width=nx;off.height=ny;offCache.set(key,off)}
+  const oc=off.getContext('2d'),img=oc.createImageData(nx,ny);
+  for(let j=0;j<ny;j++){for(let i=0;i<nx;i++){
+    const v=vals[j*nx+i],k=((ny-1-j)*nx+i)*4;
+    if(!isFinite(v)){img.data[k+3]=0;continue}
+    const col=symColor(v,vref);img.data[k]=col[0]|0;img.data[k+1]=col[1]|0;img.data[k+2]=col[2]|0;img.data[k+3]=255;
+  }}
+  oc.putImageData(img,0,0);
+  const c=f.ctx;c.save();c.imageSmoothingEnabled=true;c.drawImage(off,f.p.l,f.p.t,f.pw,f.ph);c.restore();
+}
+function contours(f,vals,nx,ny,levels,color,width,dash){
+  const c=f.ctx,toX=i=>f.p.l+i/(nx-1)*f.pw,toY=j=>f.p.t+(1-j/(ny-1))*f.ph;
+  c.save();c.strokeStyle=color;c.lineWidth=width;if(dash)c.setLineDash(dash);
+  for(let li=0;li<levels.length;li++){
+    const lv=levels[li];c.beginPath();
+    for(let j=0;j<ny-1;j++){for(let i=0;i<nx-1;i++){
+      const v00=vals[j*nx+i],v10=vals[j*nx+i+1],v01=vals[(j+1)*nx+i],v11=vals[(j+1)*nx+i+1];
+      if(!(isFinite(v00)&&isFinite(v10)&&isFinite(v01)&&isFinite(v11)))continue;
+      const pts=[];
+      if((v00<lv)!==(v10<lv))pts.push([i+(lv-v00)/(v10-v00),j]);
+      if((v10<lv)!==(v11<lv))pts.push([i+1,j+(lv-v10)/(v11-v10)]);
+      if((v01<lv)!==(v11<lv))pts.push([i+(lv-v01)/(v11-v01),j+1]);
+      if((v00<lv)!==(v01<lv))pts.push([i,j+(lv-v00)/(v01-v00)]);
+      if(pts.length>=2){c.moveTo(toX(pts[0][0]),toY(pts[0][1]));c.lineTo(toX(pts[1][0]),toY(pts[1][1]));}
+      if(pts.length===4){c.moveTo(toX(pts[2][0]),toY(pts[2][1]));c.lineTo(toX(pts[3][0]),toY(pts[3][1]));}
+    }}
+    c.stroke();
+  }
+  c.restore();
+}
+function colorbar(f,lo,hi,vref,text){
+  const c=f.ctx,y=f.h-f.p.b+22,x0=f.p.l,w=Math.min(f.pw*0.6,290),hgt=7;
+  const g=c.createLinearGradient(x0,y,x0+w,y);
+  for(let k=0;k<=40;k++){const v=lo+(hi-lo)*k/40;g.addColorStop(k/40,css(symColor(v,vref)))}
+  c.fillStyle=g;c.fillRect(x0,y,w,hgt);
+  c.strokeStyle=C.axis;c.lineWidth=1;c.strokeRect(x0+.5,y+.5,w-1,hgt-1);
+  c.fillStyle=C.tick;c.font='10.5px system-ui,"Microsoft YaHei",sans-serif';c.textBaseline='top';c.textAlign='center';
+  c.fillText(fmt(lo,2),x0,y+hgt+4);c.fillText(fmt((lo+hi)/2,2),x0+w/2,y+hgt+4);c.fillText(fmt(hi,2),x0+w,y+hgt+4);
+  if(text){c.textAlign='left';c.fillStyle=C.text;c.font='11px system-ui,"Microsoft YaHei",sans-serif';c.fillText(text,x0+w+10,y-1)}
+}
+function valueScale(vals,frac){
+  const a=[];for(let i=0;i<vals.length;i+=2){const v=vals[i];if(isFinite(v))a.push(Math.abs(v))}
+  a.sort((p,q)=>p-q);return a.length?Math.max(a[Math.floor(frac*(a.length-1))],1e-12):1;
+}
+function mapExtent(vals){let lo=Infinity,hi=-Infinity;for(let i=0;i<vals.length;i++){const v=vals[i];if(!isFinite(v))continue;if(v<lo)lo=v;if(v>hi)hi=v}return[lo,hi]}
+function markerSource(f,x,y,txt){
+  const c=f.ctx,px=f.X(x),py=f.Y(y);
+  c.save();c.beginPath();c.arc(px,py,6.5,0,7);c.fillStyle=C.cyan;c.fill();c.lineWidth=2;c.strokeStyle='#0a0e27';c.stroke();c.restore();
+  label(f,txt,px+10,py-9,C.cyan);
+}
+function markerMirror(f,x,y,txt){
+  const c=f.ctx,m=10;
+  const px=clamp(f.X(x),f.p.l+m,f.p.l+f.pw-m),py=clamp(f.Y(y),f.p.t+m,f.p.t+f.ph-m);
+  c.save();c.setLineDash([3.5,3]);c.lineWidth=1.8;c.strokeStyle='#dbe6fa';c.beginPath();c.arc(px,py,6,0,7);c.stroke();c.restore();
+  label(f,txt,px+10,py+14,'#dbe6fa');
+}
+
+/* ---------------- 首屏对比图（上半平面） ---------------- */
+function drawIntro(){
+  const xi=0.35,eta=0.62,win={x:[-1.5,1.5],y:[-0.95,1.35]},nx=180,ny=Math.round(180*2.3/3);
+  for(const id of ['p0-a','p0-b']){
+    const cv=$(id);if(!cv)continue;
+    const isG=id==='p0-b';
+    const vals=new Float64Array(nx*ny);
+    for(let j=0;j<ny;j++){const y=win.y[0]+2*j/(ny-1);for(let i=0;i<nx;i++){const x=win.x[0]+3*i/(nx-1);
+      vals[j*nx+i]=y<0?NaN:(isG?P.halfPlaneGreen(x,y,xi,eta):P.fundamental2D(x-xi,y-eta));}}
+    const vref=valueScale(vals,0.93),[lo0,hi0]=mapExtent(vals);
+    const lo=Math.max(lo0,-4*vref),hi=Math.min(Math.max(hi0,0),4*vref);
+    const f=frame(cv,{x:win.x,y:win.y,xl:'x₁',yl:'x₂',pad:{l:40,r:12,t:12,b:46},xn:4,yn:3});
+    paintHeat(f,vals,nx,ny,vref);
+    contours(f,vals,nx,ny,[-0.95,-0.7,-0.45,-0.25,-0.12,-0.05,0.05,0.12,0.25].map(k=>k*vref),'rgba(215,230,255,.26)',1);
+    const c=f.ctx;
+    c.save();c.fillStyle='rgba(5,8,18,.62)';c.fillRect(f.p.l,f.Y(0),f.pw,f.p.t+f.ph-f.Y(0));c.restore();
+    c.save();c.strokeStyle=isG?C.cyan:C.pink;c.lineWidth=2;c.beginPath();c.moveTo(f.X(win.x[0]),f.Y(0));c.lineTo(f.X(win.x[1]),f.Y(0));c.stroke();c.restore();
+    c.strokeStyle=C.axis;c.lineWidth=1;c.strokeRect(f.p.l+.5,f.p.t+.5,f.pw-1,f.ph-1);
+    label(f,isG?'∂Ω：G=0':'∂Ω：Φ≠0',f.X(win.x[1])-6,f.Y(0)-7,isG?C.cyan:C.pink,'right','bottom');
+    markerSource(f,xi,eta,'ξ');
+    markerMirror(f,xi,-eta,isG?'ξ*（减去）':'ξ*（不参与）');
+    colorbar(f,lo,hi,vref,'对数色标');
+    cv._f=f;
+  }
+}
+
+/* ---------------- 实验一：点源与镜像 ---------------- */
+const E1={region:'half',show:'G',xi:0.35,eta:0.62,playing:false,phase:0};
+function e1win(){return E1.region==='half'?{x:[-1.55,1.55],y:[-0.95,1.55]}:{x:[-1.78,1.78],y:[-1.78,1.78]}}
+function e1inDomain(x,y){return E1.region==='half'?y>=0:(x*x+y*y)<=1+1e-12}
+function e1Phi(x,y){return E1.region==='sphere'?P.fundamental3D(x-E1.xi,y-E1.eta,0):P.fundamental2D(x-E1.xi,y-E1.eta)}
+function e1G(x,y){
+  if(E1.region==='half')return P.halfPlaneGreen(x,y,E1.xi,E1.eta);
+  if(E1.region==='disk')return P.diskGreen(x,y,E1.xi,E1.eta);
+  return P.sphereGreen(x,y,0,E1.xi,E1.eta,0);
+}
+function e1mirror(){return E1.region==='half'?[E1.xi,-E1.eta]:P.mirrorPoint(E1.xi,E1.eta)}
+function e1Clamp(){
+  if(E1.region==='half'){E1.xi=clamp(E1.xi,-1.35,1.35);E1.eta=clamp(E1.eta,0.15,0.90);}
+  else{
+    let r=Math.hypot(E1.xi,E1.eta);
+    if(r>0.85){E1.xi*=0.85/r;E1.eta*=0.85/r;r=0.85}
+    if(r<0.15){if(r<1e-6){E1.xi=0.15;E1.eta=0;}else{E1.xi*=0.15/r;E1.eta*=0.15/r;}}
+  }
+}
+function e1SliderRanges(){
+  const half=E1.region==='half';
+  const x=$('p1-x'),y=$('p1-y');
+  x.min=half?-1.35:-0.85;x.max=half?1.35:0.85;
+  y.min=half?0.15:-0.85;y.max=half?0.90:0.85;
+}
+function e1SyncSliders(){
+  const x=$('p1-x'),y=$('p1-y');
+  x.value=E1.xi;y.value=E1.eta;
+  $('p1-xo').textContent=fmt(E1.xi,2);$('p1-yo').textContent=fmt(E1.eta,2);
+}
+function e1BoundaryMax(fn){
+  let m=0;
+  if(E1.region==='half'){for(let k=0;k<=200;k++){const x=-1.6+3.2*k/200;const v=fn(x,0);if(isFinite(v))m=Math.max(m,Math.abs(v))}}
+  else{for(let k=0;k<360;k++){const th=2*Math.PI*k/360;const v=fn(Math.cos(th),Math.sin(th));if(isFinite(v))m=Math.max(m,Math.abs(v))}}
+  return m;
+}
+function e1RenderMap(){
+  const win=e1win(),nx=235,ny=Math.max(120,Math.round(nx*(win.y[1]-win.y[0])/(win.x[1]-win.x[0])));
+  const showG=E1.show==='G',val=showG?e1G:(x,y)=>e1Phi(x,y);
+  const vals=new Float64Array(nx*ny);
+  for(let j=0;j<ny;j++){const y=win.y[0]+(win.y[1]-win.y[0])*j/(ny-1);
+    for(let i=0;i<nx;i++){const x=win.x[0]+(win.x[1]-win.x[0])*i/(nx-1);
+      vals[j*nx+i]=e1inDomain(x,y)?val(x,y):NaN;}}
+  const vref=valueScale(vals,0.93),[lo0,hi0]=mapExtent(vals);
+  const lo=Math.max(lo0,-5*vref),hi=Math.min(Math.max(hi0,0),5*vref);
+  const f=frame($('p1-map'),{x:win.x,y:win.y,xl:'x₁',yl:'x₂',pad:{l:48,r:14,t:14,b:62}});
+  paintHeat(f,vals,nx,ny,vref);
+  contours(f,vals,nx,ny,[-0.92,-0.66,-0.45,-0.3,-0.18,-0.1,-0.05,0.05,0.1,0.18,0.3,0.45].map(k=>k*vref),'rgba(215,230,255,.26)',1);
+  if(lo<0&&hi>0)contours(f,vals,nx,ny,[0],'rgba(251,191,36,.9)',1.4,[5,4]);
+  const c=f.ctx;
+  c.strokeStyle=C.axis;c.lineWidth=1;c.strokeRect(f.p.l+.5,f.p.t+.5,f.pw-1,f.ph-1);
+  const bc=showG?C.cyan:C.pink;
+  if(E1.region==='half'){
+    c.save();c.fillStyle='rgba(5,8,18,.62)';c.fillRect(f.p.l,f.Y(0),f.pw,f.p.t+f.ph-f.Y(0));c.restore();
+    c.save();c.strokeStyle=bc;c.lineWidth=2;c.beginPath();c.moveTo(f.X(win.x[0]),f.Y(0));c.lineTo(f.X(win.x[1]),f.Y(0));c.stroke();c.restore();
+    label(f,showG?'∂Ω：G=0':'∂Ω：Φ≠0',f.X(win.x[1])-6,f.Y(0)-8,bc,'right','bottom');
+    label(f,'区域外 y<0（只保留镜像位置）',f.p.l+8,f.p.t+f.ph-10,'rgba(174,187,212,.7)','left','bottom');
+  }else{
+    c.save();c.strokeStyle=bc;c.lineWidth=2;c.beginPath();
+    c.ellipse(f.X(0),f.Y(0),f.pw/(win.x[1]-win.x[0]),f.ph/(win.y[1]-win.y[0]),0,0,2*Math.PI);c.stroke();c.restore();
+    label(f,showG?'∂Ω：G=0':'∂Ω：Φ≠0',f.X(0.62)+9,f.Y(0.62)-9,bc,'left','bottom');
+  }
+  markerSource(f,E1.xi,E1.eta,'源 ξ');
+  const mir=e1mirror(),rr=Math.hypot(mir[0],mir[1]);
+  const inside=mir[0]>win.x[0]+0.05&&mir[0]<win.x[1]-0.05&&mir[1]>win.y[0]+0.05&&mir[1]<win.y[1]-0.05;
+  markerMirror(f,mir[0],mir[1],inside?'镜像 ξ*（减去）':'镜像 ξ*（画面外 |ξ*|='+fmt(rr,2)+'）');
+  colorbar(f,lo,hi,vref,'按 |值| 压缩的对数色标');
+  $('p1-maptitle').textContent=showG?'G(x;ξ)：热图 + 等值线':'Φ(x−ξ)：热图 + 等值线';
+  $('p1-mapnote').textContent=(E1.region==='half'?'上半平面':E1.region==='disk'?'单位圆盘':'单位球截面')+' · ξ=('+fmt(E1.xi,2)+', '+fmt(E1.eta,2)+') · '+(showG?'G<0':'Φ 可正可负');
+  $('p1-leg-bnd').textContent=showG?'G=0':'Φ≠0';
+  $('p1-leg-sw').style.background=showG?'var(--cyan)':'var(--pink)';
+  cvFrame($('p1-map'),f);
+}
+function cvFrame(cv,f){cv._f=f}
+
+function e1RenderCut(){
+  const win=e1win(),n=481,ys=new Float64Array(n),phi=new Float64Array(n),g=new Float64Array(n);
+  for(let i=0;i<n;i++){const y=win.y[0]+(win.y[1]-win.y[0])*i/(n-1);ys[i]=y;phi[i]=e1Phi(E1.xi,y);g[i]=e1G(E1.xi,y);}
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<n;i++){
+    if(Math.abs(ys[i]-E1.eta)<0.055||Math.abs(ys[i]+E1.eta)<0.055)continue;
+    if(isFinite(phi[i])){lo=Math.min(lo,phi[i]);hi=Math.max(hi,phi[i]);}
+    if(isFinite(g[i])){lo=Math.min(lo,g[i]);hi=Math.max(hi,g[i]);}
+  }
+  if(!isFinite(lo)){lo=-1;hi=1}
+  const pad=(hi-lo)*0.1+0.01;
+  const f=frame($('p1-cut'),{x:[win.y[0],win.y[1]],y:[lo-pad,hi+pad],xl:'y（沿 x₁=ξ₁ 的竖直截线）',yl:'势值',pad:{l:52,r:16,t:16,b:46}});
+  const c=f.ctx;
+  if(E1.region==='half'){c.save();c.fillStyle='rgba(5,8,18,.55)';c.fillRect(f.X(win.y[0]),f.Y(0),f.X(0)-f.X(win.y[0]),f.p.t+f.ph-f.Y(0));c.restore();}
+  f.clip();
+  polyline(f,ys,phi,'#8fa8cf',1.6,[6,5],.9);
+  polyline(f,ys,g,C.gold,2.6,null,1);
+  f.unclip();
+  c.save();c.setLineDash([4,5]);c.strokeStyle='rgba(236,72,153,.85)';c.lineWidth=1.4;
+  c.beginPath();c.moveTo(f.X(E1.eta),f.p.t);c.lineTo(f.X(E1.eta),f.p.t+f.ph);c.stroke();c.restore();
+  label(f,'源点',f.X(E1.eta)+7,f.p.t+16,C.pink);
+  const zeros=[];
+  if(E1.region==='half')zeros.push(0);
+  else{const s=Math.sqrt(Math.max(0,1-E1.xi*E1.xi));zeros.push(-s,s);}
+  for(const z of zeros){if(z<win.y[0]||z>win.y[1])continue;dot(f,z,0,C.cyan,4.5);label(f,'G=0',f.X(z)+7,f.Y(0)-7,C.cyan);}
+  if(E1.region==='half')label(f,'区域外',f.X(win.y[0])+8,f.p.t+f.ph-10,'rgba(174,187,212,.7)','left','bottom');
+  $('p1-cutnote').textContent='横轴 y，纵轴势值；虚线为 Φ，实线为 G';
+  const bPhi=e1BoundaryMax(e1Phi),bG=e1BoundaryMax(e1G);
+  const mir=e1mirror();
+  $('p1-r-xi').textContent='('+fmt(E1.xi,2)+', '+fmt(E1.eta,2)+')';
+  $('p1-r-mir').textContent='('+fmt(mir[0],2)+', '+fmt(mir[1],2)+')';
+  $('p1-r-prod').textContent=E1.region==='half'?'—（反射：|ξ*|=|ξ|）':fmt(Math.hypot(E1.xi,E1.eta)*Math.hypot(mir[0],mir[1]),4);
+  $('p1-r-bnd').textContent=fmt(bPhi,3)+' / '+fmt(bG,2);
+  cvFrame($('p1-cut'),f);
+  return{bPhi:bPhi,bG:bG};
+}
+function e1Status(b){
+  const region=E1.region==='half'?'上半平面 y>0':E1.region==='disk'?'单位圆盘 |x|<1（二维）':'单位球 |x|<1（三维，取 z=0 截面）';
+  const rule=E1.region==='half'?'ξ*=(ξ₁,−ξ₂)：关于直线 y=0 反射':E1.region==='disk'?'ξ*=ξ/|ξ|²：关于单位圆反演':'ξ*=ξ/|ξ|²：关于单位球反演（截面内即单位圆反演）';
+  const showG=E1.show==='G';
+  const msg='<b>读图：</b>颜色是'+(showG?'G 的值':'Φ 的值')+'（对数压缩，色条见左下；越亮越靠近 −∞）。等值线是同一套色标的水平集，<b>青色粗线是 ∂Ω</b>。当前区域：'+region+'，镜像规则：'+rule+'。'+
+    (showG?'<b>G 在 ∂Ω 上恒为 0</b>（右图两端的青色圆点，数值采样 |G|≤'+fmt(b.bG,1)+'），因为两项在边界上距离相等、相减抵消。':'<b>Φ 在 ∂Ω 上不为 0</b>（数值采样 max|Φ|='+fmt(b.bPhi,3)+'），这正说明单个基本解无法满足 Dirichlet 边界；镜像项就是为补上这个差。')+
+    (E1.region==='half'?'减去的镜像位于边界另一侧，你能同时看到一个源（实心）与一个镜像（虚线空心）。':'镜像被送到单位圆/球外，|ξ|·|ξ*|=1；若它跑出画面，标记会贴在图框上并给出 |ξ*| 的实际数值。')+
+    '右图沿 x₁=ξ₁ 竖直截线：橙色实线 G 在边界处穿过 0，灰色虚线 Φ 在那里不为 0；两者在远离边界处几乎重合——镜像项只在边界附近起作用。';
+  $('p1-status').innerHTML=msg;
+}
+function e1Render(){
+  e1Clamp();e1SliderRanges();e1SyncSliders();
+  e1RenderMap();const b=e1RenderCut();e1Status(b);
+}
+
+/* ---------------- 实验二：矩形级数 ---------------- */
+const E2={mode:'G',xi:0.37,eta:0.62,M:40,playing:false};
+const NX2=161;
+const e2Cache=new Map();
+function e2Key(){return E2.mode+'|'+E2.xi.toFixed(3)+'|'+E2.eta.toFixed(3)+'|'+E2.M}
+function e2Vals(){
+  const k=e2Key();if(e2Cache.has(k))return e2Cache.get(k);
+  const v=E2.mode==='G'?P.rectGreenGrid(E2.xi,E2.eta,1,1,E2.M,E2.M,NX2,NX2):P.rectUnitGrid(1,1,E2.M,E2.M,NX2,NX2);
+  if(e2Cache.size>12)e2Cache.clear();
+  e2Cache.set(k,v);return v;
+}
+function e2RenderMap(){
+  const vals=e2Vals();
+  const vref=E2.mode==='G'?Math.abs(valueScale(vals,0.035)):Math.abs(valueScale(vals,0.02));
+  const[lo0,hi0]=mapExtent(vals);
+  const lo=Math.max(lo0,-5*vref),hi=Math.min(Math.max(hi0,0),5*vref);
+  const f=frame($('p2-map'),{x:[0,1],y:[0,1],xl:'x₁',yl:'x₂',pad:{l:48,r:14,t:14,b:62}});
+  paintHeat(f,vals,NX2,NX2,vref);
+  contours(f,vals,NX2,NX2,[-0.9,-0.65,-0.45,-0.3,-0.18,-0.1,-0.05].map(k=>k*vref),'rgba(215,230,255,.28)',1);
+  const c=f.ctx;
+  c.strokeStyle=C.axis;c.lineWidth=1;c.strokeRect(f.p.l+.5,f.p.t+.5,f.pw-1,f.ph-1);
+  c.save();c.strokeStyle=C.cyan;c.lineWidth=2;c.strokeRect(f.X(0),f.Y(1),f.pw,f.ph);c.restore();
+  label(f,E2.mode==='G'?'∂Ω：G=0':'∂Ω：u=0',f.p.l+10,f.p.t+18,C.cyan,'left','bottom');
+  if(E2.mode==='G'){
+    c.save();c.setLineDash([5,5]);c.strokeStyle='rgba(236,72,153,.8)';c.lineWidth=1.3;
+    c.beginPath();c.moveTo(f.X(0),f.Y(E2.eta));c.lineTo(f.X(1),f.Y(E2.eta));c.stroke();c.restore();
+    markerSource(f,E2.xi,E2.eta,'源 ξ');
+  }
+  colorbar(f,lo,hi,vref,'对数色标');
+  $('p2-maptitle').textContent=E2.mode==='G'?'G(x;ξ) 的级数部分和':'u=∫G f（f≡1）的级数部分和';
+  $('p2-mapnote').textContent='M=N='+E2.M+(E2.mode==='G'?' · ξ=('+fmt(E2.xi,2)+', '+fmt(E2.eta,2)+')':' · 四边为 0');
+  cvFrame($('p2-map'),f);
+}
+function e2Profile(){
+  const n=401,xs=new Float64Array(n),vs=new Float64Array(n);
+  const y=E2.mode==='G'?E2.eta:0.5;
+  for(let i=0;i<n;i++){const x=i/(n-1);xs[i]=x;
+    vs[i]=E2.mode==='G'?P.rectGreenSeries(x,y,E2.xi,E2.eta,1,1,E2.M,E2.M):P.rectUnitSolution(x,y,1,1,E2.M,E2.M);}
+  return{xs:xs,vs:vs,y:y};
+}
+function e2RenderCut(){
+  const pr=e2Profile();
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<pr.vs.length;i++){const v=pr.vs[i];if(!isFinite(v))continue;const d=E2.mode==='G'?Math.abs(pr.xs[i]-E2.xi):1;if(d<0.02)continue;if(v<lo)lo=v;if(v>hi)hi=v;}
+  lo=Math.min(lo,0);hi=Math.max(hi,0);
+  const pad=(hi-lo)*0.12+0.005;
+  const f=frame($('p2-cut'),{x:[0,1],y:[lo-pad*0.4,hi+pad],xl:'x₁（'+(E2.mode==='G'?'沿 ξ₂='+fmt(E2.eta,2)+' 的水平线':'沿 x₂=0.5')+'）',yl:E2.mode==='G'?'G':'u',pad:{l:54,r:16,t:16,b:46}});
+  f.clip();polyline(f,pr.xs,pr.vs,C.gold,2.6,null,1);f.unclip();
+  const c=f.ctx;c.save();c.setLineDash([4,5]);c.strokeStyle='rgba(167,139,250,.85)';c.lineWidth=1.3;
+  const xm=E2.mode==='G'?E2.xi:0.5;
+  c.beginPath();c.moveTo(f.X(xm),f.p.t);c.lineTo(f.X(xm),f.p.t+f.ph);c.stroke();c.restore();
+  dot(f,0,0,C.cyan,4);dot(f,1,0,C.cyan,4);
+  label(f,'边界值 0',f.X(0)+7,f.Y(0)+16,C.cyan);
+  label(f,'边界值 0',f.X(1)-7,f.Y(0)+16,C.cyan,'right');
+  $('p2-cuttitle').textContent=E2.mode==='G'?'过源点的水平剖面':'中线剖面（f≡1 的解）';
+  $('p2-cutnote').textContent='横轴 x₁∈[0,1]，纵轴 '+(E2.mode==='G'?'G':'u');
+  cvFrame($('p2-cut'),f);
+  return{pr:pr,lo:lo,hi:hi};
+}
+function e2Render(){
+  $('p2-xio').textContent=fmt(E2.xi,2);$('p2-etao').textContent=fmt(E2.eta,2);
+  e2RenderMap();const q=e2RenderCut();
+  const isG=E2.mode==='G';
+  $('p2-rl-bnd').textContent=isG?'G':'u';
+  $('p2-leg-bnd').textContent=isG?'G=0':'u=0';
+  $('p2-leg-cur').textContent=isG?'G(x,ξ₂;ξ)':'u(x,0.5)';
+  $('p2-rl-src').textContent=isG?'源点处部分和 G(ξ;ξ)':'中心值 u(0.5,0.5)';
+  $('p2-xi').disabled=E2.mode!=='G';$('p2-eta').disabled=E2.mode!=='G';
+  let bmax=0;
+  for(let k=0;k<NX2;k++){
+    const idx=[k, (NX2-1)*NX2+k, k*NX2, k*NX2+NX2-1];
+    for(const q2 of idx){const v=e2Vals()[q2];if(isFinite(v))bmax=Math.max(bmax,Math.abs(v));}
+  }
+  const src=isG?P.rectGreenSeries(E2.xi,E2.eta,E2.xi,E2.eta,1,1,E2.M,E2.M):P.rectUnitSolution(0.5,0.5,1,1,E2.M,E2.M);
+  const px=clamp(E2.xi+0.12,0.02,0.98),py=clamp(E2.eta+0.12,0.02,0.98);
+  const trunc=E2.mode==='G'
+    ?Math.abs(P.rectGreenSeries(px,py,E2.xi,E2.eta,1,1,E2.M,E2.M)-P.rectGreenSeries(px,py,E2.xi,E2.eta,1,1,160,160))
+    :Math.abs(P.rectUnitSolution(px,py,1,1,E2.M,E2.M)-P.rectUnitSolution(px,py,1,1,160,160));
+  let vmin=0;for(let i=0;i<q.pr.vs.length;i++)vmin=Math.min(vmin,q.pr.vs[i]);
+  $('p2-r-bnd').textContent=fmtS(bmax);
+  $('p2-r-src').textContent=fmt(src,3);
+  $('p2-r-trunc').textContent=fmtS(trunc);
+  $('p2-r-min').textContent=fmt(vmin,4);
+  const msg='<b>读图：</b>'+ (isG?'颜色是级数部分和 G 的值（对数压缩），<b>青色方框是 ∂Ω</b>，四边 G 的采样最大值是 '+fmtS(bmax)+'（浮点噪声量级，说明级数确实满足零边界）。':'颜色是 u=∫G f 的值（f≡1，四边 0），它处处为负：Δu=1>0 表示 u 在每点都低于邻域平均，形状像一个被四边拉平的碗。')+
+    '等值线是水平集；<b>源点附近的部分和只有有限值</b>（当前 '+'M=N='+E2.M+' 时 G(ξ;ξ)≈'+fmt(src,3)+'），真正的 G 在那里发散到 −∞，截断只是把奇性抹平。'+
+    '右图沿'+(isG?'过源点的水平线：两端严格回到 0，中间在源点处被截断成有限深的尖谷':'中线：两端 0、中间最低')+'。截断差（在离源 0.17 的探针点，与 M=N=160 比较）为 '+fmtS(trunc)+'。';
+  $('p2-status').innerHTML=msg;
+}
+
+/* ---------------- 实验三：五点差分对拍 ---------------- */
+const E3={h:0.03125,playing:false,cache:new Map(),ref:new Map()};
+const E3LIST=[0.125,0.0625,0.03125,0.015625,0.0078125];
+function e3Solve(h){
+  if(!E3.cache.has(h))E3.cache.set(h,P.poisson5Point(1,h,{tol:1e-13}));
+  return E3.cache.get(h);
+}
+function e3Ref(h){
+  if(!E3.ref.has(h)){const s=e3Solve(h);E3.ref.set(h,P.rectUnitGrid(1,1,120,120,s.nx,s.ny));}
+  return E3.ref.get(h);
+}
+function e3Error(h){
+  const s=e3Solve(h),ref=e3Ref(h);let acc=0;
+  for(let k=0;k<s.u.length;k++){const d=s.u[k]-ref[k];acc+=d*d;}
+  return Math.sqrt(acc/s.u.length);
+}
+function e3RenderProfile(){
+  const s=e3Solve(E3.h),n=401,xs=new Float64Array(n),ex=new Float64Array(n);
+  for(let i=0;i<n;i++){const x=i/(n-1);xs[i]=x;ex[i]=P.rectUnitSolution(x,0.5,1,1,120,120);}
+  let lo=Math.min(...ex),hi=0;
+  const pad=(hi-lo)*0.12;
+  const f=frame($('p3-u'),{x:[0,1],y:[lo-pad,hi+pad*0.6],xl:'x₁（沿 x₂=0.5）',yl:'u',pad:{l:56,r:16,t:16,b:46}});
+  const j=Math.round(0.5/s.dy);
+  const px=[],py=[];
+  for(let i=0;i<s.nx;i++){px.push(i*s.dx);py.push(s.u[j*s.nx+i]);}
+  f.clip();
+  polyline(f,xs,ex,C.cyan,2.6,null,1);
+  const c=f.ctx;c.strokeStyle='rgba(251,191,36,.95)';c.lineWidth=1.5;c.beginPath();
+  for(let i=0;i<px.length;i++){i?c.lineTo(f.X(px[i]),f.Y(py[i])):c.moveTo(f.X(px[0]),f.Y(py[0]))}c.stroke();
+  c.fillStyle=C.gold;for(let i=0;i<px.length;i+=Math.max(1,Math.round(px.length/42))){c.beginPath();c.arc(f.X(px[i]),f.Y(py[i]),2.9,0,7);c.fill()}
+  f.unclip();
+  dot(f,0,0,C.cyan,4);dot(f,1,0,C.cyan,4);
+  label(f,'u=0',f.X(0)+8,f.p.t+18,'rgba(203,213,225,.9)','left','bottom');
+  $('p3-usub').textContent='级数解 vs h=1/'+Math.round(1/E3.h);
+  cvFrame($('p3-u'),f);
+  return{lo:lo,hi:hi};
+}
+function e3RenderErr(){
+  const hs=E3LIST.slice().sort((a,b)=>b-a),es=hs.map(e3Error);
+  const lx=hs.map(h=>Math.log10(h)),ly=es.map(e=>Math.log10(e));
+  let lo=Math.min(...ly),hi=Math.max(...ly);
+  const padX=0.12,padY=Math.max(0.18,(hi-lo)*0.22);
+  const f=frame($('p3-err'),{x:[lx[lx.length-1]-padX,lx[0]+padX],y:[lo-padY,hi+padY],xl:'log₁₀ h',yl:'log₁₀ L² 误差',xticks:hs.map((h,i)=>[lx[i],'1/'+Math.round(1/h)])});
+  const xr=[lx[lx.length-1],lx[0]],k0=lx[lx.length-1],y0=ly[ly.length-1];
+  polyline(f,xr,[y0,y0+2*(xr[1]-k0)],'#cbd5e1',1.4,[6,5],.62);
+  label(f,'O(h²)',f.X(xr[1])-6,f.Y(y0+2*(xr[1]-k0))+14,'rgba(203,213,225,.8)','right','bottom');
+  polyline(f,lx,ly,C.pink,1.6,null,.55);
+  for(let i=0;i<hs.length;i++){
+    const cur=Math.abs(hs[i]-E3.h)<1e-12;
+    f.ctx.save();f.ctx.fillStyle=cur?C.gold:C.pink;f.ctx.beginPath();f.ctx.arc(f.X(lx[i]),f.Y(ly[i]),cur?5.5:4,0,7);f.ctx.fill();
+    if(cur){f.ctx.strokeStyle='#0a0e27';f.ctx.lineWidth=2;f.ctx.stroke()}f.ctx.restore();
+  }
+  cvFrame($('p3-err'),f);
+  return{hs:hs,es:es,lx:lx,ly:ly};
+}
+function e3Render(){
+  const s=e3Solve(E3.h),err=e3Error(E3.h);
+  e3RenderProfile();e3RenderErr();
+  const i=hsIndex(E3.h),finer=i+1<E3LIST.length?E3LIST[i+1]:null;
+  const order=finer?Math.log2(err/e3Error(finer)):Math.log2(e3Error(E3LIST[i-1])/err);
+  $('p3-r-h').textContent='1/'+Math.round(1/E3.h)+' · '+s.nx+'×'+s.ny;
+  $('p3-r-n').textContent=String((s.nx-2)*(s.ny-2));
+  $('p3-r-l2').textContent=fmtS(err);
+  $('p3-r-order').textContent=fmt(order,2)+(finer?'':'（用更粗一档）');
+  const msg='<b>读图：</b>青色是级数解（M=N=120 的部分和），金色圆点是五点差分解在 y=0.5 那一行的值。当前 h=1/'+Math.round(1/E3.h)+'，'+s.nx+'×'+s.ny+' 网格，'+(s.nx-2)*(s.ny-2)+' 个内点未知数，红黑 SOR 迭代 '+s.iterations+' 次（残差 '+fmtS(s.change)+'）。L² 误差 '+fmtS(err)+'，相邻两档的观测阶 '+fmt(order,2)+'，与五点格式的 O(h²) 相符。'+
+    '右图双对数：横轴 h、纵轴 L² 误差，灰虚线是斜率 2 的参考线；金圈是当前 h。误差每加密一档降约 4 倍，说明格式是二阶相容的。';
+  $('p3-status').innerHTML=msg;
+}
+function hsIndex(h){return E3LIST.indexOf(h)}
+
+/* ---------------- 动画 ---------------- */
+const PLAYLABEL={p1:'▶ 播放',p2:'▶ 播放',p3:'▶ 逐级加密'};
+let raf=null,active=null,lastT=0;
+function stopAnim(){
+  if(raf!==null)cancelAnimationFrame(raf);raf=null;
+  if(active){$(active+'-play').textContent=PLAYLABEL[active];}
+  active=null;
+}
+function setPlayingLabel(key,paused){$(key+'-play').textContent=paused?'Ⅱ 暂停':PLAYLABEL[key]}
+function anim(key,tick){
+  if(active===key){stopAnim();return}
+  stopAnim();active=key;setPlayingLabel(key,true);lastT=performance.now();
+  const loop=now=>{
+    if(active!==key)return;
+    const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+    const done=tick(dt);
+    if(done){stopAnim();return}
+    raf=requestAnimationFrame(loop);
+  };
+  raf=requestAnimationFrame(loop);
+}
+function p1Tick(dt){
+  E1.phase+=dt*0.9;
+  if(E1.region==='half'){E1.xi=0.45+0.8*Math.sin(E1.phase);E1.eta=0.75+0.35*Math.sin(E1.phase*0.7+1.1);}
+  else{const r=0.62;E1.xi=r*Math.cos(E1.phase);E1.eta=r*Math.sin(E1.phase);}
+  e1Render();
+  return false;
+}
+function p2Tick(dt){
+  const seq=[8,16,24,40,60];
+  E2._t=(E2._t||0)+dt;
+  const k=Math.min(seq.length-1,Math.floor(E2._t/0.85));
+  if(E2.M!==seq[k]){E2.M=seq[k];$('p2-trunc').value=String(E2.M);e2Render();}
+  return E2._t>0.85*(seq.length-1)+0.6;
+}
+function p3Tick(dt){
+  const idx=hsIndex(E3.h);
+  E3._t=(E3._t||0)+dt;
+  if(E3._t>1.15){E3._t=0;E3.h=E3LIST[Math.min(E3LIST.length-1,idx+1)];$('p3-h').value=String(E3.h);e3Render();}
+  return idx>=E3LIST.length-1;
+}
+
+/* ---------------- 交互绑定 ---------------- */
+function onDrag(cv,cb){
+  let down=false;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);cb(...pos(e),'down')});
+  cv.addEventListener('pointermove',e=>{if(down)cb(...pos(e),'move')});
+  const up=e=>{if(down){down=false;cb(...pos(e),'up')}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+function bindRange(id,out,fn,digits){
+  const el=$(id);el.addEventListener('input',()=>{stopAnim();$(out).textContent=fmt(+el.value,digits===undefined?2:digits);fn()});
+}
+$('p1-region').addEventListener('change',()=>{
+  stopAnim();E1.region=$('p1-region').value;
+  if(E1.region==='half'){E1.xi=0.35;E1.eta=0.62}else{E1.xi=0.35;E1.eta=0.5}
+  e1SliderRanges();e1Render();
+});
+$('p1-show').addEventListener('change',()=>{stopAnim();E1.show=$('p1-show').value;e1Render()});
+bindRange('p1-x','p1-xo',()=>{E1.xi=+$('p1-x').value;e1Render()});
+bindRange('p1-y','p1-yo',()=>{E1.eta=+$('p1-y').value;e1Render()});
+$('p1-play').addEventListener('click',()=>{E1.phase=0;anim('p1',p1Tick)});
+$('p1-reset').addEventListener('click',()=>{stopAnim();E1.region=$('p1-region').value='half';E1.show=$('p1-show').value='G';E1.xi=0.35;E1.eta=0.62;E1.phase=0;e1SliderRanges();e1Render()});
+onDrag($('p1-map'),(px,py)=>{
+  const f=$('p1-map')._f;if(!f)return;
+  const x=f.IX(clamp(px,f.p.l+1,f.p.l+f.pw-1)),y=f.IY(clamp(py,f.p.t+1,f.p.t+f.ph-1));
+  E1.xi=clamp(x,-1.6,1.6);E1.eta=clamp(y,-1.8,1.6);e1Render();
+});
+
+$('p2-mode').addEventListener('change',()=>{stopAnim();E2.mode=$('p2-mode').value;e2Render()});
+bindRange('p2-xi','p2-xio',()=>{E2.xi=+$('p2-xi').value;e2Render()});
+bindRange('p2-eta','p2-etao',()=>{E2.eta=+$('p2-eta').value;e2Render()});
+$('p2-trunc').addEventListener('change',()=>{stopAnim();E2.M=+$('p2-trunc').value;e2Render()});
+$('p2-play').addEventListener('click',()=>{E2._t=0;anim('p2',p2Tick)});
+$('p2-reset').addEventListener('click',()=>{stopAnim();E2.mode=$('p2-mode').value='G';E2.xi=0.37;E2.eta=0.62;E2.M=40;$('p2-trunc').value='40';$('p2-xi').value=0.37;$('p2-eta').value=0.62;e2Render()});
+onDrag($('p2-map'),(px,py)=>{
+  const f=$('p2-map')._f;if(!f)return;
+  const x=clamp(f.IX(px),0.03,0.97),y=clamp(f.IY(py),0.03,0.97);
+  E2.xi=x;E2.eta=y;$('p2-xi').value=x;$('p2-eta').value=y;e2Render();
+});
+
+$('p3-h').addEventListener('change',()=>{stopAnim();E3.h=+$('p3-h').value;e3Render()});
+$('p3-play').addEventListener('click',()=>{E3._t=0;anim('p3',p3Tick)});
+$('p3-reset').addEventListener('click',()=>{stopAnim();E3.h=0.03125;$('p3-h').value='0.03125';e3Render()});
+
+/* ---------------- 初始化 ---------------- */
+function renderAll(){drawIntro();e1Render();e2Render();e3Render()}
+let rz=null;
+window.addEventListener('resize',()=>{if(rz)clearTimeout(rz);rz=setTimeout(()=>{renderAll()},140)});
+renderAll();
+</script>
+</body>
+</html>
