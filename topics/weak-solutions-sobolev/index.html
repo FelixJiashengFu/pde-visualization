@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="弱解与 Sobolev 空间交互可视化:弱导数的分部积分检验、弱形式与 Lax–Milgram 定理、Galerkin 有限元的收敛阶实验,以及 Poincaré 常数与离散特征值的数值验证。">
+<title>弱解与 Sobolev 空间｜变分法 · Lax–Milgram · Galerkin 收敛</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:34px 0 22px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(1.8rem,3.8vw,2.75rem);line-height:1.14;letter-spacing:-.035em;margin:9px 0}.hero p{max-width:880px;color:var(--soft);font-size:1.03rem;margin:0}.hero .sub{margin-top:9px;color:var(--muted);font-size:.9rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#121c34;color:var(--soft);font-size:.85rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}h3{font-size:1.1rem}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control input:disabled{opacity:.45;cursor:not-allowed}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:408px}canvas.plot.mini{height:196px}canvas.plot.short{height:294px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}.swatch.ring{height:11px;width:11px;vertical-align:-1px;background:transparent!important;border:1.5px dashed currentColor;border-radius:50%}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+.barplot{display:block;width:100%;height:230px;background:var(--canvas);border-radius:12px;border:1px solid #263958}
+@media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.tall{height:330px}canvas.plot.mini{height:190px}canvas.plot.short{height:250px}.hero{padding:34px 0 20px}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="eyebrow">Weak solutions · 椭圆型 · 势场与平衡</div>
+  <h1>弱解与 Sobolev 空间：<br>把方程"摊"开在积分里</h1>
+  <p>经典解要求 u 处处二阶可导，可现实中的 f 往往只是一个 L² 函数，边界也可能有角点——u 根本没资格被求两次导。弱解的办法是退一步：只要求方程在"与任意测试函数做内积"的意义下成立。本页从 H¹ 空间与弱导数出发，推出弱形式，用 Lax–Milgram 定理证明存在唯一性，再用有限元（Galerkin 逼近）把抽象定理落到可计算、可验证收敛阶的数值实验上。</p>
+  <p class="sub">全部图形在浏览器内实时计算；本页不依赖外部库，可离线打开。区域固定取 (0,1) 上的 −u''=f，u(0)=u(1)=0。</p>
+  <nav class="nav" aria-label="页内导航">
+    <a href="#motivation">为什么需要弱解</a><a href="#sobolev">Sobolev 空间与弱导数</a><a href="#weakform">弱形式</a><a href="#laxmilgram">Lax–Milgram 定理</a><a href="#galerkin">实验一 · Galerkin 收敛</a><a href="#poincare">实验二 · Poincaré 常数</a><a href="#symbols">符号表</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<section id="motivation">
+  <div class="section-kicker">Motivation</div>
+  <h2>经典解为什么会失效</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>经典解的要求太苛刻</h3>
+      <p>经典解要求 u∈C²(Ω)：方程 −u''=f 在每一点逐点成立。但如果 f 只是 L² 函数（甚至只是可积、带跳跃），u'' 根本不一定存在；如果区域有角点，经典解在角点附近也可能不光滑。物理上常见的分布荷载、点源极限、材料界面，都会把 f 推出"连续"的范围。</p>
+      <div class="eq">−<i>u''</i> = <i>f</i>,&nbsp;&nbsp; <i>u</i>(0)=<i>u</i>(1)=0,&nbsp;&nbsp; <i>f</i> ∈ <i>L</i>²(0,1)（未必连续）</div>
+    </div>
+    <div class="card">
+      <h3>弱解的思路：乘一个测试函数</h3>
+      <p>任取光滑且在边界为零的测试函数 v，把方程两边同乘 v 再积分，用分部积分把一个导数"甩"到 v 上去。这样只需要 u 的一阶导数平方可积（即 u∈H¹），而不必要求二阶导数存在。方程从"逐点成立"退化为"对所有测试函数积分恒等式成立"——这正是把微分方程"摊"进积分里。</p>
+      <div class="eq">∫<sub>0</sub><sup>1</sup> <i>u'</i><i>v'</i> d<i>x</i> = ∫<sub>0</sub><sup>1</sup> <i>f</i> <i>v</i> d<i>x</i>,&nbsp;&nbsp; ∀<i>v</i> ∈ <i>H</i>¹<sub>0</sub>(0,1)</div>
+    </div>
+  </div>
+  <div class="conclusion"><strong>一句话：</strong>弱解只要求"一阶导数平方可积 + 积分恒等式"，比经典解弱得多的两个条件，换来的是对任意 L² 右端项都能证明解的存在性——这是下面所有内容的出发点。</div>
+</section>
+
+<section id="sobolev">
+  <div class="section-kicker">Sobolev space</div>
+  <h2>H¹ 空间与弱导数：实验验证"谁有资格求导"</h2>
+  <div class="card">
+    <h3>弱导数的定义</h3>
+    <p class="symbol-note">称 <b>w∈L²(0,1)</b> 是 <b>u∈L²(0,1)</b> 的弱导数，如果对所有光滑且在端点为零的测试函数 φ，都有下面的恒等式成立——这正是分部积分公式在"没有逐点导数"时的替身：</p>
+    <div class="eq">∫<sub>0</sub><sup>1</sup> <i>u</i> <i>φ'</i> d<i>x</i> = −∫<sub>0</sub><sup>1</sup> <i>w</i> <i>φ</i> d<i>x</i>,&nbsp;&nbsp; ∀<i>φ</i>,&nbsp; <i>φ</i>(0)=<i>φ</i>(1)=0</div>
+    <p class="symbol-note">若这样的 w 存在（而且唯一，几乎处处意义下），就记 <b>w=u'</b>，并说 <b>u∈H¹(0,1)</b>，范数 ‖u‖²<sub>H¹</sub> = ‖u‖²<sub>L²</sub> + ‖u'‖²<sub>L²</sub>。</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>实验零 · 三个函数，三种命运</h3>
+    <p>取测试函数族 φ<sub>m</sub>(x)=sin(mπx)（m=1,…,8，在 0 和 1 处自动为零），对三个候选函数分别计算残差 R<sub>m</sub> = ∫uφ'<sub>m</sub> + ∫wφ<sub>m</sub>。若 w 真的是 u 的弱导数，R<sub>m</sub> 应该对所有 m 都是 0（在数值积分精度内）。</p>
+    <div class="viz-card card">
+      <div class="viz-title"><h3>残差 R<sub>m</sub>（m=1..8）</h3><span>柱子越贴近 0 线，说明候选导数越"合法"</span></div>
+      <canvas id="s-resid" class="barplot" role="img" aria-label="三个函数在不同测试函数下的分部积分残差柱状图"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#2dd4bf"></i>u=x(1−x)，w=1−2x（光滑）</span>
+        <span><i class="swatch" style="background:#fbbf24"></i>u=|x−0.5|，w=sign(x−0.5)（有尖角）</span>
+        <span><i class="swatch" style="background:#ec4899"></i>u=Heaviside(x−0.5)，候选 w=0（跳跃）</span>
+      </div>
+    </div>
+    <p class="caption">光滑函数和"有尖角但连续"的函数残差都降到 10⁻¹¹ 量级以下（远小于跳跃情形），说明 |x−0.5| 尽管不是处处可导，但<b>仍然在 H¹ 里</b>，弱导数就是那个分段常数的符号函数。跳跃函数 Heaviside(x−0.5) 则完全不同：候选 w=0 的残差恰好等于 −sin(mπ/2)，在奇数 m 上恒为 ±1，<b>不可能通过修改 w 消除</b>（因为真正能抵消跳跃项的只有 δ 函数，它不在 L² 里）——这就是"Heaviside 函数不属于 H¹"的数值证据。</p>
+    <div class="conclusion"><strong>结论：</strong>连续但不光滑（如 |x|）不影响落入 H¹；真正的障碍是<b>跳跃</b>，哪怕只有一个点不连续，也会让函数永远跑出 H¹(0,1)（因为 H¹ 函数在一维里必连续，这是 Sobolev 嵌入定理最简单的版本）。</div>
+  </div>
+</section>
+
+<section id="weakform">
+  <div class="section-kicker">Weak formulation</div>
+  <h2>弱形式：双线性型与线性泛函</h2>
+  <div class="card">
+    <div class="steps">
+      <div class="step card"><span class="step-num">1</span><h3>乘测试函数并积分</h3><p>取 v∈H¹<sub>0</sub>(0,1)（即 v∈H¹ 且 v(0)=v(1)=0），两边乘 v 再在 (0,1) 上积分：∫(−u'')v dx = ∫fv dx。</p></div>
+      <div class="step card"><span class="step-num">2</span><h3>分部积分，甩掉一个导数</h3><p>∫(−u'')v dx = [−u'v]<sub>0</sub><sup>1</sup> + ∫u'v' dx。因为 v(0)=v(1)=0，边界项恒为 0，只剩 ∫u'v' dx。</p></div>
+      <div class="step card"><span class="step-num">3</span><h3>定义双线性型与线性泛函</h3><p>记 a(u,v) = ∫<sub>0</sub><sup>1</sup> u'v' dx（双线性、对称），L(v) = ∫<sub>0</sub><sup>1</sup> fv dx（线性、关于 v 连续）。</p></div>
+      <div class="step card"><span class="step-num">4</span><h3>弱解的定义</h3><p>u 是弱解，当且仅当 u∈H¹<sub>0</sub>(0,1) 且 a(u,v)=L(v) 对所有 v∈H¹<sub>0</sub>(0,1) 成立——不再要求 u 二阶可导。</p></div>
+    </div>
+    <div class="eq">求 <i>u</i> ∈ <i>H</i>¹<sub>0</sub>(0,1)，使 <i>a</i>(<i>u,v</i>) = <i>L</i>(<i>v</i>)&nbsp; ∀<i>v</i> ∈ <i>H</i>¹<sub>0</sub>(0,1),&nbsp;&nbsp; <i>a</i>(<i>u,v</i>)=∫<i>u'v'</i>,&nbsp; <i>L</i>(<i>v</i>)=∫<i>fv</i></div>
+    <p class="symbol-note"><b>和经典解的关系：</b>如果弱解恰好足够光滑（比如 u∈C²），把分部积分倒着做一遍就能证明它也是经典解——弱解框架不丢失信息，只是把适用范围扩大了。</p>
+  </div>
+</section>
+
+<section id="laxmilgram">
+  <div class="section-kicker">Existence &amp; uniqueness</div>
+  <h2>Lax–Milgram 定理：抽象存在性</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>定理陈述</h3>
+      <p>设 V 是 Hilbert 空间，a(·,·) 是 V 上的双线性型，满足：</p>
+      <div class="eq">有界性&nbsp; |<i>a</i>(<i>u,v</i>)| ≤ <i>M</i>‖<i>u</i>‖‖<i>v</i>‖&nbsp;&nbsp;&nbsp; 强制性&nbsp; <i>a</i>(<i>u,u</i>) ≥ <i>α</i>‖<i>u</i>‖²</div>
+      <p class="symbol-note">又设 L 是 V 上的连续线性泛函。则存在唯一的 u∈V，使 a(u,v)=L(v) 对所有 v∈V 成立。——这是 Riesz 表示定理在非对称双线性型上的推广；a 对称时，弱解也等价于某个能量泛函的极小点。</p>
+    </div>
+    <div class="card">
+      <h3>对我们的 a(u,v)=∫u'v' 逐条核实</h3>
+      <p><b>有界性：</b>由 Cauchy–Schwarz，|∫u'v'| ≤ ‖u'‖<sub>L²</sub>‖v'‖<sub>L²</sub> ≤ ‖u‖<sub>H¹</sub>‖v‖<sub>H¹</sub>，常数 M=1。</p>
+      <p><b>强制性：</b>需要 Poincaré 不等式 ‖u‖²<sub>L²</sub> ≤ (1/π²)‖u'‖²<sub>L²</sub>（对 u∈H¹<sub>0</sub>(0,1)）。代入得 a(u,u)=‖u'‖²<sub>L²</sub> ≥ [π²/(π²+1)]‖u‖²<sub>H¹</sub>。</p>
+      <div class="readout" style="margin-top:4px">
+        <div class="metric"><span class="metric-label">有界性常数 M</span><strong id="lm-bound">–</strong></div>
+        <div class="metric"><span class="metric-label">强制性常数 α</span><strong id="lm-coer">–</strong></div>
+        <div class="metric"><span class="metric-label">Poincaré 常数</span><strong id="lm-poincare">–</strong></div>
+        <div class="metric"><span class="metric-label">结论</span><strong>唯一弱解存在</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="conclusion"><strong>为什么需要强制性：</strong>有界性只保证"方程两边都合法"，真正把存在性和唯一性钉死的是强制性（没有它，a(u,v)=0 可能对一整个子空间的 u 成立，解不唯一，或者极小化序列根本不收缩）。Poincaré 不等式正是把"没有常数项（u(0)=u(1)=0）"这个边界条件转化成强制性常数的关键一步。</div>
+</section>
+
+<section id="galerkin">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：Galerkin 有限元逼近与收敛阶</h2>
+  <div class="card">
+    <p>Lax–Milgram 给出的是抽象存在性，不直接告诉你怎么算。Galerkin 方法把 H¹<sub>0</sub> 换成一个有限维子空间 V<sub>h</sub>（这里取分段线性函数，节点数 N+1），在子空间里求解同一个弱形式——这就是最简单的有限元法。Céa 引理保证：子空间解 u<sub>h</sub> 与真解的误差，不会比子空间里"最好的近似"差太多倍。</p>
+    <div class="controls">
+      <div class="control sel"><label for="g-f">右端项 f(x)</label>
+        <select id="g-f"><option value="one">f ≡ 1</option><option value="sin">f = sin(πx)</option></select>
+      </div>
+      <div class="control range"><label for="g-n">单元数 N <output id="g-n-out">16</output></label>
+        <input id="g-n" type="range" min="4" max="128" step="1" value="16">
+      </div>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>u<sub>h</sub> 与精确解 u 重叠</h3><span>金色折线为分段线性有限元解</span></div>
+        <canvas id="g-sol" class="plot tall" role="img" aria-label="有限元解与精确解的重叠曲线"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:#77a6ff"></i>精确解 u(x)</span><span><i class="swatch" style="background:#fbbf24"></i>有限元解 u_h（节点值连线）</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>收敛阶（log h – log 误差）</h3><span>N ∈ {4,8,16,32,64,128} 固定序列</span></div>
+        <canvas id="g-conv" class="plot tall" role="img" aria-label="误差关于网格步长的双对数收敛图"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:#2dd4bf"></i>L² 误差</span><span><i class="swatch" style="background:#ec4899"></i>H¹ 半范数误差</span><span style="color:#8ea3c0"><i class="swatch dash"></i>参考斜率 2 / 1</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">当前最细网格 L² 误差</span><strong id="g-l2">–</strong></div>
+      <div class="metric"><span class="metric-label">当前最细网格 H¹ 误差</span><strong id="g-h1">–</strong></div>
+      <div class="metric"><span class="metric-label">实测 L² 收敛阶</span><strong id="g-rate-l2">–</strong></div>
+      <div class="metric"><span class="metric-label">实测 H¹ 收敛阶</span><strong id="g-rate-h1">–</strong></div>
+    </div>
+    <p class="caption">节点上的有限元值其实是"超收敛"的——对这个一维两点边值问题，只要荷载向量精确积分，节点值本身几乎不随 N 变化（这是一维线性元的经典事实）。真正随 h 变化、给出 O(h²)（L²）与 O(h)（H¹ 半范数）收敛阶的，是分段线性插值在单元<b>内部</b>与真解之间的插值误差——这正是 Céa 引理里"最佳逼近"的那部分。</p>
+  </div>
+</section>
+
+<section id="poincare">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：Poincaré 常数、离散特征值与 Rellich 紧性</h2>
+  <div class="card">
+    <p>Poincaré 不等式 ‖u‖²<sub>L²</sub> ≤ C<sub>P</sub>‖u'‖²<sub>L²</sub> 的最优常数就是 1/λ₁，其中 λ₁ 是 −u''=λu，u(0)=u(1)=0 的最小特征值（=π²）。把问题离散到 N 个单元上，标准三点差分算子的特征值有精确闭式，可以直接和 π² 比较，不需要数值解特征值问题。</p>
+    <div class="controls">
+      <div class="control range"><label for="e-n">网格数 N <output id="e-n-out">32</output></label>
+        <input id="e-n" type="range" min="4" max="256" step="1" value="32">
+      </div>
+    </div>
+    <div class="viz-card card">
+      <div class="viz-title"><h3>离散最小特征值 λ₁ʰ 的误差（双对数）</h3><span>参考斜率 2</span></div>
+      <canvas id="e-eig" class="plot short" role="img" aria-label="离散特征值误差关于网格步长的双对数图"></canvas>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">离散 λ₁ʰ(N)</span><strong id="e-lam">–</strong></div>
+      <div class="metric"><span class="metric-label">连续 λ₁=π²</span><strong id="e-pi2">–</strong></div>
+      <div class="metric"><span class="metric-label">|λ₁ʰ−π²|</span><strong id="e-err">–</strong></div>
+      <div class="metric"><span class="metric-label">实测收敛阶</span><strong id="e-rate">–</strong></div>
+    </div>
+    <div class="conclusion" style="margin-top:14px"><strong>为什么还需要 Rellich–Kondrachov：</strong>Lax–Milgram 只处理"线性、强制"的方程。像特征值问题 a(u,v)=λ(u,v) 或非线性方程，常见证明思路是取一个使能量泛函下降的<b>极小化序列</b> u<sub>n</sub>，证明它在 H¹ 中有界，再希望从中抽出收敛子序列。但 H¹ 中的弱收敛不足以保证极限真的是极小点——这时需要 Rellich–Kondrachov 紧性定理：H¹(0,1) 到 L²(0,1) 的嵌入是<b>紧</b>的，即 H¹ 中的有界序列在 L² 范数下必有强收敛子序列。这正是上面特征值问题（以及更一般的变分问题）存在最小化子的关键一步，Lax–Milgram 完全不涉及。</div>
+  </div>
+</section>
+
+<section id="symbols">
+  <div class="section-kicker">Symbols</div>
+  <h2>数学符号速查表</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>符号</th><th>读法</th><th>含义与本页约定</th></tr></thead>
+    <tbody>
+      <tr><td>H¹(0,1)</td><td>H one</td><td>u∈L² 且存在弱导数 u'∈L² 的函数空间；范数 ‖u‖²=‖u‖²<sub>L²</sub>+‖u'‖²<sub>L²</sub>。</td></tr>
+      <tr><td>H¹₀(0,1)</td><td>H one naught</td><td>H¹ 中满足 u(0)=u(1)=0 的子空间（边界的"零迹"由 Sobolev 嵌入 H¹⊂C⁰ 保证有意义）。</td></tr>
+      <tr><td>弱导数 w</td><td>weak derivative</td><td>满足 ∫uφ'=−∫wφ 对所有 φ∈C<sub>c</sub>^∞ 成立的 L² 函数；若存在则几乎处处唯一。</td></tr>
+      <tr><td>a(u,v)</td><td>双线性型</td><td>本页取 a(u,v)=∫u'v'dx；对称、有界、在 H¹₀ 上强制。</td></tr>
+      <tr><td>L(v)</td><td>线性泛函</td><td>L(v)=∫fv dx；f∈L² 时在 H¹ 上连续（Cauchy–Schwarz）。</td></tr>
+      <tr><td>M, α</td><td>有界/强制常数</td><td>|a(u,v)|≤M‖u‖‖v‖，a(u,u)≥α‖u‖²；Lax–Milgram 的两个核心假设。</td></tr>
+      <tr><td>C_P</td><td>Poincaré 常数</td><td>‖u‖²<sub>L²</sub>≤C_P‖u'‖²<sub>L²</sub> 的最优常数，本区域上 C_P=1/π²。</td></tr>
+      <tr><td>λ₁, λ₁ʰ</td><td>第一特征值；离散第一特征值</td><td>−u''=λu 的最小特征值 π²；三点差分算子的最小特征值闭式 (2/h²)(1−cos πh)。</td></tr>
+      <tr><td>V_h</td><td>有限元子空间</td><td>N+1 个节点上的分段线性函数组成的有限维子空间，V_h⊂H¹₀。</td></tr>
+      <tr><td>u_h</td><td>Galerkin 逼近解</td><td>在 V_h 中求解同一弱形式得到的解；节点值可用三对角方程直接解出。</td></tr>
+      <tr><td>O(h), O(h²)</td><td>一阶 / 二阶收敛</td><td>双对数图上斜率 1 / 2 的参考线；本页验证 H¹ 半范数误差 O(h)，L² 误差 O(h²)。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="limits">
+  <div class="section-kicker">Scope</div>
+  <h2>适用范围、已知限制与验证</h2>
+  <div class="card">
+    <ul class="limit-list">
+      <li><b>区域与边界条件固定：</b>本页只处理一维区间 (0,1) 上的齐次 Dirichlet 问题 −u''=f，u(0)=u(1)=0。多维、非齐次边界、Neumann/Robin 条件的弱形式推导思路相同，但 Poincaré 常数、Sobolev 嵌入指数都会变化，这里不展开。</li>
+      <li><b>精确 vs 数值：</b>离散特征值闭式 (2/h²)(1−cos kπh)、Poincaré/强制性常数 π²/(π²+1) 都是精确值；有限元解的节点值、L²/H¹ 误差使用复合 Simpson 数值积分（每单元 20 个子区间），精度远高于离散化误差本身，不是瓶颈。</li>
+      <li><b>弱导数残差实验的边界效应：</b>跳跃函数在偶数 m 上的残差理论值精确为 0（sin(mπ/2)=0），但数值积分在跳跃点附近会有极小的离散噪声（量级 10⁻³ 左右），不影响奇数 m 上 |残差|≈1 这一决定性结论。</li>
+      <li><b>一维的特殊性：</b>本页反复用到"H¹(0,1)⊂C⁰[0,1]"（一维 Sobolev 嵌入），这让"边界值 u(0)、u(1) 有意义"这件事变得很容易；在二维、三维中需要更精细的迹定理，结论形式相同但证明更长。</li>
+      <li><b>验证：</b>运行 <code>node source/verify.cjs</code>，它会从本页抽取 <code>&lt;script id="core"&gt;</code> 里的 <code>WeakSolutionCore</code>，核对：Thomas 算法与直接求解一致、FEM 收敛阶（L² 为 2、H¹ 为 1）、离散特征值收敛阶为 2、弱导数残差实验的三种情形、Lax–Milgram 两个常数的解析值，以及单文件结构。</li>
+    </ul>
+    <div class="conclusion"><strong>一句话：</strong>弱解把"方程成立"从逐点要求降级为积分恒等式，用 Lax–Milgram 换来抽象存在唯一性；Galerkin/有限元把抽象定理变成可计算、可验证收敛阶的具体算法——本页的三组实验分别对应"谁够资格求导""抽象定理成立的两个常数""离散解按什么阶收敛"。</div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · 弱解与 Sobolev 空间专题。验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+/* WeakSolutionCore */
+/* WeakSolutionCore：纯数学内核（不依赖 DOM）。约定：区域 (0,1)，方程 −u''=f，u(0)=u(1)=0；
+   有限元用分段线性基函数（Galerkin），刚度矩阵是标准三对角 (2/h, −1/h)，
+   荷载向量用每个单元上的复合 Simpson 数值积分得到（不是简单的配点/有限差分）。
+   source/verify.cjs 直接抽取本段做数值检查。 */
+const WeakSolutionCore = (() => {
+  const PI = Math.PI;
+
+  /* ---------- 复合 Simpson（偶数个子区间） ---------- */
+  function simpson(ys, x0, x1) {
+    const m = ys.length - 1; // m must be even
+    const h = (x1 - x0) / m;
+    let s = ys[0] + ys[m];
+    for (let i = 1; i < m; i += 2) s += 4 * ys[i];
+    for (let i = 2; i < m; i += 2) s += 2 * ys[i];
+    return (s * h) / 3;
+  }
+  function sampleSimpson(f, x0, x1, m = 20) {
+    const ys = new Array(m + 1);
+    for (let i = 0; i <= m; i++) ys[i] = f(x0 + ((x1 - x0) * i) / m);
+    return simpson(ys, x0, x1);
+  }
+
+  /* ---------- 右端项 ---------- */
+  function fOf(kind) {
+    if (kind === "sin") return (x) => Math.sin(PI * x);
+    return () => 1; // kind === "one"
+  }
+  function exactOf(kind) {
+    if (kind === "sin")
+      return { u: (x) => Math.sin(PI * x) / (PI * PI), up: (x) => Math.cos(PI * x) / PI };
+    return { u: (x) => (x * (1 - x)) / 2, up: (x) => (1 - 2 * x) / 2 };
+  }
+
+  /* ---------- Thomas 算法：三对角方程 A u = b，A 对角 diag，次对角/上对角 off（常数） ---------- */
+  function thomasConst(n, diag, off, b) {
+    const cp = new Array(n), dp = new Array(n);
+    cp[0] = off / diag; dp[0] = b[0] / diag;
+    for (let i = 1; i < n; i++) {
+      const m = diag - off * cp[i - 1];
+      cp[i] = off / m;
+      dp[i] = (b[i] - off * dp[i - 1]) / m;
+    }
+    const u = new Array(n);
+    u[n - 1] = dp[n - 1];
+    for (let i = n - 2; i >= 0; i--) u[i] = dp[i] - cp[i] * u[i + 1];
+    return u;
+  }
+
+  /* ---------- 组装并求解一维线性有限元：−u''=f，u(0)=u(1)=0 ----------
+     返回节点坐标 x[0..N] 与节点值 u[0..N]（含边界 0） */
+  function femSolve(N, kind) {
+    const h = 1 / N;
+    const x = new Array(N + 1);
+    for (let i = 0; i <= N; i++) x[i] = i * h;
+    const f = fOf(kind);
+    const n = N - 1; // 内部未知数个数
+    const b = new Array(n);
+    for (let i = 1; i < N; i++) {
+      const left = sampleSimpson((xx) => f(xx) * ((xx - x[i - 1]) / h), x[i - 1], x[i]);
+      const right = sampleSimpson((xx) => f(xx) * ((x[i + 1] - xx) / h), x[i], x[i + 1]);
+      b[i - 1] = left + right;
+    }
+    const uInner = n > 0 ? thomasConst(n, 2 / h, -1 / h, b) : [];
+    const u = new Array(N + 1).fill(0);
+    for (let i = 1; i < N; i++) u[i] = uInner[i - 1];
+    return { x, u, h };
+  }
+
+  /* ---------- L2 与 H1 半范数误差（u_h 是分段线性插值，逐单元用 Simpson 对比精确解） ---------- */
+  function femErrors(sol, kind) {
+    const { x, u } = sol;
+    const N = x.length - 1;
+    const { u: uex, up: uexp } = exactOf(kind);
+    let l2sq = 0, h1sq = 0;
+    for (let i = 0; i < N; i++) {
+      const xi = x[i], xip1 = x[i + 1], ui = u[i], uip1 = u[i + 1];
+      const slope = (uip1 - ui) / (xip1 - xi);
+      l2sq += sampleSimpson((xx) => {
+        const uh = ui + slope * (xx - xi);
+        const d = uh - uex(xx);
+        return d * d;
+      }, xi, xip1);
+      h1sq += sampleSimpson((xx) => {
+        const d = slope - uexp(xx);
+        return d * d;
+      }, xi, xip1);
+    }
+    return { l2: Math.sqrt(l2sq), h1: Math.sqrt(h1sq) };
+  }
+
+  /* ---------- 离散 Dirichlet 特征值（精确闭式，−u''=λu 的三点差分算子） ----------
+     λ_k^h = (2/h²)(1 − cos(kπh))，h=1/N；k=1 的极限 N→∞ 给出 λ₁=π²（Poincaré 常数 = 1/λ₁） */
+  function eigen1(N, k = 1) {
+    const h = 1 / N;
+    return (2 / (h * h)) * (1 - Math.cos(k * PI * h));
+  }
+  const PI2 = PI * PI; // 连续问题的 λ₁
+
+  /* ---------- 弱导数的分部积分残差实验 ----------
+     对测试函数 φ_m(x)=sin(mπx)（m≥1，φ_m(0)=φ_m(1)=0），比较
+       R_m = ∫ u φ_m' dx + ∫ w φ_m dx
+     若 w 是 u 的弱导数，分部积分应给出 R_m ≡ 0（因为边界项 [uφ_m] 恒为 0）。 */
+  function weakDerivResidual(caseKind, m, npts = 2000) {
+    let u, w;
+    if (caseKind === "smooth") {
+      u = (x) => x * (1 - x);
+      w = (x) => 1 - 2 * x;
+    } else if (caseKind === "kink") {
+      u = (x) => Math.abs(x - 0.5);
+      w = (x) => Math.sign(x - 0.5); // sign(0)=0，避免在共享节点处制造虚假跳跃
+    } else {
+      // "jump"：候选弱导数取 w=0 a.e.，验证它不满足分部积分
+      u = (x) => (x > 0.5 ? 1 : 0);
+      w = () => 0;
+    }
+    const phi = (x) => Math.sin(m * PI * x);
+    const phip = (x) => m * PI * Math.cos(m * PI * x);
+    const term1 = sampleSimpson((x) => u(x) * phip(x), 0, 1, npts);
+    const term2 = sampleSimpson((x) => w(x) * phi(x), 0, 1, npts);
+    return term1 + term2;
+  }
+
+  /* ---------- Lax–Milgram 的两个常数（对 a(u,v)=∫u'v'，V=H¹₀(0,1)） ----------
+     有界性：a(u,v) ≤ ‖u‖_{H1}‖v‖_{H1}（常数 1，Cauchy–Schwarz）
+     强制性：a(u,u) ≥ C‖u‖²_{H1}，C = π²/(π²+1)（由 Poincaré 常数 1/π² 推出） */
+  function laxMilgramConstants() {
+    const poincare = 1 / PI2;
+    const coercivity = PI2 / (PI2 + 1);
+    return { boundedness: 1, poincare, coercivity };
+  }
+
+  return { femSolve, femErrors, eigen1, PI2, weakDerivResidual, laxMilgramConstants, exactOf, fOf, sampleSimpson };
+})();
+</script>
+<script>
+(function () {
+  const C = WeakSolutionCore;
+
+  function setupCanvas(cv) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || cv.width;
+    const h = cv.clientHeight || cv.height;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext("2d");
+    ctx.scale(dpr, dpr);
+    return { ctx, w, h };
+  }
+
+  function clear(ctx, w, h) {
+    ctx.clearRect(0, 0, w, h);
+  }
+
+  function axesLinear(ctx, w, h, pad, xmin, xmax, ymin, ymax) {
+    const x2px = (x) => pad.l + ((x - xmin) / (xmax - xmin)) * (w - pad.l - pad.r);
+    const y2px = (y) => h - pad.b - ((y - ymin) / (ymax - ymin)) * (h - pad.t - pad.b);
+    ctx.strokeStyle = "#2b3b58";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+    ctx.stroke();
+    ctx.fillStyle = "#aebbd4"; ctx.font = "11px system-ui"; ctx.textAlign = "center";
+    const y0 = y2px(Math.max(ymin, Math.min(ymax, 0)));
+    ctx.strokeStyle = "#1c2a40";
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke();
+    return { x2px, y2px };
+  }
+
+  function axesLog(ctx, w, h, pad, xmin, xmax, ymin, ymax) {
+    // xmin/xmax/ymin/ymax are already log10 values
+    const x2px = (x) => pad.l + ((x - xmin) / (xmax - xmin)) * (w - pad.l - pad.r);
+    const y2px = (y) => h - pad.b - ((y - ymin) / (ymax - ymin)) * (h - pad.t - pad.b);
+    ctx.strokeStyle = "#2b3b58";
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+    ctx.stroke();
+    return { x2px, y2px };
+  }
+
+  function drawLine(ctx, pts, color, dash) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    if (dash) ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDots(ctx, pts, color, r = 3.2) {
+    ctx.save();
+    ctx.fillStyle = color;
+    pts.forEach(([px, py]) => { ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill(); });
+    ctx.restore();
+  }
+
+  /* ================= 实验一：Galerkin 解与收敛阶 ================= */
+  const fSel = document.getElementById("g-f");
+  const nRange = document.getElementById("g-n");
+  const nOut = document.getElementById("g-n-out");
+  const solCv = document.getElementById("g-sol");
+  const convCv = document.getElementById("g-conv");
+  const seqNs = [4, 8, 16, 32, 64, 128];
+
+  function renderGalerkin() {
+    const kind = fSel.value;
+    const N = parseInt(nRange.value, 10);
+    nOut.textContent = N;
+
+    const sol = C.femSolve(N, kind);
+    const { u: uex } = C.exactOf(kind);
+
+    // -- solution overlay plot --
+    {
+      const { ctx, w, h } = setupCanvas(solCv);
+      clear(ctx, w, h);
+      const pad = { l: 38, r: 14, t: 14, b: 26 };
+      let ymin = 0, ymax = 0;
+      for (let i = 0; i <= 400; i++) { const v = uex(i / 400); if (v < ymin) ymin = v; if (v > ymax) ymax = v; }
+      sol.u.forEach((v) => { if (v < ymin) ymin = v; if (v > ymax) ymax = v; });
+      const pady = (ymax - ymin) * 0.18 || 0.02;
+      ymin -= pady; ymax += pady;
+      const { x2px, y2px } = axesLinear(ctx, w, h, pad, 0, 1, ymin, ymax);
+      const exPts = []; for (let i = 0; i <= 200; i++) { const xx = i / 200; exPts.push([x2px(xx), y2px(uex(xx))]); }
+      drawLine(ctx, exPts, "#77a6ff");
+      const hPts = sol.x.map((xx, i) => [x2px(xx), y2px(sol.u[i])]);
+      drawLine(ctx, hPts, "#fbbf24");
+      drawDots(ctx, hPts, "#fbbf24", N > 40 ? 1.6 : 3);
+      ctx.fillStyle = "#aebbd4"; ctx.font = "11px system-ui"; ctx.textAlign = "left";
+      ctx.fillText("x=0", pad.l, h - 8); ctx.textAlign = "right"; ctx.fillText("x=1", w - pad.r, h - 8);
+    }
+
+    // -- convergence plot (fixed sequence of N) --
+    const errs = seqNs.map((Nk) => {
+      const s = C.femSolve(Nk, kind);
+      const e = C.femErrors(s, kind);
+      return { N: Nk, h: 1 / Nk, l2: e.l2, h1: e.h1 };
+    });
+    {
+      const { ctx, w, h } = setupCanvas(convCv);
+      clear(ctx, w, h);
+      const pad = { l: 42, r: 14, t: 14, b: 26 };
+      const logh = errs.map((e) => Math.log10(e.h));
+      const logl2 = errs.map((e) => Math.log10(e.l2));
+      const logh1 = errs.map((e) => Math.log10(e.h1));
+      const xmin = Math.min(...logh) - 0.08, xmax = Math.max(...logh) + 0.08;
+      const ymin = Math.min(...logl2, ...logh1) - 0.3, ymax = Math.max(...logl2, ...logh1) + 0.3;
+      const { x2px, y2px } = axesLog(ctx, w, h, pad, xmin, xmax, ymin, ymax);
+      const l2Pts = errs.map((e, i) => [x2px(logh[i]), y2px(logl2[i])]);
+      const h1Pts = errs.map((e, i) => [x2px(logh[i]), y2px(logh1[i])]);
+      drawLine(ctx, l2Pts, "#2dd4bf"); drawDots(ctx, l2Pts, "#2dd4bf");
+      drawLine(ctx, h1Pts, "#ec4899"); drawDots(ctx, h1Pts, "#ec4899");
+      // reference slope-2 / slope-1 guide lines anchored at first point
+      const ref2 = logh.map((lh, i) => [x2px(lh), y2px(logl2[0] + 2 * (lh - logh[0]))]);
+      const ref1 = logh.map((lh, i) => [x2px(lh), y2px(logh1[0] + 1 * (lh - logh[0]))]);
+      drawLine(ctx, ref2, "#4e6b86", true);
+      drawLine(ctx, ref1, "#4e6b86", true);
+      ctx.fillStyle = "#aebbd4"; ctx.font = "11px system-ui"; ctx.textAlign = "left";
+      ctx.fillText("log h →", pad.l, h - 8);
+    }
+
+    // -- readouts --
+    const last = errs[errs.length - 1], prev = errs[errs.length - 2];
+    const rateL2 = Math.log2(prev.l2 / last.l2);
+    const rateH1 = Math.log2(prev.h1 / last.h1);
+    document.getElementById("g-l2").textContent = last.l2.toExponential(3);
+    document.getElementById("g-h1").textContent = last.h1.toExponential(3);
+    document.getElementById("g-rate-l2").textContent = rateL2.toFixed(3) + " (理论 2)";
+    document.getElementById("g-rate-h1").textContent = rateH1.toFixed(3) + " (理论 1)";
+  }
+
+  [fSel, nRange].forEach((el) => el.addEventListener("input", renderGalerkin));
+  window.addEventListener("resize", renderGalerkin);
+
+  /* ================= 实验二：Poincaré 常数与离散特征值 ================= */
+  const eRange = document.getElementById("e-n");
+  const eOut = document.getElementById("e-n-out");
+  const eigCv = document.getElementById("e-eig");
+
+  function renderEigen() {
+    const Ncur = parseInt(eRange.value, 10);
+    eOut.textContent = Ncur;
+    const Ns = [4, 8, 16, 32, 64, 128, 256];
+    const rows = Ns.map((N) => ({ N, h: 1 / N, lam: C.eigen1(N), err: Math.abs(C.eigen1(N) - C.PI2) }));
+
+    const { ctx, w, h } = setupCanvas(eigCv);
+    clear(ctx, w, h);
+    const pad = { l: 46, r: 14, t: 14, b: 26 };
+    const logh = rows.map((r) => Math.log10(r.h));
+    const logerr = rows.map((r) => Math.log10(r.err));
+    const xmin = Math.min(...logh) - 0.1, xmax = Math.max(...logh) + 0.1;
+    const ymin = Math.min(...logerr) - 0.3, ymax = Math.max(...logerr) + 0.3;
+    const { x2px, y2px } = axesLog(ctx, w, h, pad, xmin, xmax, ymin, ymax);
+    const pts = rows.map((r, i) => [x2px(logh[i]), y2px(logerr[i])]);
+    drawLine(ctx, pts, "#a78bfa"); drawDots(ctx, pts, "#a78bfa");
+    const ref2 = logh.map((lh, i) => [x2px(lh), y2px(logerr[0] + 2 * (lh - logh[0]))]);
+    drawLine(ctx, ref2, "#4e6b86", true);
+    ctx.fillStyle = "#aebbd4"; ctx.font = "11px system-ui"; ctx.textAlign = "left";
+    ctx.fillText("log h →  (误差 |λ₁ʰ−π²|)", pad.l, h - 8);
+
+    const cur = { N: Ncur, h: 1 / Ncur, lam: C.eigen1(Ncur), err: Math.abs(C.eigen1(Ncur) - C.PI2) };
+    document.getElementById("e-lam").textContent = cur.lam.toFixed(6);
+    document.getElementById("e-pi2").textContent = C.PI2.toFixed(6);
+    document.getElementById("e-err").textContent = cur.err.toExponential(3);
+    const i1 = rows.length - 2, i2 = rows.length - 1;
+    const rate = Math.log2(rows[i1].err / rows[i2].err);
+    document.getElementById("e-rate").textContent = rate.toFixed(3) + " (理论 2)";
+  }
+  eRange.addEventListener("input", renderEigen);
+
+  /* ================= 弱导数残差实验 ================= */
+  const residCv = document.getElementById("s-resid");
+  function renderResiduals() {
+    const M = 8;
+    const cases = [
+      { kind: "smooth", color: "#2dd4bf", label: "u=x(1−x)（光滑）" },
+      { kind: "kink", color: "#fbbf24", label: "u=|x−0.5|（有尖角）" },
+      { kind: "jump", color: "#ec4899", label: "u=Heaviside(x−0.5)（跳跃，候选 w=0）" },
+    ];
+    const data = cases.map((c) => ({ ...c, vals: Array.from({ length: M }, (_, k) => C.weakDerivResidual(c.kind, k + 1)) }));
+
+    const { ctx, w, h } = setupCanvas(residCv);
+    clear(ctx, w, h);
+    const pad = { l: 40, r: 14, t: 14, b: 28 };
+    const allVals = data.flatMap((d) => d.vals);
+    const ymax = Math.max(0.15, ...allVals.map(Math.abs)) * 1.15;
+    const { x2px, y2px } = axesLinear(ctx, w, h, pad, 0.4, M + 0.6, -ymax, ymax);
+    const groupW = (w - pad.l - pad.r) / M;
+    const barW = groupW / (data.length + 1.4);
+    for (let m = 1; m <= M; m++) {
+      data.forEach((d, gi) => {
+        const val = d.vals[m - 1];
+        const x0 = x2px(m) - groupW / 2 + (gi + 0.6) * barW;
+        const y0 = y2px(0), y1 = y2px(val);
+        ctx.fillStyle = d.color;
+        ctx.fillRect(x0, Math.min(y0, y1), barW * 0.82, Math.abs(y1 - y0) || 1);
+      });
+    }
+    ctx.fillStyle = "#aebbd4"; ctx.font = "11px system-ui"; ctx.textAlign = "center";
+    for (let m = 1; m <= M; m++) ctx.fillText("m=" + m, x2px(m), h - 8);
+  }
+
+  renderGalerkin();
+  renderEigen();
+  renderResiduals();
+
+  /* ---------- Lax–Milgram 常数展示 ---------- */
+  const lm = C.laxMilgramConstants();
+  document.getElementById("lm-bound").textContent = lm.boundedness.toFixed(3);
+  document.getElementById("lm-coer").textContent = lm.coercivity.toFixed(4);
+  document.getElementById("lm-poincare").textContent = lm.poincare.toFixed(4);
+})();
+</script>
+</body>
+</html>
