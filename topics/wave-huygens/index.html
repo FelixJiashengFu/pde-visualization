@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="二维与三维波动：Huygens 原理与柱面波的尾巴。三维球面波 f(r−ct)/r 经过后精确静止，二维点源脉冲经过后留下持续尾巴；五点显式格式的 CFL 条件 cΔt/Δx ≤ 1/√2 与离散能量。">
+<title>二维与三维波动：Huygens 原理与柱面波的尾巴</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}
+.hero{padding:34px 0 22px}.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}
+.hero h1{font-size:clamp(1.8rem,3.5vw,2.6rem);line-height:1.14;letter-spacing:-.035em;margin:10px 0}.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{max-width:760px;color:var(--soft);font-size:1.04rem;margin:0}.hero .sub{margin-top:10px;color:var(--muted);font-size:.9rem}
+.hero-viz{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:12px;box-shadow:0 12px 35px rgba(1,6,20,.17)}
+.hero-viz canvas{display:block;width:100%;aspect-ratio:1/1;max-height:430px;margin:auto;background:var(--canvas);border-radius:12px;border:1px solid #263958}.hero-viz .cap{font-size:.78rem;color:var(--muted);margin:8px 4px 0;text-align:center}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#121c34;color:var(--soft);font-size:.86rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}
+.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}
+.card h3{margin:0 0 10px;font-size:1.1rem}.card p{margin:8px 0;color:var(--soft)}
+.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}
+.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}
+.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}
+.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}
+code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 210px}
+.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}
+.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}
+.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.control.range{flex:2 1 190px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}
+button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}
+button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}
+.viz-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.viz-grid.even{grid-template-columns:1fr 1fr}.viz-card{padding:15px 15px 12px;min-width:0}
+.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}
+canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:420px}canvas.plot.short{height:250px}canvas.plot.xl{height:500px}canvas.plot.sq{height:auto;aspect-ratio:1/1}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.readout.two{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}
+.metric label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}
+.status.warn{border-color:#b45353;background:#2a1520}.status.good{border-color:#2f6f5e;background:#0f2a24}
+footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(--muted);font-size:.86rem}
+@media(max-width:900px){.grid2,.grid3,.viz-grid,.viz-grid.even,.hero-grid{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Wave equation · Huygens principle · 2D vs 3D</p>
+        <h1>二维与三维波动：<br><em>Huygens 原理与柱面波的尾巴</em></h1>
+        <p class="lead">同一个点状 Gaussian 扰动：在三维，波是一层干净的球壳，壳过去之后空间<b>精确</b>恢复静止（强 Huygens 原理）；在二维，波前过后<b>仍有持续的尾巴</b>，像水面上扩散的涟漪久久不平。右图是二维波场此刻的快照：金色环为波前（紫色虚线 r = ct），环内的青色底色就是尾巴。</p>
+        <p class="sub">长度、时间与波速都用无量纲单位。所有图形在浏览器内实时计算（二维用五点显式格式，对照用精确公式），单文件、可离线打开。</p>
+        <nav class="nav">
+          <a href="#model">方程与条件</a>
+          <a href="#exp1">实验一 · 二维波场</a>
+          <a href="#exp2">实验二 · 观测点时间序列</a>
+          <a href="#exp3">实验三 · 1/r 衰减与能量</a>
+          <a href="#read">读数与解释</a>
+          <a href="#scope">限制与验证</a>
+          <a href="../../index.html">← 专题目录</a>
+        </nav>
+      </div>
+      <div class="hero-viz">
+        <canvas id="heroCanvas" aria-label="二维波场热图快照"></canvas>
+        <p class="cap" id="heroCap">二维点源脉冲 t = 3.40：金环 = 波前，青色 = 尾巴</p>
+      </div>
+    </div>
+  </section>
+
+  <main>
+  <section id="model">
+    <p class="section-kicker">Problem</p>
+    <h2>一维、二维、三维：同一方程，三种“尾巴”</h2>
+    <div class="grid3">
+      <article class="card">
+        <span class="tag">一维 · d'Alembert</span>
+        <h3>弦：脉冲过后归零</h3>
+        <p class="eq"><i>u</i><sub><i>tt</i></sub> = <i>c</i><sup>2</sup><i>u</i><sub><i>xx</i></sub>,&nbsp; <i>u</i> = ½[<i>φ</i>(<i>x</i>−<i>ct</i>) + <i>φ</i>(<i>x</i>+<i>ct</i>)]</p>
+        <p class="symbol-note"><b>读法：</b>初值 <i>φ</i> 一分为二，左右各带一半振幅传走；当 <i>x</i>±<i>ct</i> 都离开 <i>φ</i> 的支集，<i>u</i> 严格为 0。</p>
+        <p>一维是“强 Huygens”的：后方无尾巴，但脉冲会被劈成两半，振幅不衰减。</p>
+      </article>
+      <article class="card">
+        <span class="tag">二维 · Poisson 下降</span>
+        <h3>膜：整个圆盘都在贡献</h3>
+        <p class="eq"><i>u</i> = ∂<sub><i>t</i></sub> <span class="frac"><span>1</span><span>2π<i>c</i></span></span> ∬<sub>|<i>y</i>−<i>x</i>|&lt;<i>ct</i></sub> <span class="frac"><span><i>φ</i>(<i>y</i>)</span><span>√(<i>c</i><sup>2</sup><i>t</i><sup>2</sup> − |<i>y</i>−<i>x</i>|<sup>2</sup>)</span></span> d<i>y</i></p>
+        <p class="symbol-note"><b>读法：</b>积分区域是<b>整个圆盘</b>|y−x|&lt;ct，而不是圆周。圆盘内每一点的初值都按 1/√(c²t²−ρ²) 加权贡献，波前过后圆盘仍盖住初始扰动，所以 <i>u</i> 不归零。</p>
+        <p>初值面积为 V 的脉冲，尾巴渐近为 <code>−V/(2π c²t²)</code>；Gaussian 时 V = 2πσ²，即 <code>−σ²/(c²t²)</code>。</p>
+      </article>
+      <article class="card">
+        <span class="tag">三维 · 球对称</span>
+        <h3>空间：球壳过去就静止</h3>
+        <p class="eq"><i>u</i><sub><i>tt</i></sub> = <i>c</i><sup>2</sup>(<i>u</i><sub><i>rr</i></sub> + <span class="frac"><span>2</span><span><i>r</i></span></span><i>u</i><sub><i>r</i></sub>),&nbsp; <i>u</i> = <span class="frac"><span><i>f</i>(<i>r</i>−<i>ct</i>)</span><span><i>r</i></span></span></p>
+        <p class="symbol-note"><b>读法：</b>令 <i>w</i> = <i>ru</i>，则 <i>w</i><sub><i>tt</i></sub> = <i>c</i><sup>2</sup><i>w</i><sub><i>rr</i></sub> 是一维方程；外行波 <i>w</i> = <i>f</i>(<i>r</i>−<i>ct</i>) 形状不变，只有 1/<i>r</i> 衰减。</p>
+        <p>对 Gaussian 初值 <i>u</i>₀、<i>u</i><sub><i>t</i></sub>=0：<code>u = [(r+ct)u₀(r+ct) + (r−ct)u₀(r−ct)]/(2r)</code>，壳外 <i>u</i> 恒为 0。</p>
+      </article>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h3>本页的初值与区域</h3>
+        <p class="eq"><i>u</i>(<b>x</b>,0) = e<sup>−|<b>x</b>|<sup>2</sup>/(2<i>σ</i><sup>2</sup>)</sup>,&nbsp; <i>u</i><sub><i>t</i></sub>(<b>x</b>,0) = 0</p>
+        <p class="symbol-note"><b>三维、二维、一维使用同一个 Gaussian 初值与同一个 <i>c</i>：</b>三维与一维是精确公式，二维用上面的 Poisson 积分（化成含 Bessel I₀ 的一维积分，数值求积）。二维网格计算区域为 [−6, 6]²，边界 <i>u</i> = 0（Dirichlet，t &gt; 6/c 后会看到反射）。</p>
+      </div>
+      <div class="card">
+        <h3>二维五点显式格式与离散能量</h3>
+        <p class="eq"><i>u</i><sup><i>n</i>+1</sup> = 2<i>u</i><sup><i>n</i></sup> − <i>u</i><sup><i>n</i>−1</sup> + <i>ν</i><sup>2</sup>(<i>u</i><sub><i>i</i>±1,<i>j</i></sub> + <i>u</i><sub><i>i</i>,<i>j</i>±1</sub> − 4<i>u</i><sub><i>ij</i></sub>),&nbsp; <i>ν</i> = <span class="frac"><span><i>c</i>Δ<i>t</i></span><span>Δ<i>x</i></span></span> ≤ <span class="frac"><span>1</span><span>√2</span></span></p>
+        <p class="eq"><i>E</i> = ½ Σ ( <i>u</i><sub><i>t</i></sub><sup>2</sup> + <i>c</i><sup>2</sup>|∇<i>u</i>|<sup>2</sup> ) Δ<i>x</i>Δ<i>y</i></p>
+        <p class="symbol-note"><b>读法：</b>ν 是 CFL 数。一维允许 ν ≤ 1，二维因为两个方向同时耦合，界缩到 1/√2 ≈ 0.707；超过后最高频的“棋盘模”每步被放大，能量指数发散。</p>
+      </div>
+    </div>
+    <div class="conclusion"><strong>一句话：</strong>奇数维（3, 5, …）的波只在球壳 r = ct 上传播，偶数维（2, 4, …）的波填满整个圆盘 r ≤ ct。二维的“尾巴”不是数值误差，而是方程本身的性质。</div>
+  </section>
+
+  <section id="exp1">
+    <p class="section-kicker">Experiment 01</p>
+    <h2>实验一：二维波场热图——波前环与尾巴</h2>
+    <div class="controls">
+      <div class="control range"><label for="cc">波速 c <output id="ccOut">1.00</output></label><input id="cc" type="range" min="0.6" max="1.6" step="0.05" value="1"></div>
+      <div class="control range"><label for="nu">CFL 数 ν = cΔt/Δx <output id="nuOut">0.70</output></label><input id="nu" type="range" min="0.2" max="0.95" step="0.01" value="0.7"></div>
+      <div class="control range"><label for="sg">脉冲宽度 σ <output id="sgOut">0.35</output></label><input id="sg" type="range" min="0.25" max="0.7" step="0.01" value="0.35"></div>
+      <div class="control sel"><label for="disp">颜色 / 纵轴标度</label>
+        <select id="disp"><option value="asinh" selected>增强尾部（asinh，推荐）</option><option value="lin">线性（尾巴几乎看不见）</option></select>
+      </div>
+      <div class="btns"><button id="play">播放</button><button class="ghost" id="reset">复位 t=0</button><button class="ghost" id="showT">跳到 t=3.4</button></div>
+    </div>
+    <div class="viz-grid even">
+      <div class="card viz-card">
+        <div class="viz-title"><h3>u(x, y, t) 热图</h3><span>金 = 正位移 · 青 = 负位移</span></div>
+        <canvas class="plot sq" id="heat"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>u &gt; 0（波前环）</span><span><i class="swatch" style="background:var(--cyan)"></i>u &lt; 0（环内尾巴）</span><span><i class="swatch" style="background:var(--violet)"></i>波前 r = ct（虚线圆）</span></div>
+      </div>
+      <div class="card viz-card">
+        <div class="viz-title"><h3>沿 y = 0 的切片 u(x, 0, t)</h3><span>网格解 vs 精确解</span></div>
+        <canvas class="plot" id="slice" style="height:300px"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>五点格式网格解</span><span><i class="swatch" style="background:var(--gold)"></i>精确解（Poisson 积分）</span><span><i class="swatch" style="background:var(--violet)"></i>±ct</span></div>
+        <div class="readout two">
+          <div class="metric"><label>时刻 t / 波前半径 ct</label><strong id="m1t">—</strong></div>
+          <div class="metric"><label>中心值 u(0,t)：网格 / 精确</label><strong id="m1c">—</strong></div>
+          <div class="metric"><label>最大 |u|</label><strong id="m1m">—</strong></div>
+          <div class="metric"><label>ν / ν_max（ν_max = 1/√2）</label><strong id="m1n">—</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="status" id="st1"></div>
+  </section>
+
+  <section id="exp2">
+    <p class="section-kicker">Experiment 02</p>
+    <h2>实验二：固定观测半径 r₀ 处的 u(r₀, t)——一维 · 二维 · 三维并排</h2>
+    <div class="controls">
+      <div class="control range"><label for="r0">观测半径 r₀ <output id="r0Out">3.0</output></label><input id="r0" type="range" min="1.5" max="5" step="0.1" value="3"></div>
+      <div class="control sel"><label for="mode2">纵轴</label>
+        <select id="mode2"><option value="log" selected>对称对数（看清尾巴）</option><option value="lin">线性（各图按自身峰值归一）</option></select>
+      </div>
+      <p class="symbol-note" style="flex:2 1 260px;margin:0">波速 c 与宽度 σ 沿用实验一的滑块；蓝色竖线是实验一当前时刻 t。每幅图按自身峰值归一，峰值的绝对大小见图内标注。</p>
+    </div>
+    <div class="card viz-card">
+      <div class="viz-title"><h3>同一 Gaussian 初值、同一 c：三种维数在 r₀ 处看到的信号</h3><span>阴影区 = 脉冲已经过去</span></div>
+      <canvas class="plot xl" id="series"></canvas>
+      <div class="legend"><span><i class="swatch" style="background:var(--orange)"></i>一维 d'Alembert</span><span><i class="swatch" style="background:var(--pink)"></i>二维（精确 Poisson 积分）</span><span><i class="swatch" style="background:var(--cyan)"></i>三维 u = f(r−ct)/r 型</span><span><i class="swatch" style="background:var(--gold)"></i>二维渐近尾 −σ²/(c²t²)</span><span><i class="swatch" style="background:var(--blue)"></i>实验一的 t</span></div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>前沿到达 t = r₀/c；脉冲过完 t ≥</label><strong id="m2a">—</strong></div>
+      <div class="metric"><label>一维 尾部 RMS / 峰值</label><strong id="m2d1">—</strong></div>
+      <div class="metric"><label>二维 尾部 RMS / 峰值</label><strong id="m2d2">—</strong></div>
+      <div class="metric"><label>三维 尾部 RMS / 峰值</label><strong id="m2d3">—</strong></div>
+    </div>
+    <div class="status" id="st2"></div>
+  </section>
+
+  <section id="exp3">
+    <p class="section-kicker">Experiment 03</p>
+    <h2>实验三：球面波的 1/r 衰减，与二维格式的能量和 CFL 发散</h2>
+    <div class="controls">
+      <div class="control range"><label for="tr">径向剖面时刻 t <output id="trOut">3.00</output></label><input id="tr" type="range" min="0.5" max="7" step="0.05" value="3"></div>
+      <div class="control range"><label for="nu3">能量曲线的 ν <output id="nu3Out">0.80</output></label><input id="nu3" type="range" min="0.2" max="0.95" step="0.01" value="0.8"></div>
+      <div class="control sel"><label for="mode3">能量纵轴</label>
+        <select id="mode3"><option value="log" selected>对数（看发散）</option><option value="zoom">放大 ±3%（看守恒）</option></select>
+      </div>
+      <div class="btns"><button class="ghost" id="nuSafe">取 ν = 0.50</button><button class="ghost" id="nuBad">超 CFL 演示 ν = 0.80</button></div>
+    </div>
+    <div class="viz-grid even">
+      <div class="card viz-card">
+        <div class="viz-title"><h3>径向剖面 u(r, t) 与峰值衰减</h3><span>同一初值：三维 ∝ 1/r，二维 ∝ r<sup>−1/2</sup></span></div>
+        <canvas class="plot" id="radial"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>三维 u(r,t)</span><span><i class="swatch" style="background:var(--pink)"></i>二维 u(r,t)</span><span><i class="swatch" style="background:var(--gold)"></i>包络 ±A/r（A = max f）</span><span><i class="swatch" style="background:var(--violet)"></i>历次峰值（点）</span></div>
+      </div>
+      <div class="card viz-card">
+        <div class="viz-title"><h3>离散能量 E(t)/E(0)</h3><span>Dirichlet 边界，二维五点格式</span></div>
+        <canvas class="plot" id="energy"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>所选 ν（朴素 E）</span><span><i class="swatch" style="background:var(--cyan)"></i>参考 ν = 0.50</span><span><i class="swatch" style="background:var(--violet)"></i>守恒型 E（时间居中，仅稳定时）</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>三维 峰值×半径 u<sub>max</sub>·r（理论 A）</label><strong id="m3a">—</strong></div>
+      <div class="metric"><label>二维 峰值×√r（缓慢趋于常数）</label><strong id="m3b">—</strong></div>
+      <div class="metric"><label>朴素能量 max|E/E₀−1| 或 发散时刻</label><strong id="m3c">—</strong></div>
+      <div class="metric"><label>守恒型能量 max|E/E₀−1|</label><strong id="m3d">—</strong></div>
+    </div>
+    <div class="status" id="st3"></div>
+  </section>
+
+  <section id="read">
+    <p class="section-kicker">Readout</p>
+    <h2>读数与解释</h2>
+    <div class="card">
+      <p class="eq"><i>u</i><sub>3D</sub>(<i>r</i>,<i>t</i>) = <span class="frac"><span><i>f</i>(<i>r</i>−<i>ct</i>)</span><span><i>r</i></span></span> &nbsp;·&nbsp; <i>u</i><sub>2D</sub>(0,<i>t</i>) ≈ −<span class="frac"><span><i>σ</i><sup>2</sup></span><span><i>c</i><sup>2</sup><i>t</i><sup>2</sup></span></span> &nbsp;·&nbsp; <i>ν</i><sub>max</sub> = <span class="frac"><span>1</span><span>√2</span></span></p>
+      <p class="symbol-note"><b>三个式子的读法：</b>第一式说三维波只是一维波除以半径：形状不变，振幅按 1/r 衰减，壳过后零；第二式说二维波前过后中心仍有负的尾巴，按 1/t² 缓慢衰减（若是点源持续发射而非初值扰动，尾巴衰减得更慢，约 1/t）；第三式说显式格式每走一步最多只能让信息传过 Δx/√2·(1/ν) 的距离，超界即不稳定。</p>
+      <div class="grid3" style="margin-top:14px">
+        <div class="metric"><label>为什么二维有尾巴</label><strong>Poisson 积分域是圆盘，不是圆周</strong></div>
+        <div class="metric"><label>为什么三维没有</label><strong>Kirchhoff 积分只落在球面上</strong></div>
+        <div class="metric"><label>为什么超 CFL 发散</label><strong>数值依赖域比物理依赖域小，棋盘模被放大</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scope">
+    <p class="section-kicker">Scope</p>
+    <h2>适用范围与验证</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>这里做对了什么</h3>
+        <p><b>精确结论：</b>f(r−ct)/r 是三维径向波动方程的解；三维与一维的 Gaussian 初值解析式；二维 Poisson 积分（本页用 Simpson 求积与缩放 Bessel 函数，数值精度约 10⁻⁷）；二维尾巴的渐近式 −σ²/(c²t²)；五点格式的 CFL 界 1/√2 与时间居中守恒能量的代数守恒。</p>
+        <p><b>数值近似：</b>热图、切片、能量曲线来自二维五点格式（二阶精度，121×121 网格），数值色散使切片与精确解在波前略有差异；“朴素能量”只近似守恒（ν ≤ 0.5 时偏离 &lt; 2%）。</p>
+        <p><b>教学示意：</b>三维只画球对称解；柱面波尾巴衰减的 1/t² 与 1/t 之分取决于是初值扰动还是持续点源；Dirichlet 边界反射不属于自由空间波。</p>
+      </div>
+      <div class="card">
+        <h3>验证方式</h3>
+        <p>运行 <code>node topics/wave-huygens/source/verify.cjs</code>，共 28 项检查：f(r−ct)/r 满足径向波动方程、1/r 衰减、三维与一维壳后归零而二维尾部 RMS 为正、二维精确解满足方程且尾部渐近 −σ²/(c²t²)、网格解对精确解的误差随加密下降、CFL 界内稳定与超界发散、能量守恒与漂移、径向对称性、单文件结构与内核无 DOM 依赖。</p>
+        <p>检查脚本从 <code>index.html</code> 抽取 <code>&lt;script id="core"&gt;</code> 的数学内核，在 Node 中独立执行。</p>
+        <p><a href="source/README.md">源码与验证说明 →</a> · <a href="README.md">专题说明 →</a></p>
+      </div>
+    </div>
+  </section>
+  </main>
+</div>
+
+<footer><div class="wrap">PDE Visualization · 二维与三维波动：Huygens 原理与柱面波的尾巴 · 可独立打开的交互专题</div></footer>
+
+<script id="core">
+const WaveHuygensCore = (function () {
+  'use strict';
+  const NU_MAX_2D = Math.SQRT1_2;
+
+  function gaussianPulse(s, sigma) { return Math.exp(-s * s / (2 * sigma * sigma)); }
+  function gaussianPulseDeriv(s, sigma) { return -s / (sigma * sigma) * gaussianPulse(s, sigma); }
+
+  // 二维五点显式格式的 CFL 界：c·dt ≤ 1/√(1/dx²+1/dy²)；dx=dy 时 ν=c·dt/dx ≤ 1/√2
+  function cflLimit2D(dx, dy, c) {
+    dy = dy === undefined ? dx : dy; c = c === undefined ? 1 : c;
+    const dtMax = 1 / (c * Math.sqrt(1 / (dx * dx) + 1 / (dy * dy)));
+    return { dtMax: dtMax, nuMax: c * dtMax / Math.min(dx, dy) };
+  }
+
+  // 三维球对称外行波 u = f(r − ct)/r
+  function sphericalWave(f, r, t, c) { c = c === undefined ? 1 : c; return f(r - c * t) / r; }
+
+  // 三维球对称初值问题 u(r,0)=u0(r), u_t(r,0)=0 的精确解：w = r·u 满足一维波动方程，对 w 做奇延拓
+  function ivp3D(u0, r, t, c) {
+    c = c === undefined ? 1 : c; r = Math.abs(r);
+    const g = function (s) { return s * u0(s); };
+    if (r < 1e-6 * (1 + c * t)) { const s = c * t, h = 1e-5; return (g(s + h) - g(s - h)) / (2 * h); }
+    return (g(r + c * t) + g(r - c * t)) / (2 * r);
+  }
+
+  // 一维 d'Alembert（u_t(x,0)=0）
+  function dalembert1D(u0, x, t, c) { c = c === undefined ? 1 : c; return 0.5 * (u0(x - c * t) + u0(x + c * t)); }
+
+  // 缩放修正 Bessel 函数 I0(x)e^{-x}, I1(x)e^{-x}（Abramowitz–Stegun 9.8.1–9.8.4，相对误差 ~2e-7）
+  function i0e(x) {
+    x = Math.abs(x);
+    if (x < 3.75) { const t = (x / 3.75) * (x / 3.75); return Math.exp(-x) * (1 + t * (3.5156229 + t * (3.0899424 + t * (1.2067492 + t * (0.2659732 + t * (0.0360768 + t * 0.0045813)))))); }
+    const t = 3.75 / x;
+    return (0.39894228 + t * (0.01328592 + t * (0.00225319 + t * (-0.00157565 + t * (0.00916281 + t * (-0.02057706 + t * (0.02635537 + t * (-0.01647633 + t * 0.00392377)))))))) / Math.sqrt(x);
+  }
+  function i1e(x) {
+    const ax = Math.abs(x);
+    let v;
+    if (ax < 3.75) { const t = (ax / 3.75) * (ax / 3.75); v = Math.exp(-ax) * ax * (0.5 + t * (0.87890594 + t * (0.51498869 + t * (0.15084934 + t * (0.02658733 + t * (0.00301532 + t * 0.00032411)))))); }
+    else { const t = 3.75 / ax; v = (0.39894228 + t * (-0.03988024 + t * (-0.00362018 + t * (0.00163801 + t * (-0.01031555 + t * (0.02282967 + t * (-0.02895312 + t * (0.01787654 + t * -0.00420059)))))))) / Math.sqrt(ax); }
+    return x < 0 ? -v : v;
+  }
+
+  // 二维径向 Gaussian 初值 u0=exp(-r²/2σ²), u_t=0 的精确解（Poisson 下降公式 + 径向角平均化为 Bessel I0）：
+  // u = ∫ sinφ [K + ct sinφ K_ρ] dφ，ρ = ct sinφ，K = e^{-(r²+ρ²)/2σ²} I0(rρ/σ²)
+  function exact2D(r, t, sigma, c, n) {
+    c = c === undefined ? 1 : c; n = n || 240; r = Math.abs(r);
+    if (t <= 0) return Math.exp(-r * r / (2 * sigma * sigma));
+    const ct = c * t, s2 = sigma * sigma;
+    const rhoLo = Math.max(0, r - 9 * sigma), rhoHi = Math.min(ct, r + 9 * sigma);
+    if (rhoHi <= rhoLo) return 0;
+    const a = Math.asin(rhoLo / ct), b = Math.asin(Math.min(1, rhoHi / ct));
+    if (n % 2) n++;
+    const h = (b - a) / n; let sum = 0;
+    for (let k = 0; k <= n; k++) {
+      const phi = a + k * h, sp = Math.sin(phi), rho = ct * sp;
+      const z = r * rho / s2, e0 = i0e(z), e1 = i1e(z);
+      const w = Math.exp(-(r - rho) * (r - rho) / (2 * s2));
+      const K = w * e0, Kr = w * (r * e1 - rho * e0) / s2;
+      sum += sp * (K + ct * sp * Kr) * ((k === 0 || k === n) ? 1 : (k % 2 ? 4 : 2));
+    }
+    return sum * h / 3;
+  }
+
+  // 二维网格：[-L,L]²，N×N 节点，Dirichlet 边界；五点显式（蛙跳）格式
+  function makeGrid2D(o) {
+    const N = o.N || 121, L = o.L || 6, c = o.c === undefined ? 1 : o.c, nu = o.nu === undefined ? 0.5 : o.nu, sigma = o.sigma || 0.4;
+    const dx = 2 * L / (N - 1), dt = nu * dx / c, s2 = sigma * sigma;
+    const u = new Float64Array(N * N), uPrev = new Float64Array(N * N), uNext = new Float64Array(N * N);
+    for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
+      const x = -L + i * dx, y = -L + j * dx;
+      u[j * N + i] = Math.exp(-(x * x + y * y) / (2 * s2));
+    }
+    // u_t(0)=0 ⇒ u^{-1} = u^{1} = u^0 + ½ν²Δ_h u^0
+    for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) {
+      const k = j * N + i;
+      uPrev[k] = u[k] + 0.5 * nu * nu * (u[k + 1] + u[k - 1] + u[k + N] + u[k - N] - 4 * u[k]);
+    }
+    return { N: N, L: L, c: c, nu: nu, sigma: sigma, dx: dx, dt: dt, n: 0, t: 0, u: u, uPrev: uPrev, uNext: uNext, diverged: false };
+  }
+  function step2D(g) {
+    const N = g.N, u = g.u, up = g.uPrev, un = g.uNext, nu2 = g.nu * g.nu;
+    let mx = 0;
+    for (let j = 1; j < N - 1; j++) {
+      let k = j * N + 1;
+      for (let i = 1; i < N - 1; i++, k++) {
+        const v = 2 * u[k] - up[k] + nu2 * (u[k + 1] + u[k - 1] + u[k + N] + u[k - N] - 4 * u[k]);
+        un[k] = v; const a = v < 0 ? -v : v; if (a > mx) mx = a;
+      }
+    }
+    g.uPrev = u; g.u = un; g.uNext = up; g.n++; g.t = g.n * g.dt; g.maxAbs = mx;
+    if (!(mx < 1e150)) g.diverged = true;
+    return g;
+  }
+  function gradDot(a, b, N) {
+    let s = 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N - 1; i++) { const k = j * N + i; s += (a[k + 1] - a[k]) * (b[k + 1] - b[k]); }
+    for (let j = 0; j < N - 1; j++) for (let i = 0; i < N; i++) { const k = j * N + i; s += (a[k + N] - a[k]) * (b[k + N] - b[k]); }
+    return s;
+  }
+  // 时间居中的离散能量：E^{n-1/2} = ½Σ[ ((uⁿ−uⁿ⁻¹)/Δt)² + c²∇uⁿ⁻¹·∇uⁿ ]ΔxΔy，Dirichlet 下蛙跳格式精确守恒（稳定时）
+  function energy2D(g) {
+    const N = g.N, u = g.u, up = g.uPrev, dx2 = g.dx * g.dx;
+    let kin = 0;
+    for (let k = 0; k < N * N; k++) { const v = (u[k] - up[k]) / g.dt; kin += v * v; }
+    return 0.5 * (kin * dx2 + g.c * g.c * gradDot(up, u, N));
+  }
+  // 朴素定义 E=½Σ(u_t²+c²|∇u|²)ΔxΔy（两层梯度能量取平均），只近似守恒
+  function energyNaive2D(g) {
+    const N = g.N, u = g.u, up = g.uPrev, dx2 = g.dx * g.dx;
+    let kin = 0;
+    for (let k = 0; k < N * N; k++) { const v = (u[k] - up[k]) / g.dt; kin += v * v; }
+    return 0.5 * (kin * dx2 + g.c * g.c * 0.5 * (gradDot(u, u, N) + gradDot(up, up, N)));
+  }
+
+  // 固定观测半径 r0 的时间序列，kind ∈ {'1d','2d','3d'}，同一 Gaussian 初值、同一 c
+  function radialTrace(kind, r0, times, p) {
+    const sigma = p.sigma, c = p.c === undefined ? 1 : p.c;
+    const u0 = function (s) { return gaussianPulse(s, sigma); };
+    return times.map(function (t) {
+      if (kind === '1d') return dalembert1D(u0, r0, t, c);
+      if (kind === '3d') return ivp3D(u0, r0, t, c);
+      return exact2D(r0, t, sigma, c);
+    });
+  }
+  function radialProfile(kind, rs, t, p) {
+    const sigma = p.sigma, c = p.c === undefined ? 1 : p.c;
+    const u0 = function (s) { return gaussianPulse(s, sigma); };
+    return rs.map(function (r) {
+      if (kind === '3d') return ivp3D(u0, r, t, c);
+      if (kind === '1d') return dalembert1D(u0, r, t, c);
+      return exact2D(r, t, sigma, c);
+    });
+  }
+  function rms(a, from, to) { let s = 0, n = 0; for (let i = from; i < to; i++) { s += a[i] * a[i]; n++; } return n ? Math.sqrt(s / n) : 0; }
+  function maxAbs(a) { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i])); return m; }
+
+  return { NU_MAX_2D: NU_MAX_2D, gaussianPulse: gaussianPulse, gaussianPulseDeriv: gaussianPulseDeriv, cflLimit2D: cflLimit2D, sphericalWave: sphericalWave, ivp3D: ivp3D, dalembert1D: dalembert1D, i0e: i0e, i1e: i1e, exact2D: exact2D, makeGrid2D: makeGrid2D, step2D: step2D, energy2D: energy2D, energyNaive2D: energyNaive2D, radialTrace: radialTrace, radialProfile: radialProfile, rms: rms, maxAbs: maxAbs };
+})();
+</script>
+
+<script>
+(function () {
+  const C = WaveHuygensCore;
+  const $ = function (id) { return document.getElementById(id); };
+  const NU_MAX = C.NU_MAX_2D, GN = 121, GL = 6, T_SHOW = 3.4, TMAX1 = 9, RATE = 1.8;
+  const S = { c: 1, sigma: 0.35, nu: 0.7, t: 0, playing: false, disp: 'asinh' };
+  const BG = [10, 14, 39], POS = [251, 191, 36], NEG = [45, 212, 191], VREF = 0.2, EPS = 0.08;
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  let grid = null;
+
+  function fit(canvas) {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(r.width * dpr));
+    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: r.width, h: r.height };
+  }
+  function sci(v) {
+    if (!isFinite(v)) return '∞';
+    if (v === 0) return '0';
+    const e = Math.floor(Math.log10(Math.abs(v))), m = v / Math.pow(10, e);
+    return m.toFixed(1) + '×10' + String(e).replace(/-/g, '⁻').replace(/\d/g, function (d) { return SUP[d]; });
+  }
+  function symlog(y, eps) { return Math.asinh(y / eps) / Math.asinh(1 / eps); }
+  function frame(ctx, b, xr, xt, xl) {
+    ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.lineWidth = 1; ctx.fillStyle = '#93a5c4'; ctx.font = '11px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    for (let i = 0; i <= xt; i++) {
+      const x = xr[0] + (xr[1] - xr[0]) * i / xt, X = b.x0 + (x - xr[0]) / (xr[1] - xr[0]) * (b.x1 - b.x0);
+      ctx.beginPath(); ctx.moveTo(X, b.y0); ctx.lineTo(X, b.y1); ctx.stroke();
+      if (xl) ctx.fillText(x.toFixed(1), X, b.y1 + 15);
+    }
+  }
+
+  // ---------- 实验一：二维网格 ----------
+  const off = document.createElement('canvas'); off.width = off.height = GN;
+  const octx = off.getContext('2d'), img = octx.createImageData(GN, GN);
+  function rebuild(tTarget) {
+    grid = C.makeGrid2D({ N: GN, L: GL, c: S.c, nu: S.nu, sigma: S.sigma });
+    advance(tTarget);
+  }
+  function advance(tTarget) {
+    while (!grid.diverged && grid.t < tTarget - 0.5 * grid.dt) C.step2D(grid);
+    S.t = grid.t;
+  }
+  function mapVal(v) {
+    if (!isFinite(v)) return 0;
+    const m = S.disp === 'asinh' ? Math.asinh(v / (VREF * EPS)) / Math.asinh(1 / EPS) : v / VREF;
+    return Math.max(-1, Math.min(1, m));
+  }
+  function drawHeat(cv, withLabels) {
+    const f = fit(cv), ctx = f.ctx, w = f.w, h = f.h;
+    ctx.clearRect(0, 0, w, h);
+    const ml = withLabels ? 30 : 8, mb = withLabels ? 24 : 8, mt = 8, mr = 8;
+    const side = Math.max(40, Math.min(w - ml - mr, h - mt - mb));
+    const x0 = ml + (w - ml - mr - side) / 2, y0 = mt;
+    const u = grid.u, N = GN, d = img.data;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const m = mapVal(u[j * N + i]), a = Math.abs(m), col = m >= 0 ? POS : NEG, p = ((N - 1 - j) * N + i) * 4;
+      d[p] = BG[0] + a * (col[0] - BG[0]); d[p + 1] = BG[1] + a * (col[1] - BG[1]); d[p + 2] = BG[2] + a * (col[2] - BG[2]); d[p + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, x0, y0, side, side);
+    ctx.strokeStyle = 'rgba(150,175,215,.4)'; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, side, side);
+    const cx = x0 + side / 2, cy = y0 + side / 2, k = side / (2 * GL);
+    ctx.strokeStyle = 'rgba(203,213,225,.18)'; ctx.setLineDash([2, 4]);
+    ctx.beginPath(); ctx.moveTo(x0, cy); ctx.lineTo(x0 + side, cy); ctx.moveTo(cx, y0); ctx.lineTo(cx, y0 + side); ctx.stroke(); ctx.setLineDash([]);
+    const R = S.c * grid.t * k;
+    if (R > 1) {
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, side, side); ctx.clip();
+      ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    }
+    if (withLabels) {
+      ctx.fillStyle = '#93a5c4'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'center';
+      [-6, -3, 0, 3, 6].forEach(function (v) { ctx.fillText(String(v), cx + v * k, y0 + side + 15); });
+      ctx.textAlign = 'right';
+      [-6, -3, 0, 3, 6].forEach(function (v) { ctx.fillText(String(v), x0 - 6, cy - v * k + 4); });
+      ctx.fillStyle = '#c4b5fd'; ctx.textAlign = 'left';
+      if (R > 30 && R < side / 2 - 10) ctx.fillText('r = ct', cx + R * 0.7071 + 5, cy - R * 0.7071 - 4);
+      ctx.fillStyle = '#c4b5fd'; ctx.fillText('y = 0 切片', x0 + 6, cy - 5);
+    }
+  }
+  function profT(u) {
+    return S.disp === 'asinh' ? Math.asinh(u / (VREF * EPS)) / Math.asinh(1 / EPS) : u / VREF;
+  }
+  function drawSlice() {
+    const cv = $('slice'), f = fit(cv), ctx = f.ctx, w = f.w, h = f.h;
+    ctx.clearRect(0, 0, w, h);
+    const b = { x0: 52, y0: 14, x1: w - 14, y1: h - 30 };
+    const xr = [-GL, GL], yr = [-1.08, 1.08];
+    const PX = function (x) { return b.x0 + (x - xr[0]) / (xr[1] - xr[0]) * (b.x1 - b.x0); };
+    const PY = function (y) { return b.y1 - (y - yr[0]) / (yr[1] - yr[0]) * (b.y1 - b.y0); };
+    frame(ctx, b, xr, 4, true);
+    ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'right';
+    const ticks = S.disp === 'asinh' ? [-0.1, -0.01, 0, 0.01, 0.1] : [-0.2, -0.1, 0, 0.1, 0.2];
+    ticks.forEach(function (u) { const Y = PY(profT(u)); ctx.strokeStyle = u === 0 ? 'rgba(150,175,215,.4)' : 'rgba(120,145,190,.14)'; ctx.beginPath(); ctx.moveTo(b.x0, Y); ctx.lineTo(b.x1, Y); ctx.stroke(); ctx.fillText(String(u), b.x0 - 6, Y + 4); });
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cc'; ctx.fillText(S.disp === 'asinh' ? 'u（对称对数轴）' : 'u（线性，|u|>0.2 截断）', 8, 11); ctx.fillText('x', b.x1 - 8, b.y1 + 27);
+    ctx.save(); ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+    const R = S.c * grid.t;
+    ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+    [-R, R].forEach(function (x) { ctx.beginPath(); ctx.moveTo(PX(x), b.y0); ctx.lineTo(PX(x), b.y1); ctx.stroke(); }); ctx.setLineDash([]);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.setLineDash([7, 4]); ctx.beginPath();
+    for (let i = 0; i <= 240; i++) { const x = xr[0] + (xr[1] - xr[0]) * i / 240, y = profT(C.exact2D(Math.abs(x), grid.t, S.sigma, S.c)); if (i === 0) ctx.moveTo(PX(x), PY(y)); else ctx.lineTo(PX(x), PY(y)); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2; ctx.beginPath();
+    const jr = (GN - 1) / 2;
+    for (let i = 0; i < GN; i++) { const x = -GL + i * grid.dx, v = grid.u[jr * GN + i], y = isFinite(v) ? profT(v) : 0; if (i === 0) ctx.moveTo(PX(x), PY(y)); else ctx.lineTo(PX(x), PY(y)); }
+    ctx.stroke(); ctx.restore();
+  }
+  function updateExp1() {
+    const g = grid, jc = (GN - 1) / 2, uc = g.u[jc * GN + jc], ue = C.exact2D(0, g.t, S.sigma, S.c);
+    const mx = g.t === 0 ? 1 : (isFinite(g.maxAbs) ? g.maxAbs : Infinity);
+    $('m1t').textContent = g.t.toFixed(2) + ' / ' + (S.c * g.t).toFixed(2);
+    $('m1c').textContent = (isFinite(uc) ? (Math.abs(uc) > 1e6 ? sci(uc) : uc.toFixed(4)) : '∞') + ' / ' + ue.toFixed(4);
+    $('m1m').textContent = isFinite(mx) ? (mx > 1e6 ? sci(mx) : mx.toFixed(4)) : '发散';
+    $('m1n').textContent = (S.nu / NU_MAX).toFixed(2) + (S.nu <= NU_MAX ? '（稳定）' : '（超界）');
+    const st = $('st1');
+    if (S.nu > NU_MAX) {
+      st.className = 'status warn';
+      st.innerHTML = '<b>ν = ' + S.nu.toFixed(2) + ' &gt; 1/√2 ≈ 0.707：</b>超出五点格式的 CFL 界，最高频棋盘模每步被放大，当前 max|u| = ' + (mx > 1e6 ? sci(mx) : mx.toFixed(3)) + '。把 ν 拉回 0.70 以下即恢复稳定；若此刻看起来还正常，点“播放”让它多走几步。';
+    } else if (g.t < 0.2) {
+      st.className = 'status';
+      st.innerHTML = '<b>t = 0：</b>一个 Gaussian 凸起（σ = ' + S.sigma.toFixed(2) + '），u_t = 0。点击“播放”，或点“跳到 t=3.4”。';
+    } else if (S.c * g.t < GL - 3 * S.sigma) {
+      st.className = 'status good';
+      st.innerHTML = '<b>t = ' + g.t.toFixed(2) + '：</b>波前环半径 ≈ ct = ' + (S.c * g.t).toFixed(2) + '；环内并未恢复静止，中心 u(0,t) = ' + uc.toFixed(4) + '（精确值 ' + ue.toFixed(4) + '，渐近 −σ²/(ct)² = ' + (-S.sigma * S.sigma / Math.pow(S.c * g.t, 2)).toFixed(4) + '）。这就是柱面波的尾巴。';
+    } else {
+      st.className = 'status';
+      st.innerHTML = '<b>t = ' + g.t.toFixed(2) + '：</b>波前已碰到 Dirichlet 边界 |x|=|y|=6 并开始反射，自由空间的精确解与网格解此后不再可比；尾巴已被反射波混合。';
+    }
+  }
+  function redraw1() {
+    drawHeat($('heat'), true); drawHeat($('heroCanvas'), false); drawSlice(); updateExp1();
+    $('heroCap').textContent = '二维点源脉冲 t = ' + grid.t.toFixed(2) + '：金环 = 波前，青色 = 尾巴';
+  }
+
+  // ---------- 实验二：时间序列 ----------
+  const cache2 = {};
+  function data2() {
+    const r0 = Number($('r0').value), key = [r0, S.c, S.sigma].join();
+    if (cache2.key === key) return cache2;
+    const tmax = (r0 + 7) / S.c, n = 480, ts = [];
+    for (let i = 0; i <= n; i++) ts.push(tmax * i / n);
+    const tPass = (r0 + 6 * S.sigma) / S.c;
+    let i0 = 0; while (i0 < ts.length && ts[i0] < tPass) i0++;
+    const out = { key: key, r0: r0, tmax: tmax, ts: ts, tPass: tPass, i0: i0, ser: {}, peak: {}, tail: {} };
+    ['1d', '2d', '3d'].forEach(function (k) {
+      const y = C.radialTrace(k, r0, ts, { sigma: S.sigma, c: S.c });
+      out.ser[k] = y; out.peak[k] = C.maxAbs(y); out.tail[k] = C.rms(y, i0, y.length) / out.peak[k];
+    });
+    Object.keys(cache2).forEach(function (k) { delete cache2[k]; }); Object.assign(cache2, out);
+    return cache2;
+  }
+  function drawSeries() {
+    const cv = $('series'), f = fit(cv), ctx = f.ctx, w = f.w, h = f.h, D = data2(), lin = $('mode2').value === 'lin';
+    ctx.clearRect(0, 0, w, h);
+    const left = 62, right = 16, top = 12, bot = 40, gap = 14, ph = (h - top - bot - 2 * gap) / 3, xr = [0, D.tmax];
+    const defs = [
+      { k: '1d', name: '一维 d\'Alembert', col: '#fb923c' },
+      { k: '2d', name: '二维（柱面波）', col: '#ec4899' },
+      { k: '3d', name: '三维（球面波）', col: '#2dd4bf' }
+    ];
+    defs.forEach(function (p, idx) {
+      const b = { x0: left, x1: w - right, y0: top + idx * (ph + gap), y1: top + idx * (ph + gap) + ph };
+      const PX = function (t) { return b.x0 + (t - xr[0]) / (xr[1] - xr[0]) * (b.x1 - b.x0); };
+      const T = function (v) { return lin ? v : symlog(v, 0.01); };
+      const PY = function (v) { return (b.y0 + b.y1) / 2 - T(v) / 1.12 * (b.y1 - b.y0) / 2; };
+      ctx.fillStyle = '#0c1330'; ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+      frame(ctx, b, xr, 10, idx === 2);
+      ctx.fillStyle = 'rgba(167,139,250,.09)'; ctx.fillRect(PX(D.tPass), b.y0, b.x1 - PX(D.tPass), b.y1 - b.y0);
+      ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'right';
+      const ticks = lin ? [-1, 0, 1] : [-1, -0.1, -0.01, 0, 0.01, 0.1, 1];
+      ticks.forEach(function (v) { const Y = PY(v); ctx.strokeStyle = v === 0 ? 'rgba(150,175,215,.45)' : 'rgba(120,145,190,.14)'; ctx.beginPath(); ctx.moveTo(b.x0, Y); ctx.lineTo(b.x1, Y); ctx.stroke(); ctx.fillText(String(v), b.x0 - 6, Y + 4); });
+      ctx.save(); ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+      ctx.strokeStyle = 'rgba(203,213,225,.35)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(PX(D.r0 / S.c), b.y0); ctx.lineTo(PX(D.r0 / S.c), b.y1); ctx.stroke(); ctx.setLineDash([]);
+      if (p.k === '2d') {
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8; ctx.setLineDash([7, 4]); ctx.beginPath();
+        for (let i = D.i0; i < D.ts.length; i++) { const t = D.ts[i], v = -S.sigma * S.sigma / (S.c * S.c * t * t) / D.peak['2d']; if (i === D.i0) ctx.moveTo(PX(t), PY(v)); else ctx.lineTo(PX(t), PY(v)); }
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.strokeStyle = p.col; ctx.lineWidth = 2.2; ctx.beginPath();
+      const y = D.ser[p.k];
+      for (let i = 0; i < D.ts.length; i++) { const v = y[i] / D.peak[p.k]; if (i === 0) ctx.moveTo(PX(D.ts[i]), PY(v)); else ctx.lineTo(PX(D.ts[i]), PY(v)); }
+      ctx.stroke();
+      if (S.t <= D.tmax) { ctx.strokeStyle = '#77a6ff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(PX(S.t), b.y0); ctx.lineTo(PX(S.t), b.y1); ctx.stroke(); }
+      ctx.restore();
+      ctx.textAlign = 'left'; ctx.font = '12px system-ui,sans-serif'; ctx.fillStyle = p.col;
+      ctx.fillText(p.name + '   峰值 ' + D.peak[p.k].toFixed(4), b.x0 + 8, b.y0 + 15);
+      ctx.fillStyle = '#c4b5fd'; ctx.textAlign = 'right';
+      const tailTxt = p.k === '2d' ? '尾巴：RMS = ' + (100 * D.tail['2d']).toFixed(1) + '% 峰值，仍在缓慢衰减' : '脉冲已过：u ≈ 0（RMS ' + sci(D.tail[p.k]) + ' 峰值）';
+      ctx.fillText(tailTxt, b.x1 - 8, b.y0 + 15);
+    });
+    ctx.fillStyle = '#9fb0cc'; ctx.textAlign = 'right'; ctx.font = '11px system-ui,sans-serif'; ctx.fillText('t', w - 8, h - 8);
+    ctx.textAlign = 'left'; ctx.fillText(lin ? '纵轴 u/峰值（线性）' : '纵轴 u/峰值（对称对数）；竖虚线 t = r₀/c 前沿到达', left + 4, h - 8);
+  }
+  function updateExp2() {
+    const D = data2();
+    $('r0Out').textContent = D.r0.toFixed(1);
+    $('m2a').textContent = (D.r0 / S.c).toFixed(2) + ' ； ' + D.tPass.toFixed(2);
+    $('m2d1').textContent = sci(D.tail['1d']); $('m2d2').textContent = sci(D.tail['2d']); $('m2d3').textContent = sci(D.tail['3d']);
+    const st = $('st2'); st.className = 'status good';
+    st.innerHTML = '<b>r₀ = ' + D.r0.toFixed(1) + '：</b>t ≥ ' + D.tPass.toFixed(2) + '（脉冲中心已过 6σ）之后，二维信号仍有 ' + (100 * D.tail['2d']).toFixed(1) + '% 峰值的尾巴，并贴近金色渐近线 −σ²/(c²t²)；三维与一维的尾部仅为 ' + sci(D.tail['3d']) + ' 与 ' + sci(D.tail['1d']) + '（Gaussian 截断量级）。<b>三维波过去后，r₀ 处什么也感觉不到；二维波过去后，r₀ 处的水面还在缓慢起伏。</b>';
+  }
+
+  // ---------- 实验三 ----------
+  function peakOf(kind, t, rLo, rHi) {
+    const rs = []; for (let i = 0; i <= 60; i++) rs.push(rLo + (rHi - rLo) * i / 60);
+    const vs = C.radialProfile(kind, rs, t, { sigma: S.sigma, c: S.c });
+    let best = -Infinity, br = rLo;
+    vs.forEach(function (v, i) { if (v > best) { best = v; br = rs[i]; } });
+    return { u: best, r: br };
+  }
+  function drawRadial() {
+    const cv = $('radial'), f = fit(cv), ctx = f.ctx, w = f.w, h = f.h, t = Number($('tr').value), RM = 9;
+    $('trOut').textContent = t.toFixed(2);
+    ctx.clearRect(0, 0, w, h);
+    const rs = [], n = 360; for (let i = 0; i <= n; i++) rs.push(0.02 + (RM - 0.02) * i / n);
+    const p = { sigma: S.sigma, c: S.c };
+    const u3 = C.radialProfile('3d', rs, t, p), u2 = C.radialProfile('2d', rs, t, p);
+    const A = S.sigma * Math.exp(-0.5) / 2;
+    const ym = 1.2 * Math.max(C.maxAbs(u3), C.maxAbs(u2), 0.02);
+    const b = { x0: 56, y0: 16, x1: w - 14, y1: h - 30 }, xr = [0, RM], yr = [-ym, ym];
+    const PX = function (x) { return b.x0 + (x - xr[0]) / (xr[1] - xr[0]) * (b.x1 - b.x0); };
+    const PY = function (y) { return b.y1 - (y - yr[0]) / (yr[1] - yr[0]) * (b.y1 - b.y0); };
+    frame(ctx, b, xr, 9, true);
+    ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'right';
+    [-1, -0.5, 0, 0.5, 1].forEach(function (q) { const v = q * ym, Y = PY(v); ctx.strokeStyle = q === 0 ? 'rgba(150,175,215,.4)' : 'rgba(120,145,190,.14)'; ctx.beginPath(); ctx.moveTo(b.x0, Y); ctx.lineTo(b.x1, Y); ctx.stroke(); ctx.fillText(v.toFixed(3), b.x0 - 6, Y + 4); });
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cc'; ctx.fillText('u', 8, 12); ctx.fillText('r', b.x1 - 8, b.y1 + 27);
+    ctx.save(); ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    [1, -1].forEach(function (sgn) { ctx.beginPath(); for (let i = 0; i <= 200; i++) { const r = 0.15 + (RM - 0.15) * i / 200, X = PX(r), Y = PY(sgn * A / r); if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); } ctx.stroke(); });
+    ctx.setLineDash([]);
+    function line(u, col) { ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i <= n; i++) { if (i === 0) ctx.moveTo(PX(rs[i]), PY(u[i])); else ctx.lineTo(PX(rs[i]), PY(u[i])); } ctx.stroke(); }
+    line(u2, '#ec4899'); line(u3, '#2dd4bf');
+    ctx.fillStyle = '#a78bfa';
+    for (let tk = 0.5; tk <= t + 1e-9; tk += 0.5) {
+      ['3d', '2d'].forEach(function (kk) {
+        const pk = peakOf(kk, tk, Math.max(0.05, S.c * tk - 1.5 * S.sigma), S.c * tk + 3 * S.sigma);
+        ctx.beginPath(); ctx.arc(PX(pk.r), PY(pk.u), 3, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    ctx.restore();
+    const lo = Math.max(0.05, S.c * t - 1.5 * S.sigma), hi = S.c * t + 3 * S.sigma;
+    const a3 = peakOf('3d', t, lo, hi), a2 = peakOf('2d', t, lo, hi);
+    $('m3a').textContent = (a3.u * a3.r).toFixed(4) + '（A = ' + A.toFixed(4) + '）';
+    $('m3b').textContent = (a2.u * Math.sqrt(a2.r)).toFixed(4);
+    return { a3: a3, a2: a2, t: t };
+  }
+  const cacheE = {};
+  function energyRun(nu) {
+    const key = [S.c, S.sigma, nu].join();
+    if (cacheE[key]) return cacheE[key];
+    const TEND = 9, g = C.makeGrid2D({ N: 101, L: GL, c: S.c, nu: nu, sigma: S.sigma });
+    const E0n = C.energyNaive2D(g), E0c = C.energy2D(g), r = { t: [0], en: [1], ec: [1], tdiv: null, drift: 0, driftC: 0 };
+    while (g.t < TEND - 1e-9 && !g.diverged) {
+      C.step2D(g);
+      const en = C.energyNaive2D(g) / E0n, ec = C.energy2D(g) / E0c;
+      r.t.push(g.t); r.en.push(en); r.ec.push(ec);
+      if (r.tdiv === null && en > 1e3) r.tdiv = g.t;
+      if (!(en < 1e30)) break;
+    }
+    if (nu <= NU_MAX) { r.en.forEach(function (v) { r.drift = Math.max(r.drift, Math.abs(v - 1)); }); r.ec.forEach(function (v) { r.driftC = Math.max(r.driftC, Math.abs(v - 1)); }); }
+    cacheE[key] = r; return r;
+  }
+  function drawEnergy() {
+    const cv = $('energy'), f = fit(cv), ctx = f.ctx, w = f.w, h = f.h, nu = Number($('nu3').value), zoom = $('mode3').value === 'zoom';
+    $('nu3Out').textContent = nu.toFixed(2);
+    const cur = energyRun(nu), ref = energyRun(0.5), TEND = 9;
+    ctx.clearRect(0, 0, w, h);
+    const b = { x0: 56, y0: 16, x1: w - 14, y1: h - 30 }, xr = [0, TEND], yr = zoom ? [0.97, 1.03] : [-0.5, 12];
+    const PX = function (x) { return b.x0 + (x - xr[0]) / (xr[1] - xr[0]) * (b.x1 - b.x0); };
+    const PY = function (e) { const y = zoom ? e : Math.log10(Math.max(e, 1e-300)); return b.y1 - (y - yr[0]) / (yr[1] - yr[0]) * (b.y1 - b.y0); };
+    frame(ctx, b, xr, 9, true);
+    ctx.font = '11px system-ui,sans-serif'; ctx.fillStyle = '#93a5c4'; ctx.textAlign = 'right';
+    const ticks = zoom ? [0.97, 0.98, 0.99, 1, 1.01, 1.02, 1.03] : [0, 2, 4, 6, 8, 10, 12];
+    ticks.forEach(function (v) { const Y = b.y1 - (v - yr[0]) / (yr[1] - yr[0]) * (b.y1 - b.y0); ctx.strokeStyle = 'rgba(120,145,190,.16)'; ctx.beginPath(); ctx.moveTo(b.x0, Y); ctx.lineTo(b.x1, Y); ctx.stroke(); ctx.fillText(zoom ? v.toFixed(2) : '10' + String(v).replace(/\d/g, function (d) { return SUP[d]; }), b.x0 - 6, Y + 4); });
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9fb0cc'; ctx.fillText(zoom ? 'E/E(0)（线性）' : 'E/E(0)（对数）', b.x0 + 8, b.y0 + 14); ctx.fillText('t', b.x1 - 8, b.y1 + 27);
+    ctx.save(); ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+    const bound = GL / S.c;
+    ctx.strokeStyle = 'rgba(167,139,250,.5)'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(PX(bound), b.y0); ctx.lineTo(PX(bound), b.y1); ctx.stroke(); ctx.setLineDash([]);
+    function curve(r, key, col, dash, w2) { ctx.strokeStyle = col; ctx.lineWidth = w2; ctx.setLineDash(dash); ctx.beginPath(); for (let i = 0; i < r.t.length; i++) { const X = PX(r.t[i]), Y = PY(r[key][i]); if (i === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); } ctx.stroke(); ctx.setLineDash([]); }
+    curve(ref, 'en', '#2dd4bf', [6, 4], 1.8);
+    if (nu <= NU_MAX) curve(cur, 'ec', '#a78bfa', [2, 3], 1.6);
+    curve(cur, 'en', nu <= NU_MAX ? '#fbbf24' : '#ec4899', [], 2.4);
+    ctx.restore();
+    ctx.fillStyle = '#c4b5fd'; ctx.textAlign = 'left'; ctx.fillText('波前到边界 t = 6/c', PX(bound) + 5, b.y0 + 12);
+    const st = $('st3');
+    if (nu > NU_MAX) {
+      $('m3c').textContent = cur.tdiv !== null ? 't ≈ ' + cur.tdiv.toFixed(2) + ' 时超 10³ 倍' : '增长中';
+      $('m3d').textContent = '不适用';
+      st.className = 'status warn';
+      st.innerHTML = '<b>ν = ' + nu.toFixed(2) + ' &gt; 1/√2：</b>朴素能量' + (cur.tdiv !== null ? '在 t ≈ ' + cur.tdiv.toFixed(2) + ' 越过初值的 10³ 倍' : '持续增长') + '，指数发散；这不是物理能量增加，而是数值依赖域小于物理依赖域造成的不稳定。时间居中的二次型虽仍代数守恒，但已不是正定能量，故不画出。';
+    } else {
+      $('m3c').textContent = (100 * cur.drift).toFixed(2) + '%';
+      $('m3d').textContent = sci(cur.driftC);
+      st.className = 'status good';
+      st.innerHTML = '<b>ν = ' + nu.toFixed(2) + ' ≤ 1/√2：</b>朴素能量 ½Σ(u_t²+c²|∇u|²) 在 [0, 9] 内最多偏离 ' + (100 * cur.drift).toFixed(2) + '%（Δt² 级的时间离散误差，在“放大 ±3%”里可见振荡）；时间居中的守恒型能量偏离仅 ' + sci(cur.driftC) + '（舍入级）。';
+    }
+  }
+  function updateExp3() {
+    const r = drawRadial(); drawEnergy();
+    $('st3').innerHTML += ' 剖面：t = ' + r.t.toFixed(2) + ' 时三维峰值×半径 = ' + (r.a3.u * r.a3.r).toFixed(4) + '，几乎不随时间变化（f 平移 + 1/r）；二维峰值衰减更慢（约 r<sup>−1/2</sup>），且峰后仍拖着尾巴。';
+  }
+
+  function drawAll() { redraw1(); drawSeries(); updateExp2(); updateExp3(); }
+
+  // ---------- 事件 ----------
+  function param() {
+    S.c = Number($('cc').value); S.nu = Number($('nu').value); S.sigma = Number($('sg').value);
+    $('ccOut').textContent = S.c.toFixed(2); $('nuOut').textContent = S.nu.toFixed(2); $('sgOut').textContent = S.sigma.toFixed(2);
+    rebuild(S.t); drawAll();
+  }
+  ['cc', 'nu', 'sg'].forEach(function (id) { $(id).addEventListener('input', param); });
+  $('disp').addEventListener('change', function () { S.disp = $('disp').value; redraw1(); });
+  $('r0').addEventListener('input', function () { drawSeries(); updateExp2(); });
+  $('mode2').addEventListener('change', drawSeries);
+  $('tr').addEventListener('input', updateExp3); $('nu3').addEventListener('input', updateExp3);
+  $('mode3').addEventListener('change', updateExp3);
+  $('nuSafe').addEventListener('click', function () { $('nu3').value = 0.5; updateExp3(); });
+  $('nuBad').addEventListener('click', function () { $('nu3').value = 0.8; updateExp3(); });
+
+  let raf = null, last = 0;
+  function stop() { S.playing = false; last = 0; if (raf) cancelAnimationFrame(raf); raf = null; $('play').textContent = '播放'; }
+  function tick(ts) {
+    if (!S.playing) return;
+    if (!last) last = ts;
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    advance(grid.t + dt * RATE);
+    redraw1(); drawSeries();
+    if (grid.t >= TMAX1 - 1e-9 || grid.diverged) { stop(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  $('play').addEventListener('click', function () {
+    if (S.playing) { stop(); return; }
+    if (grid.t >= TMAX1 - 1e-9 || grid.diverged) rebuild(0);
+    S.playing = true; $('play').textContent = '暂停'; last = 0; raf = requestAnimationFrame(tick);
+  });
+  $('reset').addEventListener('click', function () { stop(); rebuild(0); redraw1(); drawSeries(); });
+  $('showT').addEventListener('click', function () { stop(); rebuild(T_SHOW); redraw1(); drawSeries(); });
+
+  let rz = null;
+  window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawAll, 80); });
+  rebuild(T_SHOW); drawAll();
+})();
+</script>
+</body>
+</html>
