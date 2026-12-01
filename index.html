@@ -110,7 +110,7 @@
       <p class="lead">按方程类型整理交互实验、数学说明和数值验证。每个专题都可独立打开；需要在线依赖的专题会明确标注。</p>
       <div class="stats" aria-label="专题概况">
         <span class="stat"><strong id="topic-count">10</strong> 个已收录专题</span>
-        <span class="stat">5 个分类方向</span>
+        <span class="stat">6 个分类方向</span>
         <span class="stat">单文件 · 可独立打开</span>
       </div>
     </section>
@@ -125,6 +125,7 @@
       <a href="#elliptic">椭圆型 · 势场与平衡</a>
       <a href="#nonlinear">非线性与耦合</a>
       <a href="#analysis">分析工具 · 级数与收敛</a>
+        <a href="#numerical">数值方法 · 稳定性与求解</a>
     </nav>
 
     <section class="group" id="hyperbolic" aria-labelledby="hyperbolic-title">
@@ -167,6 +168,32 @@
             <div class="links">
               <a href="topics/wave-dalembert/index.html">打开专题 →</a>
               <a href="topics/wave-dalembert/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="圆形鼓面 圆膜 Bessel 贝塞尔 本征模态 节圆 节径 零点 频率比 极坐标 双曲型 波动 circle drum">
+          <img src="topics/circle-drum/preview.png" alt="圆盘上两种鼓面模态的热图，金色虚线为节圆、青色线为节径" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>圆形鼓面：Bessel 模态与节线</h4>
+            <p class="equation">uₜₜ = c²Δu · J_m(λ_{mn}r) · 节圆 / 节径</p>
+            <p>单位圆盘上分离变量后径向方程变成 Bessel 方程；看节圆与节径怎样切割鼓面，并核对圆膜频率比为什么不是整数比。</p>
+            <div class="links">
+              <a href="topics/circle-drum/index.html">打开专题 →</a>
+              <a href="topics/circle-drum/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="一阶方程 特征线 输运 变系数 源项 冲击时刻 拟线性 守恒律 Rankine Hugoniot 熵条件 Lax 双曲型 characteristics">
+          <img src="topics/first-order-characteristics/preview.png" alt="x–t 平面上的特征线族与交叠区" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>一阶方程与特征线：输运、源项与冲击</h4>
+            <p class="equation">uₜ + c uₓ = f · x = ξ + t u₀(ξ) · s = [F]/[u]</p>
+            <p>把一阶 PDE 化成沿特征线的 ODE：常数与变系数输运、源项、拟线性特征交叠的冲击时刻，以及守恒律的 Rankine–Hugoniot 速度与 Lax 熵条件。</p>
+            <div class="links">
+              <a href="topics/first-order-characteristics/index.html">打开专题 →</a>
+              <a href="topics/first-order-characteristics/README.md">说明与源码</a>
             </div>
           </div>
         </article>
@@ -237,6 +264,32 @@
             </div>
           </div>
         </article>
+        <article class="card" data-search="Fisher KPP 反应扩散 行波 前沿 最小波速 逻辑斯谛 增长 扩散 抛物型 traveling wave">
+          <img src="topics/fisher-kpp/preview.png" alt="Fisher–KPP 行波前沿推进与波速读数" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>Fisher–KPP 反应扩散：行波前沿与最小波速</h4>
+            <p class="equation">uₜ = Duₓₓ + ru(1−u) · c* = 2√(Dr)</p>
+            <p>局部种子如何长成行波：线性分支 c=Dλ+r/λ 给出最小波速 c*=2√(Dr)，并用显式差分测速、核对稳定性与离散最大值原理。</p>
+            <div class="links">
+              <a href="topics/fisher-kpp/index.html">打开专题 →</a>
+              <a href="topics/fisher-kpp/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="Poisson 泊松方程 基本解 格林函数 镜像法 半平面 圆盘 球 矩形 级数 五点差分 椭圆型 Green function">
+          <img src="topics/poisson-green/preview.png" alt="点源势场与镜像源的等值线" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>Poisson 方程：基本解、格林函数与镜像法</h4>
+            <p class="equation">Δu = f · ΔΦ = δ · G = Φ(x−y) − Φ(x−y*)</p>
+            <p>从基本解出发，用镜像法写出半平面、圆盘、球的 Dirichlet 格林函数，再用矩形级数解与五点差分对拍，测出 O(h²) 收敛。</p>
+            <div class="links">
+              <a href="topics/poisson-green/index.html">打开专题 →</a>
+              <a href="topics/poisson-green/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -254,6 +307,32 @@
             <div class="links">
               <a href="topics/burgers-equation/index.html">打开专题 →</a>
               <a href="topics/burgers-equation/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="KdV 孤立子 孤子 二孤子 Hirota 碰撞 相位移动 守恒量 色散 非线性 谱方法 soliton">
+          <img src="topics/kdv-soliton/preview.png" alt="二孤子碰撞的 x–t 时空图" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>KdV 方程：孤立子、二孤子碰撞与守恒量</h4>
+            <p class="equation">uₜ + 6uuₓ + uₓₓₓ = 0 · (c/2)sech²(…)</p>
+            <p>色散与非线性相互平衡得到孤立子；看 Hirota 二孤子碰撞后的相位移动，并用谱方法核对三个守恒量。</p>
+            <div class="links">
+              <a href="topics/kdv-soliton/index.html">打开专题 →</a>
+              <a href="topics/kdv-soliton/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="Turing 图灵 斑图 Gray Scott 反应扩散 失稳 色散关系 斑点 条纹 非线性 pattern formation">
+          <img src="topics/turing-patterns/preview.png" alt="Gray–Scott 斑点热图与参数相图" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>Turing 斑图：Gray–Scott 反应扩散与图灵失稳</h4>
+            <p class="equation">uₜ = DᵤΔu − uv² + F(1−u) · vₜ = D_vΔv + uv² − (F+k)v</p>
+            <p>扩散本该抹平一切，却能让均匀态失稳、自发长出斑点与条纹；看二维演化、线性色散关系与（F,k）参数相图。</p>
+            <div class="links">
+              <a href="topics/turing-patterns/index.html">打开专题 →</a>
+              <a href="topics/turing-patterns/README.md">说明与源码</a>
             </div>
           </div>
         </article>
@@ -287,6 +366,26 @@
             <div class="links">
               <a href="topics/fourier-series/index.html">打开专题 →</a>
               <a href="topics/fourier-series/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="group" id="numerical" aria-labelledby="numerical-title">
+      <div class="group-head"><h3 id="numerical-title">数值方法 · 稳定性与求解</h3><span class="group-count">0 个专题</span></div>
+      <p class="group-description">同一个 PDE，换一种离散或迭代方式：什么时候稳、什么时候炸、收敛得多快。</p>
+      <div class="cards">
+        <article class="card" data-search="数值稳定性 von Neumann 放大因子 CFL 色散 相位误差 FTCS 迎风 Lax Wendroff Crank Nicolson 数值方法 stability">
+          <img src="topics/numerical-schemes/preview.png" alt="放大因子曲线族与稳定／不稳定数值解对比" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>数值稳定性与色散：von Neumann 判据、CFL 与相位误差</h4>
+            <p class="equation">|G(θ)| ≤ 1 · FTCS: r ≤ ½ · CFL ≤ 1</p>
+            <p>用 von Neumann 放大因子把 FTCS、迎风、中心差分、Lax–Wendroff、Crank–Nicolson 与波动格式放在同一张图上，看谁稳、谁炸、谁稳但相位走样。</p>
+            <div class="links">
+              <a href="topics/numerical-schemes/index.html">打开专题 →</a>
+              <a href="topics/numerical-schemes/README.md">说明与源码</a>
             </div>
           </div>
         </article>

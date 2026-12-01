@@ -152,7 +152,13 @@ check('专题已接入根目录与总 README', () => {
   assert(root.includes('topics/burgers-equation/index.html'));
   assert(root.includes('id="nonlinear"'));
   assert(readme.includes('topics/burgers-equation/index.html'));
-  assert(readme.includes('10 个专题'));
+  // 不写死专题总数：只要求 README 声明的收录数与专题表格行数一致，且不少于 10
+  const declared = Number((readme.match(/目前收录 (\d+) 个专题/) || [])[1]);
+  const tableRows = (readme.match(/^\| (?:双曲型|抛物型|椭圆型|非线性与耦合|分析工具|数值方法)/gm) || []).length;
+  assert(declared >= 10, 'README 未声明收录数');
+  assert.equal(declared, tableRows, 'README 声明的收录数与表格行数不一致');
+  const cards = (root.match(/<article class="card"/g) || []).length;
+  assert.equal(cards, declared, '根目录卡片数与 README 收录数不一致');
 });
 
 const failed = results.length - passed;
