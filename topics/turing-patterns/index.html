@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="图灵斑图交互可视化：Gray–Scott 反应扩散的二维斑图演化、两物种线性化色散关系与失稳窗口、参数相图与一维时空斑纹。">
+<title>Turing 斑图｜Gray–Scott 反应扩散与图灵失稳</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:52px 0 26px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(2rem,4.6vw,3.45rem);line-height:1.12;letter-spacing:-.035em;margin:12px 0}.hero p{max-width:640px;color:var(--soft);font-size:1.06rem;margin:0}.hero .sub{margin-top:12px;color:var(--muted);font-size:.92rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#121c34;color:var(--soft);font-size:.86rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}h3{font-size:1.1rem}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.mat{display:inline-flex;align-items:center;vertical-align:middle;margin:0 3px}.mat-c{display:grid;grid-template-columns:auto auto;gap:1px 15px;padding:1px 6px;font-size:.96em}.mat-b{font-size:2rem;line-height:1;color:#93a9cc;font-weight:300}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control.sm{flex:0 1 128px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-grid.even{grid-template-columns:1fr 1fr}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:420px}canvas.plot.short{height:268px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}.swatch.ramp{width:58px;height:10px;vertical-align:-1px;border-radius:3px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.status.good{border-color:#1f6f63;background:#0e2b28}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:26px;align-items:center}.hero-art{padding:12px;border-radius:18px}.hero-art canvas.plot{height:340px}.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin:11px 2px 0;font-size:.8rem;color:var(--muted)}.hero-meta .tag{font-size:.78rem}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+@media(max-width:880px){.hero-grid{grid-template-columns:1fr}.hero-art canvas.plot{height:300px}.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.viz-grid.even,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.tall{height:340px}canvas.plot.short{height:250px}.hero{padding:38px 0 20px}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Reaction–diffusion · 图灵失稳</div>
+      <h1>Turing 斑图：<br>当扩散把均匀态撕开</h1>
+      <p>两个物种、两种扩散速度。扩散本该抹平一切，可只要它们快到不一样，一个稳定的均匀态就会被撕成斑点与条纹。右边是 Gray–Scott 方程此刻的数值解。</p>
+      <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。空间步长 Δx=1、时间步长 Δt=1，长度与时间都是无量纲教学单位。</p>
+    </div>
+    <div class="hero-art card">
+      <canvas id="hero-canvas" class="plot" role="img" aria-label="Gray–Scott 方程实时演化出的斑点斑图热图"></canvas>
+      <div class="hero-meta">
+        <span class="tag">Gray–Scott</span>
+        <span class="tag" id="hero-params">F=0.030 · k=0.062</span>
+        <span class="tag" id="hero-region">分区：斑点</span>
+        <span class="tag">v 场热图</span>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="页内导航">
+    <a href="#problem">方程与条件</a><a href="#criterion">判据与色散</a><a href="#pattern">二维斑图</a><a href="#wave">一维斑图</a><a href="#notes">推导与限制</a><a href="../../index.html">← 专题目录</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<section id="problem">
+  <div class="section-kicker">Problem</div>
+  <h2>两个物种、两种扩散，以及"扩散反而制造结构"这件事</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Gray–Scott：本页的斑图发生器</h3>
+      <div class="eq">u<sub>t</sub> = D<sub>u</sub>Δu − u v² + F(1−u)</div>
+      <div class="eq">v<sub>t</sub> = D<sub>v</sub>Δv + u v² − (F+k) v</div>
+      <p class="symbol-note"><b>怎么读：</b>"u 的变化 = 扩散 + 反应。反应项里，u 被 v² 吃掉（−uv²），同时按 F(1−u) 的速率补进来；v 靠同一个反应 u v² 产生，又按 (F+k)v 流失。"<b>u、v</b> 是两个物种的浓度，<b>F</b> 是喂料速率，<b>k</b> 是 v 的额外流失率，<b>D<sub>u</sub>、D<sub>v</sub></b> 是各自的扩散系数。</p>
+      <p class="symbol-note">本页取 <b>Δx = 1、Δt = 1、周期边界</b>，D<sub>u</sub>=0.16 固定，D<sub>v</sub> 在 0.02–0.12 之间调。<b>注意：这里 v 扩散得比 u 慢</b>——恰好与教科书图灵判据要求的"抑制剂扩散更快"相反，这个差别在文末"限制"里专门解释。</p>
+    </div>
+    <div class="card">
+      <h3>Schnakenberg：可以手算的两物种模型</h3>
+      <div class="eq">u<sub>t</sub> = a − u + u²v + D<sub>u</sub>Δu,&nbsp;&nbsp; v<sub>t</sub> = b − u²v + D<sub>v</sub>Δv</div>
+      <p class="symbol-note">这个模型的均匀态有闭式：<b>u<sub>0</sub>=a+b</b>，<b>v<sub>0</sub>=b/(a+b)²</b>。在它附近线性化，反应项的雅可比矩阵是</p>
+      <div class="eq">J = <span class="mat"><span class="mat-b">[</span><span class="mat-c"><span>f<sub>u</sub> = −1+2b/(a+b)</span><span>f<sub>v</sub> = (a+b)²</span><span>g<sub>u</sub> = −2b/(a+b)</span><span>g<sub>v</sub> = −(a+b)²</span></span><span class="mat-b">]</span></span></div>
+      <p class="symbol-note">于是 <b>tr J = −1 + 2b/(a+b) − (a+b)²</b>，<b>det J = (a+b)² &gt; 0</b>。本页默认 a=0.1、b=0.9：tr J = −0.2 &lt; 0、det J = 1 &gt; 0，<b>没有扩散时均匀态是稳定的</b>。</p>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>线性判据：色散关系</h3>
+      <div class="eq">σ² + [ (D<sub>u</sub>+D<sub>v</sub>)k² − tr J ] σ + c(k²) = 0</div>
+      <div class="eq">c(k²) = D<sub>u</sub>D<sub>v</sub>k⁴ − (D<sub>u</sub>g<sub>v</sub> + D<sub>v</sub>f<sub>u</sub>) k² + det J</div>
+      <div class="eq">σ<sub>±</sub>(k²) = ½[ tr J − (D<sub>u</sub>+D<sub>v</sub>)k² ] ± ½√( [ tr J − (D<sub>u</sub>+D<sub>v</sub>)k² ]² − 4c(k²) )</div>
+      <p class="symbol-note"><b>怎么读：</b>把扰动写成 e<sup>σt</sup>e<sup>ikx</sup>，代入线性化方程就得到这个二次方程。<b>σ</b> 是该波数的增长率；<b>σ&gt;0</b> 表示这个波长会指数长大。c(k²) 是 k² 的二次函数：只要它在某个 k² 处取负值，方程就有一个正根。</p>
+    </div>
+    <div class="card">
+      <h3>三条可以直接拿来用的结论</h3>
+      <div class="conclusion" style="margin-top:0"><strong>结论 1（没有扩散时稳定）：</strong>tr J &lt; 0 且 det J &gt; 0 时，两个特征值的实部都为负，均匀态稳定。再加一点扩散只会让它更稳定——所以失稳必须由"两个物种扩散得不一样快"造成。</div>
+      <div class="conclusion"><strong>结论 2（阈值）：</strong>令 d = D<sub>v</sub>/D<sub>u</sub>。存在图灵失稳当且仅当 D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub> &gt; 0 且 (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)² &gt; 4D<sub>u</sub>D<sub>v</sub>det J；固定 D<sub>u</sub>=1 时，d 的临界值是二次方程 f<sub>u</sub>²d² + (2f<sub>u</sub>g<sub>v</sub>−4det J)d + g<sub>v</sub>² = 0 的较大根。</div>
+      <div class="conclusion"><strong>结论 3（波长）：</strong>增长率最大的波数 k<sub>max</sub> 给出斑纹间距 λ = 2π/k<sub>max</sub>。线性理论只预测"哪个波长先长起来"，最终长成斑点还是条纹，由非线性项决定。</div>
+    </div>
+  </div>
+</section>
+
+<section id="criterion">
+  <div class="section-kicker">Criterion</div>
+  <h2>解析结构：增长率曲线与失稳窗口</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control range"><label for="dsp-ratio">扩散比 d = D<sub>v</sub>/D<sub>u</sub> <output id="dsp-ratio-o">12.0</output></label><input id="dsp-ratio" type="range" min="1" max="20" step="0.1" value="12"></div>
+      <div class="control range"><label for="dsp-a">Schnakenberg 参数 a <output id="dsp-a-o">0.10</output></label><input id="dsp-a" type="range" min="0.05" max="0.4" step="0.01" value="0.1"></div>
+      <div class="control range"><label for="dsp-b">Schnakenberg 参数 b <output id="dsp-b-o">0.90</output></label><input id="dsp-b" type="range" min="0.4" max="1.6" step="0.02" value="0.9"></div>
+      <div class="btns"><button class="ghost" id="dsp-reset">回到默认</button></div>
+      <p class="hint">D<sub>u</sub> 固定为 1。d 从 1 往右拖：先看到曲线整条在零线以下（稳定），越过某个临界值后中间鼓起一段 <b>σ&gt;0</b> 的窗口。把 b 拖到小于 a，f<sub>u</sub> 变负，窗口会再次消失。</p>
+    </div>
+    <div class="viz-card card">
+      <div class="viz-title"><h3>增长率 σ 随 k² 的变化</h3><span>横轴 k²（波数平方），纵轴增长率 σ</span></div>
+      <canvas id="dsp-curve" class="plot tall" role="img" aria-label="两物种反应扩散系统的色散关系曲线与失稳窗口"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--gold)"></i>σ<sub>+</sub> &gt; 0：失稳窗口</span>
+        <span><i class="swatch" style="background:var(--cyan)"></i>σ<sub>+</sub> &lt; 0：衰减</span>
+        <span style="color:#cbd5e1"><i class="swatch dash"></i>σ<sub>−</sub>（下支）</span>
+        <span><i class="swatch" style="background:var(--pink)"></i>k<sub>max</sub>：增长最快的波</span>
+        <span style="color:#8fa8cf"><i class="swatch dash"></i>窗口边界 σ=0</span>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">tr J（无扩散的迹）</span><strong id="dsp-r-tr">—</strong></div>
+      <div class="metric"><span class="metric-label">det J（无扩散的行列式）</span><strong id="dsp-r-det">—</strong></div>
+      <div class="metric"><span class="metric-label">临界扩散比 d<sub>c</sub></span><strong id="dsp-r-dc">—</strong></div>
+      <div class="metric"><span class="metric-label">最快增长波长 λ<sub>max</sub> = 2π/k<sub>max</sub></span><strong id="dsp-r-lam">—</strong></div>
+    </div>
+    <div class="status" id="dsp-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="pattern">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：二维斑图与 (F, k) 参数平面</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="pat-preset">典型参数点</label><select id="pat-preset"><option value="spots">斑点：F=0.030, k=0.062</option><option value="stripes">条纹／迷宫：F=0.045, k=0.062</option><option value="waves">自复制波：F=0.018, k=0.050</option><option value="uniform">均匀态：F=0.032, k=0.071</option></select></div>
+      <div class="control range"><label for="pat-F">喂料速率 F <output id="pat-F-o">0.030</output></label><input id="pat-F" type="range" min="0.008" max="0.07" step="0.001" value="0.03"></div>
+      <div class="control range"><label for="pat-k">流失率 k <output id="pat-k-o">0.062</output></label><input id="pat-k" type="range" min="0.04" max="0.075" step="0.001" value="0.062"></div>
+      <div class="control range"><label for="pat-Dv">D<sub>v</sub>（D<sub>u</sub>=0.16） <output id="pat-Dv-o">0.080</output></label><input id="pat-Dv" type="range" min="0.02" max="0.12" step="0.005" value="0.08"></div>
+      <div class="control sm"><label for="pat-view">显示哪个场</label><select id="pat-view"><option value="v">v（斑点高亮）</option><option value="u">u（背景场）</option></select></div>
+      <div class="control sm"><label for="pat-seed">随机种子</label><input id="pat-seed" type="number" min="1" max="9999" step="1" value="7"></div>
+      <div class="btns"><button id="pat-play">Ⅱ 暂停</button><button class="ghost" id="pat-reset">复位</button><button class="ghost" id="pat-reseed">换种子</button></div>
+      <p class="hint">左图是 160×160 的周期网格，颜色按 v（或 u）着色；右图是 (F, k) 平面，拖动它可以直接改参数。改 F、k、D<sub>v</sub> 不会重置场，斑图会当场变形；"复位"重新撒种子。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>v(x, y) 热图</h3><span>周期域 160×160，Δx=1，Δt=1</span></div>
+        <canvas id="pat-canvas" class="plot tall" role="img" aria-label="Gray–Scott 方程二维斑图热图"></canvas>
+        <div class="legend">
+          <span><i class="swatch ramp" style="background:linear-gradient(90deg,#0a0e27,#0e3b6b,#2dd4bf,#fbbf24)"></i>低 → 高（深蓝 → 青 → 金）</span>
+          <span id="pat-leg-view">当前显示 v，色标上限 0.55</span>
+        </div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>(F, k) 参数平面</h3><span>分区为教学示意，以实际演化画面为准</span></div>
+        <canvas id="phase-canvas" class="plot tall" role="img" aria-label="Gray–Scott 参数平面上的斑图分区与当前参数点"></canvas>
+        <div class="legend">
+          <span><i class="swatch box" style="background:rgba(251,191,36,.85)"></i>斑点</span>
+          <span><i class="swatch box" style="background:rgba(45,212,191,.85)"></i>条纹／迷宫</span>
+          <span><i class="swatch box" style="background:rgba(167,139,250,.85)"></i>自复制波</span>
+          <span><i class="swatch box" style="background:rgba(120,140,180,.55)"></i>均匀态</span>
+          <span><i class="swatch box" style="background:rgba(203,213,225,.9);border-radius:50%"></i>当前 (F, k)</span>
+        </div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">当前 (F, k)</span><strong id="pat-r-params">—</strong></div>
+      <div class="metric"><span class="metric-label">分区标注（示意）</span><strong id="pat-r-region">—</strong></div>
+      <div class="metric"><span class="metric-label">v 的方差</span><strong id="pat-r-var">—</strong></div>
+      <div class="metric"><span class="metric-label">已走步数 n</span><strong id="pat-r-step">—</strong></div>
+    </div>
+    <div class="status" id="pat-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="wave">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：一维斑图——把时间竖着看</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="btns"><button id="st-play">Ⅱ 暂停</button><button class="ghost" id="st-reset">复位</button><button class="ghost" id="st-reseed">换种子</button></div>
+      <div class="control sm"><label for="st-seed">一维种子</label><input id="st-seed" type="number" min="1" max="9999" step="1" value="23"></div>
+      <p class="hint">一维版本与实验一用同一组 (F, k, D<sub>v</sub>)：在长度为 256 的周期线上撒若干个核，然后让 u(x)、v(x) 自己演化。右图每一行是一个时刻，最上面是最新时刻——所以"斑点"在时空图上是一条条竖线。</p>
+    </div>
+    <div class="viz-grid even">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>当前剖面 u(x)、v(x)</h3><span>横轴 x（格点 0–256），纵轴浓度</span></div>
+        <canvas id="st-profile" class="plot short" role="img" aria-label="一维 Gray–Scott 方程的当前浓度剖面"></canvas>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--gold)"></i>v(x)：斑纹所在处</span>
+          <span><i class="swatch" style="background:var(--cyan)"></i>u(x)：被吃掉的背景</span>
+          <span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>v 的局部峰</span>
+        </div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>时空图 v(x, t)</h3><span>横轴 x，纵轴 t（向上更新），颜色同左</span></div>
+        <canvas id="st-canvas" class="plot short" role="img" aria-label="一维斑图的时空热图"></canvas>
+        <div class="legend">
+          <span><i class="swatch ramp" style="background:linear-gradient(90deg,#0a0e27,#0e3b6b,#2dd4bf,#fbbf24)"></i>低 → 高</span>
+          <span><i class="swatch" style="background:var(--gold)"></i>最新时刻</span>
+        </div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">脉冲（局部峰）个数</span><strong id="st-r-peaks">—</strong></div>
+      <div class="metric"><span class="metric-label">平均间距 256 / 个数</span><strong id="st-r-gap">—</strong></div>
+      <div class="metric"><span class="metric-label">max v</span><strong id="st-r-max">—</strong></div>
+      <div class="metric"><span class="metric-label">已走步数 n</span><strong id="st-r-step">—</strong></div>
+    </div>
+    <div class="status" id="st-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="section-kicker">Derivation &amp; Scope</div>
+  <h2>从方程到判据：六步，以及五条限制</h2>
+  <div class="steps">
+    <div class="card step"><span class="step-num">1</span><h3>反应 + 扩散</h3><p>两个模型都写成 u<sub>t</sub>=f(u,v)+D<sub>u</sub>Δu、v<sub>t</sub>=g(u,v)+D<sub>v</sub>Δv。反应项决定局部的产生与消耗，扩散项在空间上搬运。Gray–Scott 的 f=−uv²+F(1−u)、g=uv²−(F+k)v；Schnakenberg 的 f=a−u+u²v、g=b−u²v。</p></div>
+    <div class="card step"><span class="step-num">2</span><h3>先找均匀态</h3><p>令 f=g=0 解出 (u<sub>0</sub>,v<sub>0</sub>)。Schnakenberg 有闭式 u<sub>0</sub>=a+b、v<sub>0</sub>=b/(a+b)²；Gray–Scott 的平凡态是 (1,0)，非平凡态只在 (F+k)²≤F/4 的窄带上存在。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>无扩散：只看 J</h3><p>把 f、g 在 (u<sub>0</sub>,v<sub>0</sub>) 处线性化得 J。特征值 λ<sub>±</sub>=½(tr J ± √(tr²−4det J))。tr J &lt; 0、det J &gt; 0 时两特征值实部都为负，均匀态稳定；这时扩散只会把扰动抹得更快。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>加上扩散：色散关系</h3><p>代入 e<sup>σt</sup>e<sup>ikx</sup>，得到 σ²+[(D<sub>u</sub>+D<sub>v</sub>)k²−tr J]σ+c(k²)=0。注意 c(k²) 里出现了交叉项 (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)k²——正是"两个物种扩散速度不同"把反应项的两个系数混在了一起。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>判据与阈值</h3><p>c(k²) 的最小值在 k²=(D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)/(2D<sub>u</sub>D<sub>v</sub>)。要求这是正数（否则最小值在 k²&lt;0），且最小值 &lt;0 ⇒ (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)² &gt; 4D<sub>u</sub>D<sub>v</sub>det J。固定 D<sub>u</sub>=1 后，这就是关于 d=D<sub>v</sub>/D<sub>u</sub> 的二次不等式。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>从线性到非线性</h3><p>σ(k²) 只回答"哪个波长先长、长多快"，它管不了饱和之后的形态。斑点、条纹、自复制波都是非线性阶段的产物，只能靠数值实验看——这就是右边两节实验的意义。</p></div>
+  </div>
+  <div class="table-wrap" style="margin-top:18px"><table>
+    <thead><tr><th>符号</th><th>读法</th><th>含义与本页取值</th></tr></thead>
+    <tbody>
+      <tr><td>u, v</td><td>u、v</td><td>两个物种的浓度，无量纲，量级 0–1。</td></tr>
+      <tr><td>D<sub>u</sub>, D<sub>v</sub></td><td>D 下标 u、v</td><td>扩散系数。Gray–Scott 取 0.16 与 0.02–0.12；Schnakenberg 取 1 与 1–20。</td></tr>
+      <tr><td>F</td><td>喂料速率</td><td>u 的补给率；F 越大系统越"喂饱"。</td></tr>
+      <tr><td>k</td><td>流失率</td><td>v 的额外死亡率；F+k 是 v 的总流失率。</td></tr>
+      <tr><td>Δ</td><td>拉普拉斯算子</td><td>五点差分 Δu ≈ u<sub>i+1,j</sub>+u<sub>i−1,j</sub>+u<sub>i,j+1</sub>+u<sub>i,j−1</sub>−4u<sub>i,j</sub>（Δx=1）。</td></tr>
+      <tr><td>J</td><td>雅可比矩阵</td><td>反应项在均匀态处的线性化；tr J 是迹，det J 是行列式。</td></tr>
+      <tr><td>σ(k²)</td><td>sigma</td><td>波数 k 的线性增长率；σ&gt;0 表示该模态指数增长。</td></tr>
+      <tr><td>k<sub>max</sub>, λ<sub>max</sub></td><td>k 最大、lambda</td><td>增长率最大的波数与波长 λ=2π/k，决定斑纹间距。</td></tr>
+      <tr><td>d = D<sub>v</sub>/D<sub>u</sub></td><td>扩散比</td><td>图灵失稳要它超过阈值 d<sub>c</sub>。</td></tr>
+      <tr><td>d<sub>c</sub></td><td>临界扩散比</td><td>由 (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)² = 4D<sub>u</sub>D<sub>v</sub>det J 给出。</td></tr>
+      <tr><td>Δx, Δt</td><td>步长</td><td>两者都取 1；显式欧拉推进。</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card" style="margin-top:18px">
+    <h3>适用范围与已知限制</h3>
+    <ul class="limit-list">
+      <li><b>精确结论 vs 数值近似：</b>Schnakenberg 的均匀态、J、σ(k²)、d<sub>c</sub>、k<sub>max</sub> 都是解析式（k<sub>max</sub> 由 σ′(k²)=0 得到的二次方程给出，页面又用数值极值做了一次交叉验证）。Gray–Scott 的斑图是显式欧拉数值解，Δx=1、Δt=1，带 O(Δt+Δx²) 的离散误差；它演示的是定性行为，不是高精度定量结果。</li>
+      <li><b>Gray–Scott 不完全是"教科书图灵斑图"：</b>它的平凡态 (1,0) 处 J 是对角的，两个 σ 恒为负，扩散怎么调都不会失稳；非平凡均匀态只在 (F+k)²≤F/4 的窄带上存在，而且通常本身就不稳定——例如 (F,k)=(0.04,0.06) 处恰有 det J=0，是一个折叠点。所以 GS 的斑图更准确的说法是双稳态/可激发介质里的局域耗散结构。本页用 Schnakenberg 讲判据、用 GS 看现象，两者分工明确，不混为一谈。</li>
+      <li><b>参数分区是教学示意：</b>右图的分区边界来自经典文献的定性相图，并用本页若干参数点的短时演化做过核对，但不是逐点数值分类的结果；实际演化画面才是准的。分区底色只是帮你定位，不构成定量结论。</li>
+      <li><b>斑图需要种子：</b>Gray–Scott 的斑纹要有足够大的局部扰动才能长出来；全域几乎均匀的初值会回到平凡态。本页在周期域里撒多个随机核（固定种子可复现），同一组 (F,k) 换种子会长出不同的排布——这是初值依赖，不是数值误差。</li>
+      <li><b>边界与维度：</b>二维与一维都用周期边界（首尾相接）。真实实验是有限容器，边界会改变斑纹排布；一维时空图只展示一条线上的动力学，不能替代二维形态学分析。</li>
+    </ul>
+    <div class="conclusion"><strong>一句话：</strong>扩散并不是"均匀化"的同义词。当两个物种扩散得不一样快时，它可以把一个稳定的均匀态撕成斑图；判据是线性的、可以手算，而斑图长什么样，只能交给非线性数值实验。</div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · Turing 斑图专题。验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+/* TuringCore：纯数学内核（无 DOM），source/verify.cjs 直接抽取本段做数值检查 */
+const TuringCore=(()=>{
+  const PI=Math.PI;
+  /* 可复现的伪随机数（mulberry32） */
+  function mulberry32(seed){
+    let a=(seed>>>0)||1;
+    return function(){
+      a=a+0x6D2B79F5|0;
+      let t=Math.imul(a^a>>>15,1|a);
+      t=t+Math.imul(t^t>>>7,61|t)^t;
+      return ((t^t>>>14)>>>0)/4294967296;
+    };
+  }
+  /* 五点拉普拉斯，Δx=1。bc='periodic' 首尾相接；bc='neumann' 用镜像（零通量） */
+  function laplacian5(u,nx,ny,out,bc){
+    bc=bc||'periodic';
+    const r=out||new Float64Array(nx*ny);
+    for(let j=0;j<ny;j++){
+      const jm=bc==='neumann'?(j>0?j-1:j):(j-1+ny)%ny;
+      const jp=bc==='neumann'?(j<ny-1?j+1:j):(j+1)%ny;
+      const rj=j*nx,rm=jm*nx,rp=jp*nx;
+      for(let i=0;i<nx;i++){
+        const im=bc==='neumann'?(i>0?i-1:i):(i-1+nx)%nx;
+        const ip=bc==='neumann'?(i<nx-1?i+1:i):(i+1)%nx;
+        const q=rj+i;
+        r[q]=u[rj+im]+u[rj+ip]+u[rm+i]+u[rp+i]-4*u[q];
+      }
+    }
+    return r;
+  }
+  /* 均匀随机场，取值 [−amp,amp]，同种子可复现 */
+  function randomField(nx,ny,seed,amp){
+    const rnd=mulberry32(seed),f=new Float64Array(nx*ny);
+    for(let q=0;q<f.length;q++)f[q]=(rnd()*2-1)*amp;
+    return f;
+  }
+  /* Gray–Scott 的斑图种子：若干个"核"（u=0.5, v≈0.35–0.65），其余是平凡态 u=1, v=0 */
+  function seedField(nx,ny,seed,nuclei,radius){
+    const rnd=mulberry32(seed);
+    const u=new Float64Array(nx*ny).fill(1),v=new Float64Array(nx*ny);
+    const count=nuclei||Math.max(4,Math.round(nx*ny/360));
+    const rad=radius||Math.max(2,Math.round(Math.min(nx,ny)*0.032));
+    for(let q=0;q<count;q++){
+      const cx=Math.floor(rnd()*nx),cy=Math.floor(rnd()*ny);
+      const R=Math.max(2,Math.round(rad*(0.75+0.5*rnd())));
+      for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
+        if(i*i+j*j>R*R)continue;
+        const ii=((cx+i)%nx+nx)%nx,jj=((cy+j)%ny+ny)%ny;
+        u[jj*nx+ii]=0.5;
+        v[jj*nx+ii]=0.35+0.3*rnd();
+      }
+    }
+    return {u,v};
+  }
+  /* 一维种子：若干个长度为 2w+1 的小段 */
+  function seedLine(n,seed,pulses,width){
+    const rnd=mulberry32(seed);
+    const u=new Float64Array(n).fill(1),v=new Float64Array(n);
+    const count=pulses||Math.max(8,Math.round(n/16));
+    const w=width||Math.max(3,Math.round(n*0.03));
+    for(let q=0;q<count;q++){
+      const c=Math.floor(rnd()*n);
+      for(let j=-w;j<=w;j++){
+        const k=((c+j)%n+n)%n;
+        u[k]=0.5;
+        v[k]=0.35+0.3*rnd();
+      }
+    }
+    return {u,v};
+  }
+  /* 显式欧拉一步：Gray–Scott。p={nx,ny,dt,Du,Dv,F,k,bc}；scratch 可选 {Lu,Lv} 复用缓冲 */
+  function grayScottStep(u,v,p,outU,outV,scratch){
+    const nx=p.nx,ny=p.ny,n=nx*ny,bc=p.bc||'periodic';
+    let Lu,Lv;
+    if(scratch){
+      if(!scratch.Lu)scratch.Lu=new Float64Array(n);
+      if(!scratch.Lv)scratch.Lv=new Float64Array(n);
+      Lu=laplacian5(u,nx,ny,scratch.Lu,bc);
+      Lv=laplacian5(v,nx,ny,scratch.Lv,bc);
+    }else{
+      Lu=laplacian5(u,nx,ny,null,bc);
+      Lv=laplacian5(v,nx,ny,null,bc);
+    }
+    const nu=outU||new Float64Array(n),nv=outV||new Float64Array(n);
+    const dt=p.dt,Du=p.Du,Dv=p.Dv,F=p.F,k=p.k;
+    for(let q=0;q<n;q++){
+      const uu=u[q],vv=v[q],uvv=uu*vv*vv;
+      nu[q]=uu+dt*(Du*Lu[q]-uvv+F*(1-uu));
+      nv[q]=vv+dt*(Dv*Lv[q]+uvv-(F+k)*vv);
+    }
+    return {u:nu,v:nv};
+  }
+  /* 场的统计量 */
+  function fieldStats(a){
+    let mn=Infinity,mx=-Infinity,sum=0;
+    for(let q=0;q<a.length;q++){const x=a[q];if(x<mn)mn=x;if(x>mx)mx=x;sum+=x}
+    const mean=sum/a.length;
+    let v2=0;
+    for(let q=0;q<a.length;q++){const d=a[q]-mean;v2+=d*d}
+    return {min:mn,max:mx,mean,variance:v2/a.length};
+  }
+  /* 一维周期序列的局部极大（阈值以上）个数 */
+  function linePeaks(a,thr){
+    const n=a.length;let count=0;
+    for(let i=0;i<n;i++){
+      const l=a[(i-1+n)%n],r=a[(i+1)%n];
+      if(a[i]>=thr&&a[i]>l&&a[i]>=r)count++;
+    }
+    return count;
+  }
+  /* Schnakenberg 的均匀态与雅可比 */
+  function schnakenberg(a,b){
+    const s=a+b;
+    const u0=s,v0=b/(s*s);
+    const fu=-1+2*b/s,fv=s*s,gu=-2*b/s,gv=-s*s;
+    return {u0,v0,fu,fv,gu,gv,tr:fu+gv,det:fu*gv-fv*gu};
+  }
+  /* Gray–Scott 的非平凡均匀态（不存在时返回 null）与其雅可比 */
+  function grayScottSteadyState(F,k){
+    const disc=1-4*((F+k)*(F+k)/F);
+    if(disc<-1e-12)return null;
+    const u=(1-Math.sqrt(Math.max(0,disc)))/2;
+    const v=F*(1-u)/(F+k);
+    const fu=-v*v-F,fv=-2*u*v,gu=v*v,gv=2*u*v-(F+k);
+    return {u,v,fu,fv,gu,gv,tr:fu+gv,det:fu*gv-fv*gu};
+  }
+  /* 两个分支的实部：σ±(k²)，q=k² */
+  function sigmaBranches(q,Du,Dv,J){
+    const A=Du+Dv,T=J.tr,P=Du*Dv,E=Du*J.gv+Dv*J.fu;
+    const b=A*q-T,c=P*q*q-E*q+J.det;
+    const disc=b*b-4*c;
+    if(disc>=0){const s=Math.sqrt(disc);return [(-b-s)/2,(-b+s)/2]}
+    return [-b/2,-b/2];
+  }
+  /* 最大实部，也就是这个波数的增长率 */
+  function growthRate(q,Du,Dv,J){return sigmaBranches(q,Du,Dv,J)[1]}
+  /* 采样整条色散曲线 */
+  function dispersion(Du,Dv,J,qmax,count){
+    const n=count||240,q=new Float64Array(n+1),upper=new Float64Array(n+1),lower=new Float64Array(n+1);
+    for(let i=0;i<=n;i++){
+      const qq=qmax*i/n,br=sigmaBranches(qq,Du,Dv,J);
+      q[i]=qq;lower[i]=br[0];upper[i]=br[1];
+    }
+    return {q,upper,lower};
+  }
+  /* 数值极值：先用密网格找邻域，再黄金分割细化 */
+  function mostUnstableK(Du,Dv,J,qmax){
+    qmax=qmax||4;
+    let bestQ=0,bestS=-Infinity;
+    const M=600;
+    for(let i=0;i<=M;i++){
+      const q=qmax*i/M,s=growthRate(q,Du,Dv,J);
+      if(s>bestS){bestS=s;bestQ=q}
+    }
+    let lo=Math.max(0,bestQ-qmax/M),hi=Math.min(qmax,bestQ+qmax/M);
+    const R=(Math.sqrt(5)-1)/2;
+    for(let it=0;it<80;it++){
+      const c=hi-R*(hi-lo),d=lo+R*(hi-lo);
+      if(growthRate(c,Du,Dv,J)<growthRate(d,Du,Dv,J))lo=c;else hi=d;
+    }
+    const q=(lo+hi)/2;
+    return {q,k:Math.sqrt(q),sigma:growthRate(q,Du,Dv,J)};
+  }
+  /* σ′(k²)=0 的闭式解：对 q 是二次方程 (Du−Dv)²q² − 2(A trJ − 2E)q − (E² − A trJ E + A² detJ)/(DuDv) = 0 */
+  function kMaxClosedForm(Du,Dv,J){
+    const A=Du+Dv,P=Du*Dv,T=J.tr,E=Du*J.gv+Dv*J.fu;
+    const a=(Du-Dv)*(Du-Dv),b=-2*(A*T-2*E),c=-(E*E-A*T*E+A*A*J.det)/P;
+    const roots=[];
+    if(Math.abs(a)<1e-12){
+      if(Math.abs(b)>1e-12)roots.push(-c/b);
+    }else{
+      const disc=b*b-4*a*c;
+      if(disc>=0){const s=Math.sqrt(disc);roots.push((-b-s)/(2*a),(-b+s)/(2*a))}
+    }
+    let best=0,bestS=-Infinity;
+    for(const q of roots){
+      if(q>=0&&q<1e4){
+        const s=growthRate(q,Du,Dv,J);
+        if(s>bestS){bestS=s;best=q}
+      }
+    }
+    return {q:best,k:Math.sqrt(best),sigma:bestS};
+  }
+  /* 临界扩散比 d_c（D_u=1）：f_u²d² + (2f_ug_v−4detJ)d + g_v² = 0 的较大根 */
+  function turingThreshold(J){
+    const fu=J.fu,gv=J.gv,det=J.det;
+    const A=fu*fu,B=2*fu*gv-4*det,C=gv*gv;
+    let dc;
+    if(Math.abs(A)<1e-14){
+      if(Math.abs(B)<1e-14)return null;
+      dc=-C/B;
+    }else{
+      const disc=B*B-4*A*C;
+      if(disc<0)return null;
+      dc=(-B+Math.sqrt(disc))/(2*A);
+    }
+    if(!(dc>0))return null;
+    const qc=(gv+dc*fu)/(2*dc);
+    return {ratio:dc,qc,kc:qc>0?Math.sqrt(qc):0};
+  }
+  /* c(k²)=0 的两个根：失稳窗口 (q1,q2) */
+  function unstableWindow(Du,Dv,J){
+    const P=Du*Dv,E=Du*J.gv+Dv*J.fu;
+    const disc=E*E-4*P*J.det;
+    if(!(E>0)||disc<=0)return null;
+    const s=Math.sqrt(disc);
+    const q1=(E-s)/(2*P),q2=(E+s)/(2*P);
+    if(!(q2>0))return null;
+    return {q1:Math.max(0,q1),q2,k1:Math.sqrt(Math.max(0,q1)),k2:Math.sqrt(q2)};
+  }
+  /* 参数平面分区（教学示意）：以一条弯曲的"斑图带"为中心，带内再按 F 分形态 */
+  const REGIONS={
+    uniform:{label:'均匀态',color:'#7890b4',tint:'rgba(120,140,180,.10)'},
+    edge:{label:'过渡带',color:'#8fa8cf',tint:'rgba(143,168,207,.07)'},
+    spots:{label:'斑点',color:'#fbbf24',tint:'rgba(251,191,36,.20)'},
+    stripes:{label:'条纹／迷宫',color:'#2dd4bf',tint:'rgba(45,212,191,.17)'},
+    waves:{label:'自复制波',color:'#a78bfa',tint:'rgba(167,139,250,.17)'}
+  };
+  function parameterRegion(F,k){
+    if(F<0.014||F>0.072||k<0.038||k>0.078)return 'uniform';
+    const kc=0.0474+0.30*F;
+    const hw=0.0065+0.03*F;
+    const d=(k-kc)/hw;
+    if(Math.abs(d)>1)return 'uniform';
+    if(Math.abs(d)>0.82)return 'edge';
+    if(F<0.026)return 'waves';
+    if(F<0.034)return d<-0.55?'waves':'spots';
+    if(F<0.054)return 'stripes';
+    return 'spots';
+  }
+  const PRESETS={
+    spots:{F:0.030,k:0.062,label:'斑点'},
+    stripes:{F:0.045,k:0.062,label:'条纹／迷宫'},
+    waves:{F:0.018,k:0.050,label:'自复制波'},
+    uniform:{F:0.032,k:0.071,label:'均匀态'}
+  };
+  return{PI,mulberry32,laplacian5,randomField,seedField,seedLine,grayScottStep,fieldStats,linePeaks,
+    schnakenberg,grayScottSteadyState,sigmaBranches,growthRate,dispersion,mostUnstableK,kMaxClosedForm,
+    turingThreshold,unstableWindow,parameterRegion,REGIONS,PRESETS};
+})();
+</script>
+<script>
+/* ======================================================================
+   页面代码：绘图工具 + 三个实验。全部原生 JS，不引用任何外部资源。
+   ====================================================================== */
+const T=TuringCore;
+const C={bg:'#0a0e27',grid:'rgba(120,145,190,.13)',axis:'#5b6f93',tick:'#9fb0cc',text:'#dfe8f7',
+  cyan:'#2dd4bf',pink:'#ec4899',gold:'#fbbf24',violet:'#a78bfa',blue:'#77a6ff',orange:'#fb923c',white:'#edf4ff'};
+const $=id=>document.getElementById(id);
+const fmt=(v,d)=>d===undefined?3:d;
+function num(v,d){return (Number.isFinite(v)?v.toFixed(d===undefined?3:d):'—')}
+function fit(cv){
+  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  const w=Math.max(40,r.width),h=Math.max(40,r.height);
+  const W=Math.round(w*d),H=Math.round(h*d);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(d,0,0,d,0,0);
+  return{ctx,w,h};
+}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function tickText(v,s){if(Math.abs(v)<s*1e-6)return '0';const dg=Math.max(0,-Math.floor(Math.log10(s)+1e-9));return v.toFixed(Math.min(dg,4))}
+function autoTicks(a,b,n){const s=niceStep(b-a,n),out=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)out.push([v,tickText(v,s)]);return out}
+function frame(cv,o){
+  const{ctx,w,h}=fit(cv);
+  const p=Object.assign({l:56,r:18,t:16,b:44},o.pad||{});
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+  const pw=w-p.l-p.r,ph=h-p.t-p.b;
+  const X=x=>p.l+(x-x0)/(x1-x0)*pw, Y=y=>p.t+(1-(y-y0)/(y1-y0))*ph;
+  const IX=px=>x0+(px-p.l)/pw*(x1-x0), IY=py=>y0+(1-(py-p.t)/ph)*(y1-y0);
+  const xt=o.xticks||autoTicks(x0,x1,7), yt=o.yticks||autoTicks(y0,y1,5);
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';
+  ctx.lineWidth=1;ctx.strokeStyle=C.grid;ctx.fillStyle=C.tick;
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let i=0;i<xt.length;i++){const px=X(xt[i][0]);ctx.beginPath();ctx.moveTo(px,p.t);ctx.lineTo(px,p.t+ph);ctx.stroke();ctx.fillText(xt[i][1],px,p.t+ph+6)}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let i=0;i<yt.length;i++){const py=Y(yt[i][0]);ctx.beginPath();ctx.moveTo(p.l,py);ctx.lineTo(p.l+pw,py);ctx.stroke();ctx.fillText(yt[i][1],p.l-7,py)}
+  ctx.strokeStyle=C.axis;ctx.strokeRect(p.l+.5,p.t+.5,pw-1,ph-1);
+  if(y0<0&&y1>0){ctx.beginPath();ctx.moveTo(p.l,Y(0));ctx.lineTo(p.l+pw,Y(0));ctx.stroke()}
+  ctx.fillStyle=C.text;ctx.font='12.5px system-ui,"Microsoft YaHei",sans-serif';
+  if(o.xl){ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(o.xl,p.l+pw-4,p.t+ph-4)}
+  if(o.yl){ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(o.yl,p.l+6,p.t+5)}
+  return{ctx,w,h,X,Y,IX,IY,p,pw,ph,
+    clip:function(){ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,pw,ph);ctx.clip()},
+    unclip:function(){ctx.restore()}};
+}
+function polyline(f,xs,ys,color,width,dash,alpha){
+  const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;
+  c.strokeStyle=color;c.lineWidth=width||2;c.lineJoin='round';
+  if(dash)c.setLineDash(dash);
+  c.beginPath();let pen=false;
+  for(let i=0;i<xs.length;i++){
+    const y=ys[i];
+    if(!isFinite(y)){pen=false;continue}
+    const px=f.X(xs[i]),py=f.Y(y);
+    if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py);
+  }
+  c.stroke();c.restore();
+}
+/* 一条曲线按正负分段着色 */
+function polylineSigned(f,xs,ys,posColor,negColor,width){
+  const c=f.ctx;c.save();c.lineWidth=width||2.4;c.lineJoin='round';
+  let pen=false,lastSign=0;
+  function seg(i0,i1,col){
+    c.strokeStyle=col;c.beginPath();
+    for(let i=i0;i<=i1;i++){const px=f.X(xs[i]),py=f.Y(ys[i]);i===i0?c.moveTo(px,py):c.lineTo(px,py)}
+    c.stroke();
+  }
+  let start=0,sign=ys[0]>=0?1:-1;
+  for(let i=1;i<xs.length;i++){
+    const s=ys[i]>=0?1:-1;
+    if(s!==sign){
+      c.strokeStyle=sign>0?posColor:negColor;
+      seg(Math.max(0,start-1),i,sign>0?posColor:negColor);
+      start=i;sign=s;
+    }
+  }
+  seg(Math.max(0,start-1),xs.length-1,sign>0?posColor:negColor);
+  c.restore();
+}
+function fillArea(f,xs,ys,color,alpha,baseY){
+  const c=f.ctx;c.save();c.globalAlpha=alpha;c.fillStyle=color;
+  c.beginPath();c.moveTo(f.X(xs[0]),f.Y(baseY));
+  for(let i=0;i<xs.length;i++)c.lineTo(f.X(xs[i]),f.Y(ys[i]));
+  c.lineTo(f.X(xs[xs.length-1]),f.Y(baseY));c.closePath();c.fill();c.restore();
+}
+function label(f,text,x,y,color,align,base){
+  const c=f.ctx;c.save();c.font='12.5px system-ui,"Microsoft YaHei",sans-serif';
+  c.fillStyle=color||C.text;c.textAlign=align||'left';c.textBaseline=base||'bottom';
+  c.fillText(text,x,y);c.restore();
+}
+function vline(f,x,color,dash,width,alpha){
+  const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;
+  c.strokeStyle=color;c.lineWidth=width||1.4;c.setLineDash(dash||[]);
+  c.beginPath();c.moveTo(f.X(x),f.p.t);c.lineTo(f.X(x),f.p.t+f.ph);c.stroke();c.restore();
+}
+function onDrag(cv,cb){
+  let down=false;
+  function pos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+  cv.addEventListener('pointerdown',function(e){down=true;cv.setPointerCapture(e.pointerId);cb.apply(null,pos(e).concat(['down']))});
+  cv.addEventListener('pointermove',function(e){if(down)cb.apply(null,pos(e).concat(['move']))});
+  function up(e){if(down){down=false;cb.apply(null,pos(e).concat(['up']))}}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+/* 斑图配色：深蓝 → 青 → 金 */
+const RAMP=[[8,14,40],[14,54,96],[45,212,191],[251,191,36]];
+function rampRGB(t){
+  t=t<0?0:(t>1?1:t);
+  const e=Math.pow(t,0.72),x=e*3,i=Math.min(2,Math.floor(x)),fr=x-i;
+  const a=RAMP[i],b=RAMP[i+1];
+  return[a[0]+(b[0]-a[0])*fr,a[1]+(b[1]-a[1])*fr,a[2]+(b[2]-a[2])*fr];
+}
+</script>
+<script>
+/* ===================== 共享状态 ===================== */
+const PN=160,PN2=PN*PN;
+const sim={nx:PN,ny:PN,u:null,v:null,step:0,scratch:{Lu:null,Lv:null},bufU:null,bufV:null};
+const params={nx:PN,ny:PN,dt:1,Du:0.16,Dv:0.08,F:0.030,k:0.062,bc:'periodic'};
+let patPlaying=true;
+const patOff=document.createElement('canvas');
+patOff.width=PN;patOff.height=PN;
+const patCtx=patOff.getContext('2d');
+let patImg=patCtx.createImageData(PN,PN);
+let patView='v';
+let patMaxV=0,patVar=0;
+
+function reseedPattern(seed){
+  const s=T.seedField(PN,PN,seed);
+  sim.u=s.u;sim.v=s.v;sim.step=0;
+  sim.bufU=new Float64Array(PN2);sim.bufV=new Float64Array(PN2);
+  if(!sim.scratch.Lu){sim.scratch.Lu=new Float64Array(PN2);sim.scratch.Lv=new Float64Array(PN2)}
+  preRunPattern(420);
+}
+function preRunPattern(n){
+  for(let i=0;i<n;i++)stepPattern(1);
+}
+function stepPattern(n){
+  for(let i=0;i<n;i++){
+    T.grayScottStep(sim.u,sim.v,params,sim.bufU,sim.bufV,sim.scratch);
+    const tu=sim.u;sim.u=sim.bufU;sim.bufU=tu;
+    const tv=sim.v;sim.v=sim.bufV;sim.bufV=tv;
+    sim.step++;
+  }
+}
+/* 把当前的 v（或 u）画成图像 */
+function renderPatternImage(){
+  const data=patImg.data;
+  const field=patView==='v'?sim.v:sim.u;
+  const scale=patView==='v'?0.55:1.0;
+  for(let q=0;q<PN2;q++){
+    const c=rampRGB(field[q]/scale);
+    const o=q*4;
+    data[o]=c[0];data[o+1]=c[1];data[o+2]=c[2];data[o+3]=255;
+  }
+  patCtx.putImageData(patImg,0,0);
+}
+/* 带坐标标注的热图绘制 */
+function drawField(cv,opts){
+  const{ctx,w,h}=fit(cv);
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const padL=34,padB=24,padT=8,padR=8;
+  const size=Math.max(60,Math.min(w-padL-padR,h-padT-padB));
+  const x0=padL+Math.max(0,(w-padL-padR-size)/2),y0=padT+Math.max(0,(h-padT-padB-size)/2);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(patOff,x0,y0,size,size);
+  ctx.strokeStyle='#2b4466';ctx.lineWidth=1;ctx.strokeRect(x0+.5,y0+.5,size-1,size-1);
+  ctx.font='11px system-ui,"Microsoft YaHei",sans-serif';ctx.fillStyle='#9fb0cc';
+  ctx.textAlign='center';ctx.textBaseline='top';
+  const ticks=[0,40,80,120,160];
+  for(const t of ticks){
+    const px=x0+t/PN*size;
+    ctx.fillText(String(t),px,y0+size+5);
+    ctx.strokeStyle='rgba(159,176,204,.5)';ctx.beginPath();ctx.moveTo(px,y0+size);ctx.lineTo(px,y0+size+3);ctx.stroke();
+  }
+  ctx.save();ctx.translate(x0-8,y0+size/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillText('y（格点）',0,0);ctx.restore();
+  ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('x（格点）',x0+size/2,y0+size+22);
+  if(opts&&opts.badge){
+    ctx.textAlign='left';ctx.textBaseline='top';
+    ctx.fillStyle='rgba(10,14,39,.72)';ctx.fillRect(x0+6,y0+6,116,22);
+    ctx.fillStyle=C.gold;ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';
+    ctx.fillText(opts.badge,x0+12,y0+11);
+  }
+}
+function syncPattern(){
+  const st=T.fieldStats(sim.v);
+  patMaxV=st.max;patVar=st.variance;
+  $('pat-r-params').textContent='F='+params.F.toFixed(3)+' · k='+params.k.toFixed(3);
+  $('pat-r-region').textContent=T.REGIONS[T.parameterRegion(params.F,params.k)].label;
+  $('pat-r-var').textContent=st.variance.toExponential(2);
+  $('pat-r-step').textContent=String(sim.step);
+  $('hero-params').textContent='F='+params.F.toFixed(3)+' · k='+params.k.toFixed(3);
+  $('hero-region').textContent='分区：'+T.REGIONS[T.parameterRegion(params.F,params.k)].label;
+  $('pat-leg-view').textContent=patView==='v'?'当前显示 v，色标上限 0.55':'当前显示 u，色标上限 1.00';
+  const pst=$('pat-status');
+  const reg=T.parameterRegion(params.F,params.k);
+  const ratio=(params.Dv/params.Du).toFixed(2);
+  pst.classList.toggle('good',st.variance>2e-3);
+  pst.classList.toggle('warn',st.variance<5e-4);
+  let head;
+  if(st.variance>2e-3)head='<b>斑图已形成：</b>';
+  else if(st.variance<5e-4)head='<b>趋于均匀：</b>';
+  else head='<b>过渡状态：</b>';
+  pst.innerHTML=head+'v 的方差 '+st.variance.toExponential(2)+'、峰值 '+st.max.toFixed(2)+
+    '，已走 '+sim.step+' 步。当前 (F,k)=('+params.F.toFixed(3)+', '+params.k.toFixed(3)+
+    ')，分区标注「'+T.REGIONS[reg].label+'」（教学示意）；扩散比 D<sub>v</sub>/D<sub>u</sub>='+ratio+
+    '。Gray–Scott 里 v 扩散得比 u 慢，斑图靠反应的"吃掉 u、留下 v"维持，而不是靠快速抑制剂。'+
+    (st.variance<5e-4?' 这个参数点下种子长不起来，系统回到平凡态 u=1、v=0。':'');
+}
+/* ===================== 色散关系 ===================== */
+function drawDispersion(){
+  const d=+$('dsp-ratio').value,a=+$('dsp-a').value,b=+$('dsp-b').value;
+  $('dsp-ratio-o').textContent=d.toFixed(1);
+  $('dsp-a-o').textContent=a.toFixed(2);
+  $('dsp-b-o').textContent=b.toFixed(2);
+  const J=T.schnakenberg(a,b);
+  const Du=1,Dv=d,qmax=1.8;
+  const curve=T.dispersion(Du,Dv,J,qmax,260);
+  const best=T.mostUnstableK(Du,Dv,J,3);
+  const win=T.unstableWindow(Du,Dv,J);
+  const thr=T.turingThreshold(J);
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<curve.q.length;i++){
+    if(curve.lower[i]<lo)lo=curve.lower[i];
+    if(curve.upper[i]>hi)hi=curve.upper[i];
+  }
+  lo=Math.min(lo,-0.15);hi=Math.max(hi,0.06);
+  const pad=(hi-lo)*0.12;
+  const ylo=Math.max(lo-pad,-1.8),yhi=hi+pad;
+  const f=frame($('dsp-curve'),{x:[0,qmax],y:[ylo,yhi],xl:'k²（波数的平方）',yl:'σ（增长率）',
+    xticks:[[0,'0'],[0.3,'0.3'],[0.6,'0.6'],[0.9,'0.9'],[1.2,'1.2'],[1.5,'1.5'],[1.8,'1.8']]});
+  f.clip();
+  /* 正增长区域填色 */
+  const xsPos=[],ysPos=[];
+  for(let i=0;i<curve.q.length;i++){
+    xsPos.push(curve.q[i]);ysPos.push(Math.max(0,curve.upper[i]));
+  }
+  fillArea(f,xsPos,ysPos,C.gold,.14,0);
+  /* 窗口边界 */
+  if(win&&best.sigma>1e-9){
+    vline(f,win.q1,'#8fa8cf',[3,4],1.2,.9);
+    vline(f,win.q2,'#8fa8cf',[3,4],1.2,.9);
+    const yTop=f.p.t+16;
+    label(f,'窗口',f.X((win.q1+win.q2)/2),yTop+12,'#b9ceef','center','top');
+    label(f,'k='+win.k1.toFixed(2),f.X(win.q1)+5,f.p.t+30,'#8fa8cf','left','top');
+    label(f,'k='+win.k2.toFixed(2),f.X(win.q2)-5,f.p.t+30,'#8fa8cf','right','top');
+  }
+  /* 下支与上支 */
+  polyline(f,curve.q,curve.lower,'#cbd5e1',1.4,[5,4],.75);
+  polylineSigned(f,curve.q,curve.upper,C.gold,C.cyan,2.8);
+  if(best.sigma>1e-9){
+    vline(f,best.q,C.pink,[6,4],1.8,1);
+    label(f,'k_max='+best.k.toFixed(2),f.X(best.q)+6,f.p.t+52,C.pink,'left','top');
+    label(f,'λ='+(2*Math.PI/best.k).toFixed(1),f.X(best.q)+6,f.p.t+68,C.pink,'left','top');
+    f.ctx.save();f.ctx.fillStyle=C.pink;f.ctx.beginPath();
+    f.ctx.arc(f.X(best.q),f.Y(best.sigma),4.5,0,7);f.ctx.fill();f.ctx.restore();
+  }
+  f.unclip();
+  /* 读数 */
+  $('dsp-r-tr').textContent=J.tr.toFixed(3);
+  $('dsp-r-det').textContent=J.det.toFixed(3);
+  $('dsp-r-dc').textContent=thr?thr.ratio.toFixed(2):'不存在';
+  $('dsp-r-lam').textContent=best.sigma>1e-9?(2*Math.PI/best.k).toFixed(2):'—';
+  const st=$('dsp-status');
+  const stable=J.tr<0&&J.det>0;
+  if(best.sigma>1e-9){
+    st.className='status good';
+    st.innerHTML='<b>失稳：</b>无扩散时 tr J='+J.tr.toFixed(3)+'&lt;0、det J='+J.det.toFixed(3)+
+      '&gt;0，均匀态本来稳定；加上扩散后最大增长率 σ='+best.sigma.toFixed(3)+
+      '&gt;0，最快增长的波数 k<sub>max</sub>='+best.k.toFixed(2)+
+      '，对应波长 λ=2π/k<sub>max</sub>='+(2*Math.PI/best.k).toFixed(1)+
+      '。失稳窗口是 k²∈('+win.q1.toFixed(3)+', '+win.q2.toFixed(3)+')，窗外的扰动仍然衰减。'+
+      '当前 d='+d.toFixed(1)+'，临界值 d<sub>c</sub>='+thr.ratio.toFixed(2)+'。';
+  }else if(!stable){
+    st.className='status warn';
+    st.innerHTML='<b>无扩散时就不稳定：</b>tr J='+J.tr.toFixed(3)+'、det J='+J.det.toFixed(3)+
+      '，均匀态本身已经失稳（本例 tr J 或 det J 不满足"无扩散稳定"的前提），所以这里的正增长不能算图灵失稳。把 b 调大到大于 a，使 f<sub>u</sub>&gt;0 且 tr J&lt;0。';
+  }else{
+    st.className='status';
+    st.innerHTML='<b>稳定：</b>tr J='+J.tr.toFixed(3)+'&lt;0、det J='+J.det.toFixed(3)+'&gt;0，均匀态在无扩散时稳定；'+
+      '当前 d='+d.toFixed(1)+(thr?'，但还没越过临界扩散比 d<sub>c</sub>='+thr.ratio.toFixed(2):'，而当前 f<sub>u</sub>≤0，扩散比再大也不会有窗口')+
+      '，所以整条 σ 曲线都在零线以下——扩散只是把扰动抹得更快。'+
+      (thr?'把 d 拖到 '+thr.ratio.toFixed(1)+' 以上看看。':'');
+  }
+}
+/* ===================== 参数相图 ===================== */
+const PH={Fmin:0.005,Fmax:0.07,kmin:0.04,kmax:0.075};
+let phaseGeom=null;
+function drawPhase(){
+  const fv=frame($('phase-canvas'),{x:[PH.Fmin,PH.Fmax],y:[PH.kmin,PH.kmax],
+    xl:'F（喂料速率）',yl:'k（v 流失率）',
+    xticks:[[0.01,'0.01'],[0.02,'0.02'],[0.03,'0.03'],[0.04,'0.04'],[0.05,'0.05'],[0.06,'0.06'],[0.07,'0.07']],
+    yticks:[[0.045,'0.045'],[0.055,'0.055'],[0.065,'0.065'],[0.075,'0.075']]});
+  fv.clip();
+  const step=2;
+  for(let px=fv.p.l;px<fv.p.l+fv.pw;px+=step){
+    for(let py=fv.p.t;py<fv.p.t+fv.p.ph;py+=step){
+      const F=fv.IX(px+step/2),k=fv.IY(py+step/2);
+      fv.ctx.fillStyle=T.REGIONS[T.parameterRegion(F,k)].tint;
+      fv.ctx.fillRect(px,py,step,step);
+    }
+  }
+  fv.unclip();
+  /* 区域文字标注 */
+  const marks=[
+    ['斑点',0.030,0.0615,'#fbbf24'],
+    ['条纹／迷宫',0.045,0.0635,'#2dd4bf'],
+    ['自复制波',0.019,0.0505,'#a78bfa'],
+    ['均匀态',0.0085,0.0435,'#8fa8cf'],
+    ['均匀态',0.062,0.0725,'#8fa8cf']
+  ];
+  for(const m of marks){
+    label(fv,m[0],fv.X(m[1]),fv.Y(m[2]),m[3],'center','middle');
+  }
+  /* 当前点 */
+  const F=params.F,k=params.k;
+  fv.ctx.save();
+  fv.ctx.strokeStyle='rgba(237,244,255,.35)';fv.ctx.lineWidth=1;fv.ctx.setLineDash([3,4]);
+  fv.ctx.beginPath();fv.ctx.moveTo(fv.p.l,fv.Y(k));fv.ctx.lineTo(fv.p.l+fv.pw,fv.Y(k));
+  fv.ctx.moveTo(fv.X(F),fv.p.t);fv.ctx.lineTo(fv.X(F),fv.p.t+fv.p.ph);fv.ctx.stroke();
+  fv.ctx.setLineDash([]);
+  fv.ctx.fillStyle='#cbd5e1';
+  fv.ctx.beginPath();fv.ctx.arc(fv.X(F),fv.Y(k),5,0,7);fv.ctx.fill();
+  fv.ctx.strokeStyle='#0a0e27';fv.ctx.lineWidth=1.6;
+  fv.ctx.beginPath();fv.ctx.arc(fv.X(F),fv.Y(k),5,0,7);fv.ctx.stroke();
+  fv.ctx.restore();
+  label(fv,'('+F.toFixed(3)+', '+k.toFixed(3)+')',fv.X(F)+9,fv.Y(k)-9,'#edf4ff');
+  phaseGeom={l:fv.p.l,t:fv.p.t,pw:fv.p.pw,ph:fv.p.ph};
+  const pst=$('phase-status');
+  pst.innerHTML='<b>怎么用：</b>直接在这张图上拖动，当前参数点会跟着走，(F,k) 滑块与左边的斑图同步变化。'+
+    '底色是分区标注（教学示意）：金=斑点、青=条纹／迷宫、紫=自复制波、灰=均匀态。'+
+    '当前点落在「'+T.REGIONS[T.parameterRegion(F,k)].label+'」，以左侧实际演化画面为准。';
+}
+/* ===================== 一维斑图 ===================== */
+const LN=256;
+const line={u:null,v:null,step:0,scratch:{Lu:null,Lv:null},bufU:null,bufV:null,rows:[],maxRows:170};
+const lparams={nx:LN,ny:1,dt:1,Du:0.16,Dv:0.08,F:0.030,k:0.062,bc:'periodic'};
+let linePlaying=true;
+const stOff=document.createElement('canvas');
+stOff.width=LN;stOff.height=line.maxRows;
+const stCtx=stOff.getContext('2d');
+let stImg=stCtx.createImageData(LN,line.maxRows);
+function reseedLine(seed){
+  const s=T.seedLine(LN,seed);
+  line.u=s.u;line.v=s.v;line.step=0;
+  line.bufU=new Float64Array(LN);line.bufV=new Float64Array(LN);
+  if(!line.scratch.Lu){line.scratch.Lu=new Float64Array(LN);line.scratch.Lv=new Float64Array(LN)}
+  line.rows=[];
+  for(let i=0;i<line.maxRows;i++){
+    stepLine(3);
+    line.rows.push(Float32Array.from(line.v));
+  }
+}
+function stepLine(n){
+  for(let i=0;i<n;i++){
+    T.grayScottStep(line.u,line.v,lparams,line.bufU,line.bufV,line.scratch);
+    const tu=line.u;line.u=line.bufU;line.bufU=tu;
+    const tv=line.v;line.v=line.bufV;line.bufV=tv;
+    line.step++;
+  }
+}
+function pushLineRow(){
+  line.rows.push(Float32Array.from(line.v));
+  if(line.rows.length>line.maxRows)line.rows.shift();
+}
+function drawLineProfile(){
+  const f=frame($('st-profile'),{x:[0,LN],y:[0,1.05],xl:'x（格点）',yl:'浓度',
+    xticks:[[0,'0'],[64,'64'],[128,'128'],[192,'192'],[256,'256']],
+    yticks:[[0,'0'],[0.25,'0.25'],[0.5,'0.5'],[0.75,'0.75'],[1,'1']]});
+  f.clip();
+  polyline(f,[0,LN],[1,1],'rgba(203,213,225,.18)',1,null,1);
+  const xu=[],yu=[],xv=[],yv=[];
+  for(let i=0;i<LN;i++){xu.push(i);yu.push(line.u[i]);xv.push(i);yv.push(line.v[i])}
+  polyline(f,xu,yu,C.cyan,1.6,null,.9);
+  polyline(f,xv,yv,C.gold,2.2);
+  for(let i=0;i<LN;i++){
+    const l=line.v[(i-1+LN)%LN],r=line.v[(i+1)%LN];
+    if(line.v[i]>=0.12&&line.v[i]>l&&line.v[i]>=r){
+      f.ctx.save();f.ctx.fillStyle=C.pink;
+      f.ctx.beginPath();f.ctx.arc(f.X(i),f.Y(line.v[i]),3,0,7);f.ctx.fill();f.ctx.restore();
+    }
+  }
+  f.unclip();
+  const peaks=T.linePeaks(line.v,0.12);
+  const st=T.fieldStats(line.v);
+  $('st-r-peaks').textContent=String(peaks);
+  $('st-r-gap').textContent=peaks>0?(LN/peaks).toFixed(1):'—';
+  $('st-r-max').textContent=st.max.toFixed(3);
+  $('st-r-step').textContent=String(line.step);
+  const msg=$('st-status');
+  msg.className='status';
+  msg.innerHTML='<b>一维读法：</b>金色是 v(x)，青色是被吃掉的 u(x)，粉色点是 v 的局部峰。'+
+    '当前有 '+peaks+' 个峰，平均间距 '+(peaks>0?(LN/peaks).toFixed(1):'—')+
+    ' 个格点；v 峰值 '+st.max.toFixed(3)+'。峰的位置由种子与 (F,k) 共同决定：'+
+    '斑点区里峰基本站住不动，自复制波区里峰会长大、分裂、再吞并。'+
+    '时空图的每一行是一个时刻（最上面最新），竖直的亮条就是"站住不动的峰"，'+
+    '斜的或分叉的亮条则是移动与分裂。';
+}
+function drawSpaceTime(){
+  const rows=line.rows,nr=rows.length;
+  const f=frame($('st-canvas'),{x:[0,LN],y:[0,nr],xl:'x（格点）',yl:'t（越往上越新）',
+    xticks:[[0,'0'],[64,'64'],[128,'128'],[192,'192'],[256,'256']],
+    yticks:[[0,'早'],[nr/2,'中'],[nr,'新']]});
+  const data=stImg.data;
+  const rw=LN,rh=line.maxRows;
+  for(let r=0;r<rh;r++){
+    const src=rows[Math.max(0,Math.min(nr-1,r))];
+    const dstRow=rh-1-r;
+    for(let i=0;i<LN;i++){
+      const c=rampRGB(src[i]/0.55);
+      const o=(dstRow*LN+i)*4;
+      data[o]=c[0];data[o+1]=c[1];data[o+2]=c[2];data[o+3]=255;
+    }
+  }
+  stCtx.putImageData(stImg,0,0);
+  const imgH=rh/nr*1;
+  f.ctx.save();
+  f.ctx.imageSmoothingEnabled=false;
+  f.ctx.drawImage(stOff,0,0,LN,rh,f.p.l,f.p.t,f.pw,f.p.ph*(nr/rh));
+  f.ctx.restore();
+  f.ctx.save();
+  f.ctx.strokeStyle=C.gold;f.ctx.lineWidth=1.6;
+  f.ctx.beginPath();f.ctx.moveTo(f.p.l,f.p.t+1);f.ctx.lineTo(f.p.l+f.pw,f.p.t+1);f.ctx.stroke();
+  f.ctx.restore();
+  f.ctx.strokeStyle='#263958';f.ctx.lineWidth=1;
+  f.ctx.strokeRect(f.p.l+.5,f.p.t+.5,f.p.pw-1,f.p.ph-1);
+}
+/* ===================== 控件绑定 ===================== */
+function applyPatternControls(){
+  params.F=+$('pat-F').value;
+  params.k=+$('pat-k').value;
+  params.Dv=+$('pat-Dv').value;
+  lparams.F=params.F;lparams.k=params.k;lparams.Dv=params.Dv;
+  $('pat-F-o').textContent=params.F.toFixed(3);
+  $('pat-k-o').textContent=params.k.toFixed(3);
+  $('pat-Dv-o').textContent=params.Dv.toFixed(3);
+  syncPattern();
+  drawPhase();
+}
+function setPlaying(btnId,on,labelPause,labelPlay){
+  $(btnId).textContent=on?labelPause:labelPlay;
+}
+$('pat-play').addEventListener('click',function(){
+  patPlaying=!patPlaying;
+  setPlaying('pat-play',patPlaying,'Ⅱ 暂停','▶ 播放');
+});
+$('pat-reset').addEventListener('click',function(){
+  reseedPattern(+$('pat-seed').value||7);
+  syncPattern();
+});
+$('pat-reseed').addEventListener('click',function(){
+  const s=Math.floor(Math.random()*9000)+1;
+  $('pat-seed').value=String(s);
+  reseedPattern(s);
+  syncPattern();
+});
+$('pat-seed').addEventListener('change',function(){
+  reseedPattern(+$('pat-seed').value||7);
+  syncPattern();
+});
+$('pat-view').addEventListener('change',function(){
+  patView=$('pat-view').value;
+  renderPatternImage();
+  syncPattern();
+});
+$('pat-preset').addEventListener('change',function(){
+  const p=T.PRESETS[$('pat-preset').value];
+  $('pat-F').value=String(p.F);
+  $('pat-k').value=String(p.k);
+  applyPatternControls();
+});
+['pat-F','pat-k','pat-Dv'].forEach(function(id){
+  $(id).addEventListener('input',function(){applyPatternControls()});
+});
+onDrag($('phase-canvas'),function(px,py){
+  if(!phaseGeom)return;
+  const F=PH.Fmin+(px-phaseGeom.l)/phaseGeom.pw*(PH.Fmax-PH.Fmin);
+  const k=PH.kmin+(1-(py-phaseGeom.t)/phaseGeom.ph)*(PH.kmax-PH.kmin);
+  $('pat-F').value=String(Math.max(0.008,Math.min(0.07,F)).toFixed(3));
+  $('pat-k').value=String(Math.max(0.04,Math.min(0.075,k)).toFixed(3));
+  applyPatternControls();
+});
+$('dsp-ratio').addEventListener('input',drawDispersion);
+$('dsp-a').addEventListener('input',drawDispersion);
+$('dsp-b').addEventListener('input',drawDispersion);
+$('dsp-reset').addEventListener('click',function(){
+  $('dsp-ratio').value='12';$('dsp-a').value='0.1';$('dsp-b').value='0.9';
+  drawDispersion();
+});
+$('st-play').addEventListener('click',function(){
+  linePlaying=!linePlaying;
+  setPlaying('st-play',linePlaying,'Ⅱ 暂停','▶ 播放');
+});
+$('st-reset').addEventListener('click',function(){
+  reseedLine(+$('st-seed').value||23);
+  drawLineProfile();drawSpaceTime();
+});
+$('st-reseed').addEventListener('click',function(){
+  const s=Math.floor(Math.random()*9000)+1;
+  $('st-seed').value=String(s);
+  reseedLine(s);
+  drawLineProfile();drawSpaceTime();
+});
+$('st-seed').addEventListener('change',function(){
+  reseedLine(+$('st-seed').value||23);
+  drawLineProfile();drawSpaceTime();
+});
+/* ===================== 主循环 ===================== */
+let frameCount=0;
+function loop(){
+  if(patPlaying){
+    stepPattern(6);
+    renderPatternImage();
+    drawField($('pat-canvas'),{badge:'v 峰值 '+patMaxV.toFixed(2)});
+    drawField($('hero-canvas'));
+    if(frameCount%6===0)syncPattern();
+  }
+  if(linePlaying){
+    stepLine(3);
+    pushLineRow();
+    drawSpaceTime();
+    if(frameCount%3===0)drawLineProfile();
+  }
+  frameCount++;
+  requestAnimationFrame(loop);
+}
+/* 初始化 */
+reseedPattern(7);
+params.F=0.030;params.k=0.062;params.Dv=0.08;
+lparams.F=0.030;lparams.k=0.062;lparams.Dv=0.08;
+reseedLine(23);
+renderPatternImage();
+drawField($('pat-canvas'),{badge:'v 峰值 '+patMaxV.toFixed(2)});
+drawField($('hero-canvas'));
+drawDispersion();
+drawPhase();
+syncPattern();
+drawLineProfile();
+drawSpaceTime();
+requestAnimationFrame(loop);
+let resizeTimer=null;
+window.addEventListener('resize',function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    renderPatternImage();
+    drawField($('pat-canvas'),{badge:'v 峰值 '+patMaxV.toFixed(2)});
+    drawField($('hero-canvas'));
+    drawDispersion();
+    drawPhase();
+    drawLineProfile();
+    drawSpaceTime();
+  },140);
+});
+</script>
+</body>
+</html>
