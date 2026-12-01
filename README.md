@@ -25,8 +25,9 @@
 | 分析工具 · 级数与收敛 | 幂级数同径图解 | `Σaₙzⁿ` 与其逐项积分、逐项求导的收敛半径相同；比值判别法、水墨风格交互图；需联网加载公式库与字体 | [打开交互页](topics/power-series-radius/index.html) · [说明](topics/power-series-radius/README.md) |
 | 分析工具 · 级数与收敛 | 傅里叶级数：部分和与 Gibbs 现象 | 正弦／余弦／完整级数与延拓；Gibbs 超调、Fejér 平均、系数衰减与光滑性、Parseval | [打开交互页](topics/fourier-series/index.html) · [说明](topics/fourier-series/README.md) |
 | 数值方法 · 稳定性与求解 | 数值稳定性与色散：von Neumann 判据、CFL 与相位误差 | `|G(θ)|≤1`；FTCS、迎风、中心、Lax–Wendroff、Crank–Nicolson、波动格式与数值相速度 | [打开交互页](topics/numerical-schemes/index.html) · [说明](topics/numerical-schemes/README.md) |
+| 数值方法 · 稳定性与求解 | Laplace 方程的迭代解法：Jacobi、Gauss–Seidel、SOR 与谱半径 | 五点差分；`ρ_J=cos πh`、`ρ_GS=ρ_J²`、SOR 最优 `ω`，收敛曲线与网格依赖 | [打开交互页](topics/laplace-iterative/index.html) · [说明](topics/laplace-iterative/README.md) |
 
-目前收录 17 个专题。分类方向：**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**、**数值方法（稳定性与求解）**；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
+目前收录 18 个专题。分类方向：**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**、**数值方法（稳定性与求解）**；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
 
 ## 仓库结构
 
@@ -85,6 +86,11 @@ pde-visualization/
     │   ├── preview.png                # 专题预览图
     │   ├── README.md                  # 专题说明
     │   └── source/                    # 孤子与守恒量验证脚本
+    ├── laplace-iterative/
+    │   ├── index.html                 # 单文件交互页（离线）
+    │   ├── preview.png                # 专题预览图
+    │   ├── README.md                  # 专题说明
+    │   └── source/                    # 谱半径与收敛验证脚本
     ├── laplace-rectangles-cuboids/
     │   ├── index.html                 # Strauss 6.1–6.2 单文件交互页；需联网加载库
     │   ├── preview.png
@@ -146,3 +152,4 @@ Poisson 方程与格林函数专题已通过 36 项数学与结构检查，见�
 数值稳定性与色散专题已通过 33 项数学与结构检查，见其 [源码说明](topics/numerical-schemes/source/README.md)。
 KdV 孤立子专题已通过 28 项数学与结构检查，见其 [源码说明](topics/kdv-soliton/source/README.md)。
 Turing 斑图专题已通过 37 项数学与结构检查，见其 [源码说明](topics/turing-patterns/source/README.md)。
+Laplace 迭代解法专题已通过 27 项数学与结构检查，见其 [源码说明](topics/laplace-iterative/source/README.md)。

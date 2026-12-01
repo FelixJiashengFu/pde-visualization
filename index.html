@@ -376,6 +376,19 @@
       <div class="group-head"><h3 id="numerical-title">数值方法 · 稳定性与求解</h3><span class="group-count">0 个专题</span></div>
       <p class="group-description">同一个 PDE，换一种离散或迭代方式：什么时候稳、什么时候炸、收敛得多快。</p>
       <div class="cards">
+        <article class="card" data-search="Laplace 迭代 Jacobi Gauss Seidel SOR 超松弛 谱半径 收敛速度 五点差分 数值方法 iterative solver">
+          <img src="topics/laplace-iterative/preview.png" alt="迭代误差热图与 Jacobi、Gauss–Seidel、SOR 的半对数收敛曲线" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>Laplace 方程的迭代解法：Jacobi、Gauss–Seidel、SOR 与谱半径</h4>
+            <p class="equation">ρ_J = cos πh · ρ_GS = ρ_J² · ω* = 2/(1+sin πh)</p>
+            <p>同一个五点差分，换迭代方式收敛速度差一个数量级；用谱半径解释为什么，并看网格越细迭代越慢的 1−O(h²) 规律。</p>
+            <div class="links">
+              <a href="topics/laplace-iterative/index.html">打开专题 →</a>
+              <a href="topics/laplace-iterative/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
         <article class="card" data-search="数值稳定性 von Neumann 放大因子 CFL 色散 相位误差 FTCS 迎风 Lax Wendroff Crank Nicolson 数值方法 stability">
           <img src="topics/numerical-schemes/preview.png" alt="放大因子曲线族与稳定／不稳定数值解对比" loading="lazy">
           <div class="card-body">
