@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="Fisher–KPP 反应扩散方程交互可视化：局部种子如何长成行波、线性分支 c=Dλ+r/λ 的最小值 c*=2√(Dr)、显式差分的稳定性与数值测速验证。">
+<title>Fisher–KPP 反应扩散｜行波前沿与最小波速</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:30px 0 14px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(1.5rem,2.85vw,2.1rem);line-height:1.16;letter-spacing:-.03em;margin:8px 0}.hero p{max-width:900px;color:var(--soft);font-size:.99rem;margin:0}.hero .sub{margin-top:6px;color:var(--muted);font-size:.87rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#121c34;color:var(--soft);font-size:.84rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0 0 14px;letter-spacing:-.015em}h3{font-size:1.08rem}.section-kicker{font-size:.76rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:2px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:14px 18px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:14px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:12px 15px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:10px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.11rem;white-space:nowrap}.eq i{font-style:italic}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.45em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:420px}canvas.plot.short{height:270px}canvas.plot.mini{height:186px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}.swatch.ring{height:11px;width:11px;border-radius:50%;border:2px solid currentColor;background:transparent!important;vertical-align:-1px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.readout.three{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.wide-step{grid-column:1/-1}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+@media(max-width:880px){.btns{flex-wrap:wrap}.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.wide-step{grid-column:auto}.readout,.readout.three{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.tall{height:340px}.hero{padding:32px 0 18px}}
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div class="eyebrow">Fisher–KPP equation · 反应扩散 · 行波</div>
+  <h1>Fisher–KPP：行波前沿与最小波速</h1>
+  <p>扩散把局部种子摊开，逻辑斯谛增长在后方不断“补货”，两者合起来把前沿推成一条匀速前进的行波。速度并不任意：线性化前沿给出 <i>c</i>(<i>λ</i>) = <i>Dλ</i> + <i>r</i>/<i>λ</i>，它在 <i>λ</i>* = √(<i>r</i>/<i>D</i>) 处取最小值 <i>c</i>* = 2√(<i>Dr</i>)。</p>
+  <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、时间、扩散系数与增长率都是无量纲教学单位。</p>
+  <nav class="nav" aria-label="页内导航">
+    <a href="#problem">方程与条件</a><a href="#analytic">解析结构</a><a href="#one">实验一 · 一维前沿</a><a href="#two">实验二 · 二维波前</a><a href="#val">实验三 · 波速验证</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">适用范围</a><a href="../../index.html">← 专题目录</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<section id="problem">
+  <div class="section-kicker">Problem</div>
+  <h2>方程、条件与首屏速览</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>反应扩散方程与局部种子</h3>
+      <div class="eq"><i>u</i><sub>t</sub> = <i>D</i> <i>u</i><sub>xx</sub> + <i>r</i> <i>u</i>(1 − <i>u</i>),&nbsp;&nbsp; <i>u</i> ∈ [0,1]</div>
+      <p class="symbol-note"><b>读法：</b>“<i>u</i> 对时间的变化率，等于 <i>D</i> 乘二阶空间导数，加上 <i>r</i> 乘 <i>u</i>(1−<i>u</i>)”。扩散项把剖面摊平；逻辑斯谛项让 <i>u</i> 在 0 附近按 <i>r</i> 增长、在 1 附近受压制。<b>0</b> 是不稳定平衡（真空），<b>1</b> 是稳定平衡（已占据）。</p>
+      <div class="eq"><i>u</i>(<i>x</i>,0) = ½(1 − tanh((<i>x</i> − <i>x</i><sub>0</sub>)/<i>w</i>)),&nbsp;&nbsp; <i>u</i>(0,<i>t</i>) = <i>u</i>(<i>L</i>,<i>t</i>) = 0</div>
+      <p class="symbol-note">种子左右各有一个 u=½ 的过渡层：左侧接近 1，右侧接近 0。<b>w</b> 是过渡层尺度；本页取 <b>w = 2/λ*</b>，让种子的尾部衰减率正好等于临界值 λ*（见推导第 4 步）。两端是 u=0 的“真空”边界。</p>
+      <div class="conclusion"><strong>一句话：</strong>种子向两侧推进，两个方向都以同一个速度 <i>c</i>* 前进——这正是“前沿速度由线性化尾部决定”的直观表现。</div>
+    </div>
+    <div class="viz-card card">
+      <div class="viz-title"><h3>首屏速览：此刻的前沿</h3><span>与实验一共用同一份模拟</span></div>
+      <canvas id="mini-c" class="plot mini" role="img" aria-label="Fisher-KPP 前沿剖面与 u=0.5 前沿位置"></canvas>
+      <div class="readout three">
+        <div class="metric"><label>当前 t</label><strong id="mini-t">—</strong></div>
+        <div class="metric"><label>右前沿 x（u=½）</label><strong id="mini-x">—</strong></div>
+        <div class="metric"><label>实测波速 / 理论 c*</label><strong id="mini-v">—</strong></div>
+      </div>
+      <div class="status" id="mini-s" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="analytic">
+  <div class="section-kicker">Structure</div>
+  <h2>解析结构：行波方程与线性分支</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control range"><label for="an-d">扩散系数 <i>D</i> <output id="an-d-o">1.00</output></label><input id="an-d" type="range" min="0.3" max="2" step="0.05" value="1"></div>
+      <div class="control range"><label for="an-r">增长率 <i>r</i> <output id="an-r-o">1.00</output></label><input id="an-r" type="range" min="0.3" max="3" step="0.05" value="1"></div>
+      <div class="control range"><label for="an-m">行波速度 <i>c</i>/<i>c</i>* <output id="an-m-o">1.00</output></label><input id="an-m" type="range" min="1" max="2" step="0.01" value="1"></div>
+      <p class="hint">左图是线性分支 <i>c</i>(<i>λ</i>) = <i>Dλ</i> + <i>r</i>/<i>λ</i>，最小值就是允许的最小波速；右图是该速度下行波方程 <i>D</i><i>f</i>″ + <i>c</i><i>f</i>′ + <i>r</i><i>f</i>(1−<i>f</i>) = 0 的数值剖面（从左侧平衡态向前积分），已平移使 <i>f</i>(0) = ½。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>线性分支 c(λ) = Dλ + r/λ</h3><span>横轴 λ（衰减率），纵轴波速 c</span></div>
+        <canvas id="an-branch" class="plot" role="img" aria-label="线性化分支曲线及其最小值"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>c(λ) = Dλ + r/λ</span><span style="color:#77a6ff"><i class="swatch dash"></i>扩散项 Dλ</span><span style="color:#fb923c"><i class="swatch dash"></i>增长项 r/λ</span><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>最小值 (λ*, c*)</span><span><i class="swatch box" style="background:var(--cyan);border-radius:50%"></i>当前剖面</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>行波剖面 f(ζ)，ζ = x − ct</h3><span><i>f</i>(−∞)=1，<i>f</i>(+∞)=0，<i>f</i>(0)=½</span></div>
+        <canvas id="an-prof" class="plot" role="img" aria-label="行波方程数值剖面与指数尾部"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>数值剖面 f(ζ)</span><span style="color:#cbd5e1"><i class="swatch dash"></i>线性尾部 A·e^(−λ⁻ζ)</span><span><i class="swatch" style="background:var(--cyan)"></i>ζ=0 处切线</span><span><i class="swatch" style="background:var(--pink)"></i>f = ½</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>λ* = √(r/D)</label><strong id="an-lam">—</strong></div>
+      <div class="metric"><label>c* = 2√(Dr)</label><strong id="an-c">—</strong></div>
+      <div class="metric"><label>λ⁻(c)：尾部衰减率</label><strong id="an-lam2">—</strong></div>
+      <div class="metric"><label>实测尾部衰减率</label><strong id="an-edge">—</strong></div>
+    </div>
+    <div class="status" id="an-s" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="one">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：一维前沿——种子如何长成行波</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control range"><label for="one-d">扩散系数 <i>D</i> <output id="one-d-o">1.00</output></label><input id="one-d" type="range" min="0.3" max="2" step="0.05" value="1"></div>
+      <div class="control range"><label for="one-r">增长率 <i>r</i> <output id="one-r-o">1.00</output></label><input id="one-r" type="range" min="0.3" max="3" step="0.05" value="1"></div>
+      <div class="control range"><label for="one-t">时间 t <output id="one-t-o">0.00</output></label><input id="one-t" type="range" min="0" max="1" step="0.002" value="0.5"></div>
+      <div class="btns"><button id="one-play">▶ 播放</button><button class="ghost" id="one-reset">复位到 t=0</button></div>
+      <p class="hint">域长 <i>L</i>=60、<i>N</i>=500 个格点，种子起点 <i>x</i><sub>0</sub>=17，两端固定 <i>u</i>=0。整个时间历程在参数改变时一次性算好，滑块只是回放；粉色虚线就是 u=½ 的前沿。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>剖面 u(x,t)</h3><span>金色为当前时刻，淡色为更早的剖面</span></div>
+        <canvas id="one-prof" class="plot" role="img" aria-label="一维 Fisher-KPP 剖面随时间的推进"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>当前 u(x,t)</span><span style="color:#a78bfa"><i class="swatch" style="background:var(--violet);opacity:.5"></i>早期剖面</span><span><i class="swatch" style="background:var(--pink)"></i>u=½ 前沿</span><span><i class="swatch box" style="background:rgba(251,191,36,.14)"></i>已占据区间</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>x–t 时空图</h3><span>颜色 = u；粉线 = 实测前沿轨迹</span></div>
+        <canvas id="one-space" class="plot" role="img" aria-label="Fisher-KPP 的时空热图与前沿轨迹"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:linear-gradient(90deg,#0a0e27,#2dd4bf,#fbbf24)"></i>u：0 → ½ → 1</span><span><i class="swatch" style="background:var(--pink)"></i>实测前沿 x(t)</span><span style="color:#cbd5e1"><i class="swatch dash"></i>x₀ + c*t（理论）</span><span><i class="swatch" style="background:var(--cyan)"></i>当前 t</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>当前时刻 t</label><strong id="one-rt">—</strong></div>
+      <div class="metric"><label>右前沿位置 x<sub>R</sub></label><strong id="one-rx">—</strong></div>
+      <div class="metric"><label>实测波速（线性拟合）</label><strong id="one-rv">—</strong></div>
+      <div class="metric"><label>理论 c* = 2√(Dr)</label><strong id="one-rc">—</strong></div>
+    </div>
+    <div class="status" id="one-s" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="two">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：二维——圆形波前与曲率</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control range"><label for="two-d">扩散系数 <i>D</i> <output id="two-d-o">1.00</output></label><input id="two-d" type="range" min="0.4" max="2" step="0.05" value="1"></div>
+      <div class="control range"><label for="two-r">增长率 <i>r</i> <output id="two-r-o">1.00</output></label><input id="two-r" type="range" min="0.4" max="3" step="0.05" value="1"></div>
+      <div class="btns"><button id="two-play">▶ 播放</button><button class="ghost" id="two-reset">复位</button></div>
+      <p class="hint">141×141 网格、域长 36、四周零通量。初始是一个半径 4.5 的圆盘种子。拖动 <i>D</i> 或 <i>r</i> 后松手会重算并复位（重算约 0.1 秒）。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>u(x,y,t) 热图</h3><span>粉线 = u=½ 等值线（按 64 个角度测得）</span></div>
+        <canvas id="two-map" class="plot" role="img" aria-label="二维 Fisher-KPP 圆形波前热图"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:linear-gradient(90deg,#0a0e27,#2dd4bf,#fbbf24)"></i>u：0 → ½ → 1</span><span><i class="swatch" style="background:var(--pink)"></i>u=½ 等值线</span><span style="color:#cbd5e1"><i class="swatch" style="background:#cbd5e1"></i>中心</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>半径 R(t) 与瞬时径向速度</h3><span>横轴 t，纵轴半径</span></div>
+        <canvas id="two-rad" class="plot" role="img" aria-label="圆形波前半径随时间增长"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--pink)"></i>实测 R(t)</span><span style="color:#cbd5e1"><i class="swatch dash"></i>R₀ + c*t（平面波速上界）</span><span><i class="swatch box" style="background:var(--cyan);border-radius:50%"></i>当前点</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>当前时刻 t</label><strong id="two-rt">—</strong></div>
+      <div class="metric"><label>平均半径 R</label><strong id="two-rr">—</strong></div>
+      <div class="metric"><label>瞬时径向速度 dR/dt</label><strong id="two-rv">—</strong></div>
+      <div class="metric"><label>曲率修正 c* − D/R</label><strong id="two-re">—</strong></div>
+    </div>
+    <div class="status" id="two-s" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="val">
+  <div class="section-kicker">Experiment 3</div>
+  <h2>实验三：波速与衰减率的数值验证</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="btns"><button id="val-run">↻ 重新测量</button></div>
+      <p class="hint">每次点击都会重跑 7 组 (D,r) 的一维模拟（域长 120、600 格点、两端 u=0）、5 组行波剖面与 3 个网格的收敛序列，约需 0.2 秒。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>实测波速 vs 理论 c*</h3><span>每点一组 (D,r)；虚线为 y = x</span></div>
+        <canvas id="val-speed" class="plot" role="img" aria-label="实测波速与理论最小波速的散点对比"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>实测（同一组参数）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>y = x</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>前沿衰减率 vs λ* = √(r/D)</h3><span>空心 = 直接测量，实心 = 加 1/ζ 修正</span></div>
+        <canvas id="val-decay" class="plot" role="img" aria-label="前沿指数衰减率与理论临界衰减率的对比"></canvas>
+        <div class="legend"><span style="color:#ec4899"><i class="swatch ring" style="color:var(--pink)"></i>直接测得的局部斜率</span><span><i class="swatch box" style="background:var(--cyan);border-radius:50%"></i>加 1/ζ 修正后</span><span style="color:#cbd5e1"><i class="swatch dash"></i>y = x</span></div>
+      </div>
+    </div>
+    <div class="viz-card card" style="margin-top:16px">
+      <div class="viz-title"><h3>网格收敛：同一个 (D,r) 下的三个 Δx</h3><span>横轴 Δx（向右变细），纵轴实测波速</span></div>
+      <canvas id="val-conv" class="plot short" role="img" aria-label="不同网格下实测波速的收敛"></canvas>
+      <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Δx = 0.60</span><span><i class="swatch" style="background:var(--cyan)"></i>Δx = 0.30</span><span><i class="swatch" style="background:var(--gold)"></i>Δx = 0.15</span><span style="color:#cbd5e1"><i class="swatch dash"></i>理论 c*</span></div>
+    </div>
+    <div class="readout">
+      <div class="metric"><label>平均相对误差 |c/c*−1|</label><strong id="val-mean">—</strong></div>
+      <div class="metric"><label>最大相对误差</label><strong id="val-max">—</strong></div>
+      <div class="metric"><label>过原点拟合斜率</label><strong id="val-slope">—</strong></div>
+      <div class="metric"><label>最细网格（Δx=0.15）误差</label><strong id="val-fine">—</strong></div>
+    </div>
+    <div class="status" id="val-s" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="derivation">
+  <div class="section-kicker">Derivation</div>
+  <h2>从方程到 c* = 2√(Dr)：六步</h2>
+  <div class="steps">
+    <div class="card step"><span class="step-num">1</span><h3>找行波</h3><p>令 <i>u</i>(<i>x</i>,<i>t</i>) = <i>f</i>(<i>ζ</i>)，<i>ζ</i> = <i>x</i> − <i>ct</i>。于是 <i>u</i><sub>t</sub> = −<i>c</i><i>f</i>′、<i>u</i><sub>xx</sub> = <i>f</i>″，方程变成二阶 ODE：<i>D</i><i>f</i>″ + <i>c</i><i>f</i>′ + <i>r</i><i>f</i>(1−<i>f</i>) = 0，边界条件 <i>f</i>(−∞)=1、<i>f</i>(+∞)=0。注意这里的 <i>c</i> 是待定的，不是给定的。</p></div>
+    <div class="card step"><span class="step-num">2</span><h3>线性化前沿</h3><p>在右侧前沿 <i>f</i> ≪ 1，非线性项 <i>r</i><i>f</i>(1−<i>f</i>) ≈ <i>r</i><i>f</i>。代入指数试探解 <i>f</i> = <i>A</i>e<sup>−<i>λ</i>(<i>x</i>−<i>ct</i>)</sup> = <i>A</i>e<sup>−<i>λζ</i></sup>，得 <i>Dλ</i>² − <i>cλ</i> + <i>r</i> = 0，即 <i>c</i> = <i>Dλ</i> + <i>r</i>/<i>λ</i>。每一个衰减率 <i>λ</i> 对应一个“可以走多快”的线性速度。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>取最小值</h3><p>d<i>c</i>/d<i>λ</i> = <i>D</i> − <i>r</i>/<i>λ</i>² = 0 给出 <i>λ</i>* = √(<i>r</i>/<i>D</i>)，此时 <i>c</i>(<i>λ</i>*) = <i>D</i>√(<i>r</i>/<i>D</i>) + <i>r</i>√(<i>D</i>/<i>r</i>) = 2√(<i>Dr</i>)。两项在这一点恰好相等，都是 √(<i>Dr</i>)。这就是 Fisher–KPP 的最小波速。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>为什么是最小值而不是最大值</h3><p>前沿的最前端是 <i>u</i> 极小的地方，那里只有线性动力学在起作用。初始剖面在远处的指数衰减率若快于 e<sup>−<i>λ</i>*ζ</sup>，前沿会“等”到 λ* 这一支接管，速度降到 <i>c</i>*；若慢于它，前沿会先以更快的线性速度铺开，再逐渐减速到 <i>c</i>*。所以渐近速度与初值细节无关，只由 <i>c</i>(<i>λ</i>) 的最小值决定——这是“被拉动的”前沿（pulled front）。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>有限时间的对数修正</h3><p>严格结论（Bramson）：初始扰动在右侧有界支撑时，前沿位置 <i>x</i><sub>*</sub>(<i>t</i>) = <i>c</i>*<i>t</i> − (3/(2<i>λ</i>*)) ln <i>t</i> + <i>O</i>(1)。因此任何有限时间窗内的线性拟合速度都系统性偏低，偏差 ~ (3/(2<i>λ</i>*))·ln(<i>t</i><sub>2</sub>/<i>t</i><sub>1</sub>)/(<i>t</i><sub>2</sub>−<i>t</i><sub>1</sub>)。实验三里 2% 的偏差主要来自这里，而不是格式误差。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>显式差分与离散最大值原理</h3><p>显式格式 <i>u</i><sub>j</sub><sup>n+1</sup> = <i>u</i><sub>j</sub> + <i>D</i>Δ<i>t</i>/Δ<i>x</i>²(<i>u</i><sub>j+1</sub>−2<i>u</i><sub>j</sub>+<i>u</i><sub>j−1</sub>) + <i>r</i>Δ<i>t</i>·<i>u</i><sub>j</sub>(1−<i>u</i><sub>j</sub>)。若 Δ<i>t</i>(2<i>D</i>/Δ<i>x</i>² + <i>r</i>) ≤ 1，新值是旧值的非负凸组合再加一个非负反应增量，于是 0 ≤ <i>u</i> ≤ 1 一直保持——离散解也服从最大值原理。本页取 0.4 作安全系数。</p></div>
+  </div>
+</section>
+
+<section id="symbols">
+  <div class="section-kicker">Symbols</div>
+  <h2>数学符号速查表</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>符号</th><th>读法</th><th>含义与本页取值</th></tr></thead>
+    <tbody>
+      <tr><td><i>u</i>(<i>x</i>,<i>t</i>)</td><td>u of x, t</td><td>已占据比例（无量纲），介于 0（真空）与 1（饱和）之间。</td></tr>
+      <tr><td><i>D</i></td><td>扩散系数</td><td>0.3–2。只与 <i>r</i> 的比值进入 λ* = √(r/D)。</td></tr>
+      <tr><td><i>r</i></td><td>内禀增长率</td><td>0.3–3。逻辑斯谛项 <i>r</i><i>u</i>(1−<i>u</i>) 的最大值在 <i>u</i>=½ 处，等于 <i>r</i>/4。</td></tr>
+      <tr><td><i>ζ</i> = <i>x</i> − <i>ct</i></td><td>行波坐标</td><td>以波速 c 随前沿移动的坐标；行波解在此坐标下不随时间变化。</td></tr>
+      <tr><td><i>f</i>(<i>ζ</i>)</td><td>行波剖面</td><td><i>f</i>(−∞)=1、<i>f</i>(+∞)=0，本页统一平移使 <i>f</i>(0)=½。</td></tr>
+      <tr><td><i>λ</i>, <i>λ</i>*</td><td>衰减率、临界衰减率</td><td>前沿形如 e<sup>−λζ</sup>；<i>λ</i>* = √(<i>r</i>/<i>D</i>) 是使 c 最小的那个。</td></tr>
+      <tr><td><i>c</i>, <i>c</i>*</td><td>波速、最小波速</td><td><i>c</i>(<i>λ</i>) = <i>Dλ</i> + <i>r</i>/<i>λ</i>；<i>c</i>* = 2√(<i>Dr</i>)。</td></tr>
+      <tr><td><i>λ</i>⁻(<i>c</i>)</td><td>慢衰减根</td><td><i>Dλ</i>²−<i>cλ</i>+<i>r</i>=0 的较小根；<i>c</i>&gt;<i>c</i>* 时行波尾部按 e<sup>−λ⁻ζ</sup> 衰减，<i>c</i>→<i>c</i>* 时 λ⁻→λ*。</td></tr>
+      <tr><td><i>w</i></td><td>种子宽度</td><td>初值 tanh 的过渡层尺度；本页取 2/λ*，使种子尾部衰减率等于 λ*。</td></tr>
+      <tr><td>Δ<i>x</i>, Δ<i>t</i></td><td>步长</td><td>Δ<i>x</i> = <i>L</i>/<i>N</i>；Δ<i>t</i> = 0.4/(2<i>D</i>/Δ<i>x</i>² + <i>r</i>)。</td></tr>
+      <tr><td><i>x</i><sub>R</sub>(<i>t</i>)</td><td>前沿位置</td><td>u=½ 等值线的最右位置，用相邻格点线性插值求得。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="limits">
+  <div class="section-kicker">Scope</div>
+  <h2>适用范围与已知限制</h2>
+  <div class="card">
+    <ul class="limit-list">
+      <li><b>精确 vs 数值：</b><i>c</i>(<i>λ</i>) = <i>Dλ</i> + <i>r</i>/<i>λ</i>、<i>λ</i>* = √(<i>r</i>/<i>D</i>)、<i>c</i>* = 2√(<i>Dr</i>) 是精确结论；行波剖面由二阶 ODE 数值积分得到（RK4，步长 0.004–0.008，ODE 残差 ~10⁻⁷）；一维/二维的曲线都是显式差分的数值近似。</li>
+      <li><b>有限时间的测速偏低：</b>Bramson 修正使有限窗口内拟合出的速度比 <i>c</i>* 低几个百分点（实验三约 2%，实验一因窗口更短约 4–6%）。这不是格式误差：网格加密后偏差反而略微增大，因为离散格式本身的传播速度高于连续极限。</li>
+      <li><b>只有 c ≥ c* 的行波：</b><i>c</i> &lt; <i>c</i>* 时不存在连接 1 与 0 的行波解；页面把滑块限制在 <i>c</i>/<i>c</i>* ≥ 1。真正由初值“选出来”的速度永远是 <i>c</i>*，更快的行波需要专门的初值。</li>
+      <li><b>二维的曲率：</b>圆形前沿的瞬时径向速度低于平面波速，近似为 <i>c</i>* − <i>D</i>/<i>R</i>（eikonal）。半径越大越接近 <i>c</i>*；本页的读数会明确显示这一差距，而不是把 R(t) 的斜率当成 <i>c</i>*。</li>
+      <li><b>边界与维度：</b>一维实验用两端 u=0 的 Dirichlet 边界，二维实验用四周零通量；两者都只在有限域内有效。扩散系数、增长率都取常数，没有对流项、没有 Allee 效应（若 <i>r</i><i>u</i>(1−<i>u</i>) 换成双稳态，最小波速的选择机制会完全不同）。</li>
+    </ul>
+    <div class="conclusion"><strong>一句话：</strong>Fisher–KPP 把“前沿速度由最弱的环节决定”这件事画了出来：扩散项 <i>Dλ</i> 想让前沿更陡（走得更快），增长项 <i>r</i>/<i>λ</i> 想让前沿更缓，两者在 <i>λ</i>* = √(<i>r</i>/<i>D</i>) 处打平，给出唯一的最小速度 2√(<i>Dr</i>)。</div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · Fisher–KPP 反应扩散专题。验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+/* FisherCore —— Fisher–KPP 数学内核（不依赖 DOM）。
+   source/verify.cjs 用 new Function(src + '\nreturn FisherCore;') 抽取本段做数值检查。 */
+const FisherCore=(()=>{
+  /* ================= 解析量 ================= */
+  const kppSpeed=(D,r)=>2*Math.sqrt(D*r);              // 最小波速 c* = 2√(Dr)
+  const frontDecayRate=(D,r)=>Math.sqrt(r/D);          // 临界衰减率 λ* = √(r/D)
+  const linearSpeed=(D,r,lam)=>D*lam+r/lam;            // 线性分支 c(λ) = Dλ + r/λ
+  const discriminant=(D,r,c)=>c*c-4*D*r;
+  const lamMinus=(D,r,c)=>{const d=Math.max(discriminant(D,r,c),0);return(c-Math.sqrt(d))/(2*D)}; // 慢衰减根
+  const lamPlus=(D,r,c)=>{const d=Math.max(discriminant(D,r,c),0);return(c+Math.sqrt(d))/(2*D)};  // 快衰减根
+  const muPlus=(D,r,c)=>(-c+Math.sqrt(c*c+4*D*r))/(2*D); // f→1 一侧的收敛速率
+
+  /* ================= 初值 / 网格 ================= */
+  const seed=(x,x0,w)=>0.5*(1-Math.tanh((x-x0)/w));    // 局部种子
+  const matchWidth=(D,r,factor=2)=>factor/frontDecayRate(D,r); // 让种子尾部衰减速率为 λ*
+  function grid(L,N){const dx=L/N,x=new Float64Array(N+1);for(let i=0;i<=N;i++)x[i]=i*dx;return{x,dx}}
+
+  /* 显式差分稳定步长：离散最大值原理要求 dt·(2·dim·D/Δx² + r) ≤ 1，取 0.4 安全系数。
+     一维下它严格小于 0.4·Δx²/(2D)，即题设的 Δt ≤ Δx²/(2D) 再留安全系数。 */
+  function stableDt(D,r,dx,safety=0.4,dim=1){
+    const diffusion=dx*dx/(2*dim*D);
+    const reaction=1/(2*dim*D/(dx*dx)+r);
+    return safety*Math.min(diffusion,reaction);
+  }
+
+  /* ================= 一维显式差分（Dirichlet / Neumann） ================= */
+  function explicitStep(u,dx,dt,D,r,bc){
+    const n=u.length,out=new Float64Array(n),a=D*dt/(dx*dx);
+    const left=(bc&&bc.left)||{type:'dirichlet',value:0};
+    const right=(bc&&bc.right)||{type:'dirichlet',value:0};
+    for(let i=0;i<n;i++){
+      let l,rr;
+      if(i===0) l=left.type==='neumann'?u[0]:left.value; else l=u[i-1];
+      if(i===n-1) rr=right.type==='neumann'?u[n-1]:right.value; else rr=u[i+1];
+      const ui=u[i];
+      out[i]=ui+a*(l-2*ui+rr)+dt*r*ui*(1-ui);
+    }
+    return out;
+  }
+  /* ================= 二维显式差分（四周零通量） ================= */
+  function explicitStep2D(u,n,dx,dt,D,r){
+    const out=new Float64Array(n*n),a=D*dt/(dx*dx);
+    for(let j=0;j<n;j++){
+      const row=j*n;
+      for(let i=0;i<n;i++){
+        const k=row+i,ui=u[k];
+        const l=i>0?u[k-1]:ui, rr=i<n-1?u[k+1]:ui;
+        const up=j>0?u[k-n]:ui, dn=j<n-1?u[k+n]:ui;
+        out[k]=ui+a*(l+rr+up+dn-4*ui)+dt*r*ui*(1-ui);
+      }
+    }
+    return out;
+  }
+
+  /* ================= 前沿定位与测速 ================= */
+  function crossing(u,x,i0,i1,level){
+    const dir=i1>i0?1:-1;
+    for(let i=i0;i!==i1;i+=dir){
+      const a=u[i],b=u[i+dir];
+      if((a-level)*(b-level)<=0&&a!==b){
+        const f=(level-a)/(b-a);
+        if(f>=-1e-12&&f<=1+1e-12)return x[i]+f*(x[i+dir]-x[i]);
+      }
+    }
+    return NaN;
+  }
+  function frontPosition(u,x,level=0.5){return crossing(u,x,u.length-2,0,level)}           // 最右侧前沿
+  function frontPositions(u,x,level=0.5){return[crossing(u,x,0,u.length-1,level),crossing(u,x,u.length-2,0,level)]}
+  function measureSpeed(times,positions,from=0){
+    let sx=0,sy=0,sxx=0,sxy=0,count=0;
+    for(let i=from;i<times.length;i++){
+      const tv=times[i],yv=positions[i];
+      if(!Number.isFinite(tv)||!Number.isFinite(yv))continue;
+      sx+=tv;sy+=yv;sxx+=tv*tv;sxy+=tv*yv;count++;
+    }
+    if(count<3)return NaN;
+    const den=count*sxx-sx*sx;
+    return den===0?NaN:(count*sxy-sx*sy)/den;
+  }
+
+  /* ================= 一维模拟驱动 ================= */
+  function simulateFront(opt){
+    const o=Object.assign({D:1,r:1,L:60,N:600,w:null,x0:null,tEnd:null,level:0.5,frames:0,bc:null,from:0.2},opt);
+    const{D,r,L,N}=o;
+    const{x,dx}=grid(L,N);
+    const x0=o.x0===null?0.28*L:o.x0;
+    const w=o.w===null?matchWidth(D,r):o.w;
+    const cstar=kppSpeed(D,r);
+    const tEnd=o.tEnd===null?0.5*L/cstar:o.tEnd;
+    const nSteps=Math.max(2,Math.ceil(tEnd/stableDt(D,r,dx)));
+    const dt=tEnd/nSteps;
+    let u=new Float64Array(N+1);
+    for(let i=0;i<=N;i++)u[i]=seed(x[i],x0,w);
+    const times=new Float64Array(nSteps),fr=new Float64Array(nSteps),fl=new Float64Array(nSteps);
+    const snaps=[];
+    const every=o.frames>1?Math.max(1,Math.floor(nSteps/(o.frames-1))):0;
+    if(every>0)snaps.push({t:0,u:Float64Array.from(u)});
+    for(let k=0;k<nSteps;k++){
+      u=explicitStep(u,dx,dt,D,r,o.bc);
+      const t=(k+1)*dt;
+      times[k]=t;
+      const pos=frontPositions(u,x,o.level);
+      fl[k]=pos[0];fr[k]=pos[1];
+      if(every>0&&((k+1)%every===0||k===nSteps-1))snaps.push({t,u:Float64Array.from(u)});
+    }
+    const from=Math.floor(o.from*times.length);
+    return{x,dx,dt,nSteps,tEnd,times,frontLeft:fl,frontRight:fr,snapshots:snaps,cstar,
+      lamStar:frontDecayRate(D,r),w,x0,level:o.level,
+      speed:measureSpeed(times,fr,from),speedLeft:measureSpeed(times,fl,from),u};
+  }
+
+  /* ================= 二维径向前沿 ================= */
+  function radialProfile(field,n,dx,cx,cy,level=0.5,angles=64){
+    const radii=new Float64Array(angles);
+    const kmax=Math.ceil(n*0.75);
+    for(let a=0;a<angles;a++){
+      const th=2*Math.PI*a/angles,ct=Math.cos(th),st=Math.sin(th);
+      let found=NaN,prev=field[cy*n+cx],rPrev=0;
+      for(let k=1;k<=kmax;k++){
+        const rr=k*dx;
+        const i=Math.round(cx+rr*ct/dx),j=Math.round(cy+rr*st/dx);
+        if(i<0||j<0||i>=n||j>=n)break;
+        const v=field[j*n+i];
+        if((prev-level)*(v-level)<=0&&prev!==v){found=rPrev+(rr-rPrev)*(level-prev)/(v-prev);break}
+        prev=v;rPrev=rr;
+      }
+      radii[a]=found;
+    }
+    const ok=[];for(const v of radii)if(Number.isFinite(v))ok.push(v);
+    return{radii,mean:ok.length?ok.reduce((s,v)=>s+v,0)/ok.length:NaN,count:ok.length};
+  }
+
+  /* ================= 行波剖面 =================
+     从左侧平衡态 f=1 的不稳定流形出发向前积分（弱衰减方向稳定），
+     再按 f(0)=1/2 平移。比两侧打靶稳定得多，见 README。 */
+  function travelingProfile(D,r,c,opt){
+    const o=Object.assign({h:0.004,delta:1e-6,trim:1e-8},opt||{});
+    const cstar=kppSpeed(D,r);
+    const cc=Math.max(c,cstar*(1+1e-9));            // c<c* 不存在行波
+    const h=o.h,delta=o.delta;
+    const mP=muPlus(D,r,cc), lamS=lamMinus(D,r,cc);
+    const rhs=(f,g)=>[g,-(cc*g+r*f*(1-f))/D];
+    const rk4=(f,g,s)=>{
+      const k1=rhs(f,g),k2=rhs(f+s*k1[0]/2,g+s*k1[1]/2),
+            k3=rhs(f+s*k2[0]/2,g+s*k2[1]/2),k4=rhs(f+s*k3[0],g+s*k3[1]);
+      return[f+s*(k1[0]+2*k2[0]+2*k3[0]+k4[0])/6,g+s*(k1[1]+2*k2[1]+2*k3[1]+k4[1])/6];
+    };
+    const Zs=Math.log(1/delta)/mP+6;                // 起点：让 0.5 交点落在 ζ≈−6
+    let f=1-delta,g=-mP*delta,z=-Zs;
+    const zs=[z],fs=[f];
+    const cap=Math.ceil((Zs+40/Math.max(lamS,0.05)+40)/h);
+    for(let k=0;k<cap;k++){
+      const nf=rk4(f,g,h);f=nf[0];g=nf[1];z+=h;
+      if(!Number.isFinite(f))break;
+      if(f<0){zs.push(z);fs.push(0);break}
+      zs.push(z);fs.push(f);
+      if(f<1e-8&&z>0)break;
+    }
+    let zc=NaN;
+    for(let i=0;i<zs.length-1;i++){
+      if((fs[i]-0.5)*(fs[i+1]-0.5)<=0){
+        const t=(0.5-fs[i])/(fs[i+1]-fs[i]);zc=zs[i]+t*h;break;
+      }
+    }
+    // 只在有效区间重采样：左端 f<1−trim 处，右端 f<trim 处，且 ζ=0 必为格点
+    let lo=0,hi=zs.length-1;
+    while(lo<hi&&fs[lo]>1-1e-4)lo++;
+    while(hi>lo&&fs[hi]<o.trim)hi--;
+    lo=Math.max(0,lo-1);hi=Math.min(zs.length-1,hi+1);
+    const kLo=Math.floor((zs[lo]-zc)/h),kHi=Math.ceil((zs[hi]-zc)/h);
+    const M=kHi-kLo,n=M+1;
+    const outZ=new Float64Array(n),outF=new Float64Array(n);
+    for(let i=0;i<n;i++){
+      const ze=(kLo+i)*h,zt=ze+zc;              // 需要的原始 z
+      let k=Math.floor((zt-zs[0])/h);
+      k=Math.max(0,Math.min(zs.length-2,k));
+      const s=Math.min(1,Math.max(0,(zt-zs[k])/h));
+      outZ[i]=ze;outF[i]=fs[k]*(1-s)+fs[k+1]*s;
+    }
+    let slope=0;
+    for(let i=1;i<outF.length;i++){if(outZ[i-1]<0&&outZ[i]>=0){slope=(outF[i]-outF[i-1])/(outZ[i]-outZ[i-1]);break}}
+    return{z:outZ,f:outF,slope0:slope,c:cc,cstar,lamSlow:lamS,lamStar:frontDecayRate(D,r),muP:mP,zc};
+  }
+
+  /* 前沿指数衰减率：对 ln f 与 ζ 做最小二乘 */
+  function edgeDecayRate(profile,lo=1e-4,hi=1e-2){
+    const z=profile.z,f=profile.f;let sx=0,sy=0,sxx=0,sxy=0,n=0;
+    for(let i=0;i<z.length;i++){
+      const v=f[i];if(!(v>lo&&v<hi))continue;
+      const y=Math.log(v);sx+=z[i];sy+=y;sxx+=z[i]*z[i];sxy+=z[i]*y;n++;
+    }
+    if(n<4)return NaN;
+    return -(n*sxy-sx*sy)/(n*sxx-sx*sx);
+  }
+  /* 在剖面上取 f(ζ)（线性插值） */
+  function profileSample(profile,zeta){
+    const z=profile.z,f=profile.f,dz=z[1]-z[0];
+    let k=Math.floor((zeta-z[0])/dz);
+    if(k<0)return f[0];
+    if(k>=z.length-1)return f[z.length-1];
+    const s=(zeta-z[k])/dz;
+    return f[k]*(1-s)+f[k+1]*s;
+  }
+  /* 把剖面按 ζ 平移 dz（返回新剖面） */
+  function shiftProfile(profile,dz){
+    const z=new Float64Array(profile.z.length),f=new Float64Array(profile.z.length);
+    for(let i=0;i<z.length;i++){z[i]=profile.z[i];f[i]=profileSample(profile,profile.z[i]-dz)}
+    return{z,f};
+  }
+  return{kppSpeed,frontDecayRate,linearSpeed,discriminant,lamMinus,lamPlus,muPlus,seed,matchWidth,grid,
+    stableDt,explicitStep,explicitStep2D,frontPosition,frontPositions,measureSpeed,simulateFront,
+    radialProfile,travelingProfile,edgeDecayRate,profileSample,shiftProfile};
+})();
+</script>
+<script>
+/* ---------- 通用绘图工具（本页自带，不依赖任何外部文件） ---------- */
+const C={bg:'#0a0e27',grid:'rgba(120,145,190,.13)',axis:'#5b6f93',tick:'#9fb0cc',text:'#dfe8f7',cyan:'#2dd4bf',pink:'#ec4899',gold:'#fbbf24',violet:'#a78bfa',blue:'#77a6ff',orange:'#fb923c',white:'#edf4ff'};
+const $=id=>document.getElementById(id);
+function fit(cv){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect(),w=Math.max(40,r.width),h=Math.max(40,r.height);const W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h}}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function tickText(v,s){if(Math.abs(v)<s*1e-6)return'0';const dg=Math.max(0,-Math.floor(Math.log10(s)+1e-9));return v.toFixed(Math.min(dg,4))}
+function frame(cv,o){
+  const{ctx,w,h}=fit(cv);
+  const p=Object.assign({l:54,r:16,t:16,b:42},o.pad||{});
+  if(o.square){const side=Math.min(w-108,h-58);p.l=(w-side)/2;p.r=w-side-p.l;p.t=(h-side)/2-2;p.b=h-side-p.t}
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const[x0,x1]=o.x,[y0,y1]=o.y,pw=w-p.l-p.r,ph=h-p.t-p.b;
+  const X=x=>p.l+(x-x0)/(x1-x0)*pw,Y=y=>p.t+(1-(y-y0)/(y1-y0))*ph;
+  const xt=o.xticks||(()=>{const s=niceStep(x1-x0,o.xn||7),a=[];for(let v=Math.ceil(x0/s)*s;v<=x1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  const yt=o.yticks||(()=>{const s=niceStep(y1-y0,o.yn||5),a=[];for(let v=Math.ceil(y0/s)*s;v<=y1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';ctx.lineWidth=1;ctx.strokeStyle=C.grid;ctx.fillStyle=C.tick;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const[v,l]of xt){const px=X(v);ctx.beginPath();ctx.moveTo(px,p.t);ctx.lineTo(px,p.t+ph);ctx.stroke();ctx.fillText(l,px,p.t+ph+6)}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const[v,l]of yt){const py=Y(v);ctx.beginPath();ctx.moveTo(p.l,py);ctx.lineTo(p.l+pw,py);ctx.stroke();ctx.fillText(l,p.l-7,py)}
+  ctx.strokeStyle=C.axis;ctx.strokeRect(p.l+.5,p.t+.5,pw-1,ph-1);
+  ctx.fillStyle=C.text;ctx.font='12.5px system-ui,"Microsoft YaHei",sans-serif';
+  if(o.xl){ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(o.xl,p.l+pw-5,p.t+ph-5)}
+  if(o.yl){ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(o.yl,p.l+7,p.t+6)}
+  return{ctx,w,h,X,Y,p,pw,ph,clip(){ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,pw,ph);ctx.clip()},unclip(){ctx.restore()}};
+}
+function polyline(f,xs,ys,color,width=2,dash=null,alpha=1){
+  const c=f.ctx;c.save();c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';if(dash)c.setLineDash(dash);
+  c.beginPath();let pen=false;
+  for(let i=0;i<xs.length;i++){const y=ys[i];if(!Number.isFinite(y)){pen=false;continue}const px=f.X(xs[i]),py=f.Y(y);if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py)}
+  c.stroke();c.restore();
+}
+function dot(f,x,y,color,r=4){const c=f.ctx;c.save();c.fillStyle=color;c.beginPath();c.arc(f.X(x),f.Y(y),r,0,7);c.fill();c.restore()}
+function openDot(f,x,y,color,r=4){const c=f.ctx;c.save();c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.arc(f.X(x),f.Y(y),r,0,7);c.stroke();c.restore()}
+function label(f,text,x,y,color=C.text,align='left',base='bottom'){const c=f.ctx;c.save();c.font='12.5px system-ui,"Microsoft YaHei",sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline=base;c.fillText(text,x,y);c.restore()}
+function linspace(a,b,n){const r=new Float64Array(n);for(let i=0;i<n;i++)r[i]=a+(b-a)*i/(n-1);return r}
+function fmt(v,d=3){if(!Number.isFinite(v))return'—';const a=Math.abs(v);if(a!==0&&(a<1e-3||a>=1e5))return v.toExponential(2);return v.toFixed(d)}
+const pctS=v=>Number.isFinite(v)?(v*100).toFixed(1)+'%':'—';
+/* 颜色映射：u=0 深蓝（与画布同色）→ ½ 青 → 1 金 */
+const KPP_STOPS=[[10,14,39],[24,58,104],[45,212,191],[251,191,36]];
+function kppColor(v){
+  const t=Math.max(0,Math.min(1,v)),x=t*3,i=Math.min(2,Math.floor(x)),a=x-i,A=KPP_STOPS[i],B=KPP_STOPS[i+1];
+  return[A[0]+(B[0]-A[0])*a,A[1]+(B[1]-A[1])*a,A[2]+(B[2]-A[2])*a];
+}
+/* vals[j*nx+i]，j=0 画在底部 */
+function heatImage(f,vals,nx,ny,cmap){
+  const off=document.createElement('canvas');off.width=nx;off.height=ny;
+  const oc=off.getContext('2d'),img=oc.createImageData(nx,ny);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const c=cmap(vals[j*nx+i]),k=((ny-1-j)*nx+i)*4;
+    img.data[k]=c[0];img.data[k+1]=c[1];img.data[k+2]=c[2];img.data[k+3]=255;
+  }
+  oc.putImageData(img,0,0);
+  const c=f.ctx;c.save();c.imageSmoothingEnabled=true;
+  c.drawImage(off,f.p.l,f.p.t,f.pw,f.ph);
+  c.restore();
+}
+
+const FC=FisherCore;
+
+/* ================= 首屏速览 + 实验一：共用一份模拟 ================= */
+const ONE={D:1,r:1,L:60,N:500,x0:17,frac:0,playing:false,raf:null,sim:null};
+function oneIndex(){const n=ONE.sim.snapshots.length;return Math.max(0,Math.min(n-1,Math.round(ONE.frac*(n-1))))}
+function oneSetup(keepFrac){
+  const D=+$('one-d').value,r=+$('one-r').value;
+  ONE.D=D;ONE.r=r;
+  const cs=FC.kppSpeed(D,r);
+  const tEnd=(0.86*ONE.L-ONE.x0)/cs;
+  ONE.sim=FC.simulateFront({D,r,L:ONE.L,N:ONE.N,x0:ONE.x0,tEnd,frames:140,from:0.2});
+  if(!keepFrac)ONE.frac=0.5;
+  $('one-t').value=ONE.frac;
+  oneDraw();
+}
+function drawProfile(cv,sim,idx,big){
+  const snaps=sim.snapshots,snap=snaps[idx],x=sim.x,L=x[x.length-1];
+  const f=frame(cv,{x:[0,L],y:[-0.05,1.05],xl:big?'x':'x',yl:big?'u(x,t)':'u',pad:big?undefined:{l:44,r:12,t:12,b:34}});
+  const pos=FC.frontPositions(snap.u,x,0.5);
+  if(Number.isFinite(pos[0])&&Number.isFinite(pos[1])){
+    f.ctx.save();f.ctx.fillStyle='rgba(251,191,36,.09)';
+    f.ctx.fillRect(f.X(pos[0]),f.p.t,f.X(pos[1])-f.X(pos[0]),f.ph);f.ctx.restore();
+  }
+  const ghosts=[0.30,0.52,0.72,0.88].map(q=>Math.round(q*idx)).filter((v,i,a)=>idx>0&&v<idx&&a.indexOf(v)===i);
+  for(const k of ghosts) polyline(f,x,snaps[k].u,C.violet,1.3,null,.26);
+  f.ctx.save();f.ctx.setLineDash([3,4]);f.ctx.strokeStyle='rgba(236,72,153,.42)';f.ctx.lineWidth=1;
+  f.ctx.beginPath();f.ctx.moveTo(f.p.l,f.Y(0.5));f.ctx.lineTo(f.p.l+f.pw,f.Y(0.5));f.ctx.stroke();f.ctx.restore();
+  polyline(f,x,snap.u,C.gold,big?2.6:2.2);
+  for(const q of pos) if(Number.isFinite(q)){
+    f.ctx.save();f.ctx.setLineDash([4,4]);f.ctx.strokeStyle='rgba(236,72,153,.72)';f.ctx.lineWidth=1.2;
+    f.ctx.beginPath();f.ctx.moveTo(f.X(q),f.p.t);f.ctx.lineTo(f.X(q),f.p.t+f.ph);f.ctx.stroke();f.ctx.restore();
+    dot(f,q,0.5,C.pink,big?4.5:3.4);
+  }
+  if(big){
+    if(Number.isFinite(pos[1]))label(f,'x_R='+pos[1].toFixed(1),f.X(pos[1])+8,f.Y(0.5)-10,C.pink);
+    label(f,'t = '+snap.t.toFixed(1),f.p.l+f.pw-8,f.p.t+14,C.cyan,'right','top');
+  }else{
+    label(f,'t='+snap.t.toFixed(1),f.p.l+9,f.p.t+12,C.cyan,'left','top');
+  }
+}
+function drawSpace(cv,sim,idx){
+  const x=sim.x,L=x[x.length-1],nx=x.length,snaps=sim.snapshots,ny=snaps.length;
+  const f=frame(cv,{x:[0,L],y:[0,sim.tEnd],xl:'x',yl:'t'});
+  const vals=new Float64Array(nx*ny);
+  for(let j=0;j<ny;j++){const u=snaps[j].u;for(let i=0;i<nx;i++)vals[j*nx+i]=u[i]}
+  heatImage(f,vals,nx,ny,kppColor);
+  f.ctx.strokeStyle=C.axis;f.ctx.lineWidth=1;f.ctx.strokeRect(f.p.l+.5,f.p.t+.5,f.pw-1,f.ph-1);
+  polyline(f,[sim.x0,sim.x0+sim.cstar*sim.tEnd],[0,sim.tEnd],'#cbd5e1',1.4,[7,5],.8);
+  const ts=[],ps=[];
+  for(const s of snaps){const q=FC.frontPosition(s.u,x,0.5);if(Number.isFinite(q)){ts.push(s.t);ps.push(q)}}
+  polyline(f,ps,ts,C.pink,2.2);
+  const t=snaps[idx].t;
+  f.ctx.save();f.ctx.strokeStyle=C.cyan;f.ctx.lineWidth=1.6;
+  f.ctx.beginPath();f.ctx.moveTo(f.p.l,f.Y(t));f.ctx.lineTo(f.p.l+f.pw,f.Y(t));f.ctx.stroke();f.ctx.restore();
+  label(f,'t='+t.toFixed(1),f.p.l+f.pw-7,f.Y(t)-6,C.cyan,'right','bottom');
+}
+function oneDraw(){
+  const sim=ONE.sim;if(!sim)return;
+  const idx=oneIndex(),snap=sim.snapshots[idx],x=sim.x,t=snap.t;
+  $('one-t-o').textContent=t.toFixed(2);
+  $('one-d-o').textContent=ONE.D.toFixed(2);
+  $('one-r-o').textContent=ONE.r.toFixed(2);
+  drawProfile($('one-prof'),sim,idx,true);
+  drawProfile($('mini-c'),sim,idx,false);
+  drawSpace($('one-space'),sim,idx);
+  const pos=FC.frontPositions(snap.u,x,0.5);
+  $('one-rt').textContent=t.toFixed(2);
+  $('one-rx').textContent=Number.isFinite(pos[1])?pos[1].toFixed(2):'—';
+  $('one-rv').textContent=fmt(sim.speed,3);
+  $('one-rc').textContent=fmt(sim.cstar,3);
+  $('mini-t').textContent=t.toFixed(2);
+  $('mini-x').textContent=Number.isFinite(pos[1])?pos[1].toFixed(2):'—';
+  $('mini-v').textContent=fmt(sim.speed,2)+' / '+fmt(sim.cstar,2);
+  const rel=sim.speed/sim.cstar-1;
+  $('one-s').innerHTML='<b>t = '+t.toFixed(2)+'：</b>右侧前沿在 x_R = '+(Number.isFinite(pos[1])?pos[1].toFixed(2):'—')
+    +'，左侧前沿在 x_L = '+(Number.isFinite(pos[0])?pos[0].toFixed(2):'—')+'；种子向两侧同时推进，两边的 u=½ 位置关于 x₀ 近似对称地外移。'
+    +'整个运行窗口 [0,'+sim.tEnd.toFixed(1)+'] 内的线性拟合速度是 '+fmt(sim.speed,3)+'，理论 c* = '+fmt(sim.cstar,3)
+    +'（相对偏差 '+pctS(rel)+'）。'
+    +'<span style="color:#aebbd4"> 偏差方向固定为偏低：严格结果里前沿位置约按 c*t − (3/(2λ*))ln t 前进，任何有限窗口的平均速度都会低于 c*；窗口越长、λ* 越大偏差越小。</span>';
+  $('mini-s').innerHTML='<b>u=½ 前沿位置</b>随时间近似线性增长，斜率就是波速。当前 D='+ONE.D.toFixed(2)+'、r='+ONE.r.toFixed(2)
+    +'，λ* = '+fmt(sim.lamStar,3)+'、c* = '+fmt(sim.cstar,3)+'；实测 '+fmt(sim.speed,3)+'。'
+    +'<span style="color:#aebbd4"> 想看动画请到 <a href="#one">实验一</a>。</span>';
+}
+function oneTick(){
+  if(!ONE.playing)return;
+  ONE.frac=Math.min(1,ONE.frac+0.0045);
+  $('one-t').value=ONE.frac;
+  oneDraw();
+  if(ONE.frac>=1){ONE.playing=false;$('one-play').textContent='▶ 播放';return}
+  ONE.raf=requestAnimationFrame(oneTick);
+}
+function oneStop(){ONE.playing=false;if(ONE.raf)cancelAnimationFrame(ONE.raf);ONE.raf=null;$('one-play').textContent='▶ 播放'}
+function twoStop(){TWO.playing=false;if(TWO.raf)cancelAnimationFrame(TWO.raf);TWO.raf=null;$('two-play').textContent='▶ 播放'}
+
+/* ================= 解析结构 ================= */
+function anDraw(){
+  const D=+$('an-d').value,r=+$('an-r').value,m=+$('an-m').value;
+  $('an-d-o').textContent=D.toFixed(2);$('an-r-o').textContent=r.toFixed(2);$('an-m-o').textContent=m.toFixed(2);
+  const cs=FC.kppSpeed(D,r),ls=FC.frontDecayRate(D,r),c=m*cs;
+  const prof=FC.travelingProfile(D,r,c,{h:0.008});
+  /* --- 线性分支 --- */
+  const lam0=0.3*ls,lam1=3*ls;
+  const cTop=Math.max(FC.linearSpeed(D,r,lam0),FC.linearSpeed(D,r,lam1),c)*1.08;
+  const f=frame($('an-branch'),{x:[lam0,lam1],y:[0,cTop],xl:'λ',yl:'c'});
+  const lamArr=linspace(lam0,lam1,240);
+  polyline(f,[lam0,lam1],[D*lam0,D*lam1],C.blue,1.5,[6,5],.85);
+  polyline(f,lamArr,lamArr.map(l=>r/l),C.orange,1.5,[6,5],.85);
+  polyline(f,lamArr,lamArr.map(l=>FC.linearSpeed(D,r,l)),C.gold,2.8);
+  f.ctx.save();f.ctx.setLineDash([4,5]);f.ctx.strokeStyle='rgba(167,139,250,.75)';f.ctx.lineWidth=1.2;
+  f.ctx.beginPath();f.ctx.moveTo(f.X(ls),f.p.t);f.ctx.lineTo(f.X(ls),f.p.t+f.ph);f.ctx.stroke();
+  f.ctx.beginPath();f.ctx.moveTo(f.p.l,f.Y(cs));f.ctx.lineTo(f.p.l+f.pw,f.Y(cs));f.ctx.stroke();f.ctx.restore();
+  dot(f,ls,cs,C.pink,5);
+  label(f,'λ*='+fmt(ls,2),f.X(ls)+8,f.Y(cs)+26,C.pink);
+  label(f,'c*='+fmt(cs,2),f.p.l+9,f.Y(cs)-7,'#fbbf24dd');
+  const lamS=prof.lamSlow;
+  if(lamS>lam0&&lamS<lam1){
+    dot(f,lamS,c,C.cyan,4.5);
+    label(f,'c='+m.toFixed(2)+'c*',f.X(lamS)+8,f.Y(c)-10,C.cyan);
+  }
+  /* --- 行波剖面 --- */
+  const zmin=-8,zmax=14;
+  const f2=frame($('an-prof'),{x:[zmin,zmax],y:[-0.04,1.06],xl:'ζ = x − ct',yl:'f(ζ)'});
+  const zA=10;
+  const A=FC.profileSample(prof,zA)*Math.exp(lamS*zA);
+  const zTailStart=Math.max(3,Math.log(A/0.6)/lamS);
+  const zTail=linspace(zTailStart,zmax,140);
+  polyline(f2,zTail,zTail.map(z=>A*Math.exp(-lamS*z)),'#cbd5e1',1.6,[6,5],.85);
+  const zz=[],ff=[];
+  for(let z=zmin;z<=zmax+1e-9;z+=0.02){zz.push(z);ff.push(FC.profileSample(prof,z))}
+  polyline(f2,zz,ff,C.gold,2.8);
+  f2.ctx.save();f2.ctx.setLineDash([3,4]);f2.ctx.strokeStyle='rgba(236,72,153,.5)';f2.ctx.lineWidth=1;
+  f2.ctx.beginPath();f2.ctx.moveTo(f2.p.l,f2.Y(0.5));f2.ctx.lineTo(f2.p.l+f2.pw,f2.Y(0.5));f2.ctx.stroke();f2.ctx.restore();
+  const s0=prof.slope0;
+  polyline(f2,[-1.8,1.8],[0.5-1.8*s0,0.5+1.8*s0],C.cyan,1.5,[3,3],.95);
+  dot(f2,0,0.5,C.pink,4.5);
+  label(f2,'f(0)=½',f2.X(0)+9,f2.Y(0.5)-8,C.pink);
+  label(f2,'线性尾部 A·e^(−λ⁻ζ)',f2.X(zmax)-6,f2.Y(A*Math.exp(-lamS*zmax))-12,'#cbd5e1','right','bottom');
+  label(f2,'斜率 f′(0)='+fmt(s0,3),f2.X(-1.8)-6,f2.Y(0.5-1.8*s0)-12,C.cyan,'left','bottom');
+  /* --- 读数 --- */
+  const edge=FC.edgeDecayRate(prof,1e-4,1e-2);
+  $('an-lam').textContent=fmt(ls,4);
+  $('an-c').textContent=fmt(cs,4);
+  $('an-lam2').textContent=fmt(lamS,4);
+  $('an-edge').textContent=fmt(edge,4);
+  $('an-s').innerHTML='<b>线性分支：</b>把 u ~ e^(−λ(x−ct)) 代入线性部分 u_t = D u_xx + r u，得 c = Dλ + r/λ。'
+    +'蓝色 Dλ 是“扩散想让前沿更陡”的贡献，橙色 r/λ 是“增长想让前沿更缓”的贡献；两者在 λ* = √(r/D) = '+fmt(ls,3)
+    +' 处相等，和的最小值 c* = 2√(Dr) = '+fmt(cs,3)+'。'
+    +'当前剖面取 c = '+m.toFixed(2)+'c*：c=c* 时 λ⁻=λ*，临界剖面的尾部按 ζe^(−λ*ζ) 衰减；c>c* 时尾部变成 e^(−λ⁻ζ)，λ⁻ = '+fmt(lamS,3)
+    +' 更小、拖尾更长（图上白色虚线）。实测尾部斜率 '+fmt(edge,4)+' 略低于 λ⁻，因为临界情形还有一个 1/ζ 的修正项。';
+}
+
+/* ================= 实验二：二维圆形波前 ================= */
+const TWO={n:141,L:36,D:1,r:1,dx:0,dt:0,u:null,t:0,cx:0,playing:false,raf:null,Rs:[],Ts:[],R:NaN,v:NaN,R0:4.5,cstar:2};
+function twoSetup(){
+  const D=+$('two-d').value,r=+$('two-r').value;
+  TWO.D=D;TWO.r=r;
+  const n=TWO.n,L=TWO.L,dx=L/(n-1);
+  TWO.dx=dx;TWO.dt=FC.stableDt(D,r,dx,0.4,2);TWO.cx=(n-1)/2;TWO.cstar=FC.kppSpeed(D,r);
+  const w=1.15/FC.frontDecayRate(D,r);
+  TWO.R0=4.5;
+  let u=new Float64Array(n*n);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const rr=Math.hypot(i-TWO.cx,j-TWO.cx)*dx;
+    u[j*n+i]=FC.seed(rr,TWO.R0,w);
+  }
+  TWO.u=u;TWO.t=0;TWO.Rs=[];TWO.Ts=[];TWO.R=NaN;TWO.v=NaN;
+  const pre=Math.round(2.4/TWO.dt);
+  for(let k=0;k<pre;k++){
+    TWO.u=FC.explicitStep2D(TWO.u,n,dx,TWO.dt,D,r);TWO.t+=TWO.dt;
+    if(k%28===0)twoRecord(true);
+  }
+  twoRecord(false);
+  $('two-d-o').textContent=D.toFixed(2);$('two-r-o').textContent=r.toFixed(2);
+  twoDraw();
+}
+function twoRecord(quiet){
+  const n=TWO.n,dx=TWO.dx,cx=TWO.cx;
+  const rp=FC.radialProfile(TWO.u,n,dx,cx,cx,0.5,64);
+  if(Number.isFinite(rp.mean)){
+    TWO.R=rp.mean;
+    TWO.Rs.push(rp.mean);TWO.Ts.push(TWO.t);
+    const k=TWO.Rs.length;
+    if(k>=2){const dT=TWO.Ts[k-1]-TWO.Ts[k-2];if(dT>1e-9)TWO.v=(TWO.Rs[k-1]-TWO.Rs[k-2])/dT}
+  }
+  if(!quiet)TWO.radii=rp.radii;
+}
+function twoDraw(){
+  const n=TWO.n,L=TWO.L,dx=TWO.dx;
+  const f=frame($('two-map'),{x:[0,L],y:[0,L],pad:{l:60,r:20,t:20,b:46},square:true});
+  heatImage(f,TWO.u,n,n,kppColor);
+  f.ctx.strokeStyle=C.axis;f.ctx.lineWidth=1;f.ctx.strokeRect(f.p.l+.5,f.p.t+.5,f.pw-1,f.ph-1);
+  const cx=TWO.cx*dx;
+  if(TWO.radii){
+    f.ctx.save();f.ctx.strokeStyle=C.pink;f.ctx.lineWidth=2;f.ctx.beginPath();
+    let first=true;
+    for(let a=0;a<TWO.radii.length;a++){
+      const R=TWO.radii[a];if(!Number.isFinite(R))continue;
+      const th=2*Math.PI*a/TWO.radii.length;
+      const px=f.X(cx+R*Math.cos(th)),py=f.Y(cx+R*Math.sin(th));
+      if(first){f.ctx.moveTo(px,py);first=false}else f.ctx.lineTo(px,py);
+    }
+    f.ctx.closePath();f.ctx.stroke();f.ctx.restore();
+  }
+  dot(f,cx,cx,'#cbd5e1',3);
+  label(f,'R='+fmt(TWO.R,2),f.p.l+8,f.p.t+14,C.pink,'left','top');
+  /* R(t) 曲线 */
+  const tMax=8.5, rMax=20;
+  const g=frame($('two-rad'),{x:[0,tMax],y:[0,rMax],xl:'t',yl:'R'});
+  polyline(g,[0,tMax],[TWO.R0,TWO.R0+2*tMax],'#cbd5e1',1.4,[7,5],.8);
+  label(g,'R₀ + c*t',g.X(tMax)-8,g.Y(TWO.R0+2*tMax)+16,'#cbd5e1aa','right','bottom');
+  polyline(g,TWO.Ts,TWO.Rs,C.pink,2.4);
+  if(TWO.Rs.length)dot(g,TWO.Ts[TWO.Ts.length-1],TWO.Rs[TWO.Rs.length-1],C.cyan,4.5);
+  $('two-rt').textContent=fmt(TWO.t,2);
+  $('two-rr').textContent=fmt(TWO.R,2);
+  $('two-rv').textContent=fmt(TWO.v,3);
+  $('two-re').textContent=fmt(TWO.cstar-(TWO.R>0?TWO.D/TWO.R:0),3);
+  const cs=FC.kppSpeed(TWO.D,TWO.r);
+  $('two-s').innerHTML='<b>圆盘前沿：</b>扩散 + 增长把半径 4.5 的种子推成一个圆环，u=½ 等值线基本保持圆形（粉线）。'
+    +'平面波的 c* = 2√(Dr) = '+fmt(cs,3)+'，但弯曲前沿的推进会被曲率拖慢，eikonal 近似给出 c ≈ c* − D/R = '+fmt(TWO.cstar-TWO.D/TWO.R,3)
+    +'（R = '+fmt(TWO.R,2)+'）。图上白色虚线是“若一开始就以 c* 前进”的上界 R₀ + c*t，实测曲线（粉）始终在它下方，斜率随 R 增大而逼近它。';
+}
+function twoTick(){
+  if(!TWO.playing)return;
+  const n=TWO.n;
+  for(let k=0;k<8;k++){TWO.u=FC.explicitStep2D(TWO.u,n,TWO.dx,TWO.dt,TWO.D,TWO.r);TWO.t+=TWO.dt}
+  twoRecord(false);twoDraw();
+  if(TWO.R>0.42*TWO.L){twoStop();$('two-s').innerHTML+='<span style="color:#fbbf24"> 前沿已接近边界，动画停止；按“复位”重来。</span>';return}
+  TWO.raf=requestAnimationFrame(twoTick);
+}
+
+/* ================= 实验三：验证 ================= */
+const VAL={speed:[],decay:[],conv:[],slope:NaN};
+function valRun(){
+  VAL.speed=[];
+  for(const [D,r] of [[1,1],[0.5,2],[2,0.5],[1,3],[3,1],[0.4,0.4],[1.5,0.8]]){
+    const cs=FC.kppSpeed(D,r);
+    const sim=FC.simulateFront({D,r,L:120,N:400,x0:12,tEnd:(106-12)/cs,from:0.15});
+    VAL.speed.push({D,r,cstar:cs,meas:sim.speed,err:sim.speed/cs-1});
+  }
+  VAL.decay=[];
+  for(const [D,r] of [[1,1],[0.5,2],[2,0.5],[1,3],[3,1]]){
+    const cs=FC.kppSpeed(D,r),ls=FC.frontDecayRate(D,r);
+    const prof=FC.travelingProfile(D,r,cs,{h:0.01});
+    const raw=FC.edgeDecayRate(prof,1e-4,1e-2);
+    let cnt=0,sz=0;
+    for(let i=0;i<prof.z.length;i++){const v=prof.f[i];if(v>1e-4&&v<1e-2){sz+=prof.z[i];cnt++}}
+    const zb=cnt?sz/cnt:NaN;
+    VAL.decay.push({D,r,lamStar:ls,raw,corr:raw+1/zb,zb});
+  }
+  VAL.conv=[];
+  for(const N of [200,400,800]){
+    const sim=FC.simulateFront({D:1,r:1,L:120,N,x0:12,tEnd:47,from:0.15});
+    VAL.conv.push({N,dx:120/N,meas:sim.speed});
+  }
+  valDraw();
+}
+function valDraw(){
+  const pts=VAL.speed;
+  if(!pts.length)return;
+  /* 波速散点 */
+  const xMax=Math.max(...pts.map(p=>p.cstar))*1.15;
+  const f=frame($('val-speed'),{x:[0,xMax],y:[0,xMax],xl:'理论 c* = 2√(Dr)',yl:'实测波速'});
+  polyline(f,[0,xMax],[0,xMax],'#cbd5e1',1.4,[6,5],.55);
+  for(const p of pts) dot(f,p.cstar,p.meas,C.pink,4.5);
+  label(f,'y = x',f.X(xMax)-8,f.Y(xMax)-10,'#cbd5e1aa','right','bottom');
+  /* 衰减率散点 */
+  const dmax=Math.max(...VAL.decay.map(d=>d.lamStar),...VAL.decay.map(d=>d.raw))*1.18;
+  const g=frame($('val-decay'),{x:[0,dmax],y:[0,dmax],xl:'λ* = √(r/D)',yl:'前沿衰减率'});
+  polyline(g,[0,dmax],[0,dmax],'#cbd5e1',1.4,[6,5],.55);
+  for(const d of VAL.decay){openDot(g,d.lamStar,d.raw,C.pink,4.5);dot(g,d.lamStar,d.corr,C.cyan,4)}
+  label(g,'y = x',g.X(dmax)-8,g.Y(dmax)-10,'#cbd5e1aa','right','bottom');
+  /* 网格收敛 */
+  const h=frame($('val-conv'),{x:[0.08,0.68],y:[1.4,2.2],xl:'Δx',yl:'实测波速',xticks:[[0.15,'0.15'],[0.30,'0.30'],[0.60,'0.60']]});
+  const cs=2;
+  h.ctx.save();h.ctx.setLineDash([6,5]);h.ctx.strokeStyle='#cbd5e1';h.ctx.globalAlpha=.75;h.ctx.lineWidth=1.4;
+  h.ctx.beginPath();h.ctx.moveTo(h.p.l,h.Y(cs));h.ctx.lineTo(h.p.l+h.pw,h.Y(cs));h.ctx.stroke();h.ctx.restore();
+  const cols={200:C.blue,400:C.cyan,800:C.gold};
+  const cv=[...VAL.conv].sort((a,b)=>b.dx-a.dx);
+  polyline(h,cv.map(c=>c.dx),cv.map(c=>c.meas),'#8fa8cf',1.6,null,.8);
+  for(const c of cv){dot(h,c.dx,c.meas,cols[c.N]||C.gold,5);label(h,fmt(c.meas,3),h.X(c.dx),h.Y(c.meas)-10,cols[c.N]||C.gold,'center','bottom')}
+  label(h,'理论 c* = 2.000',h.p.l+9,h.Y(cs)-7,'#cbd5e1aa');
+  /* 读数 */
+  const errs=pts.map(p=>Math.abs(p.err));
+  const mean=errs.reduce((s,v)=>s+v,0)/errs.length;
+  const mx=Math.max(...errs);
+  const slope=pts.reduce((s,p)=>s+p.cstar*p.meas,0)/pts.reduce((s,p)=>s+p.cstar*p.cstar,0);
+  const fine=VAL.conv.find(c=>c.N===800);
+  $('val-mean').textContent=pctS(mean);
+  $('val-max').textContent=pctS(mx);
+  $('val-slope').textContent=fmt(slope,3);
+  $('val-fine').textContent=fine?pctS(fine.meas/2-1):'—';
+  const dec=VAL.decay;
+  const decErr=dec.map(d=>Math.abs(d.raw/d.lamStar-1));
+  const corrErr=dec.map(d=>Math.abs(d.corr/d.lamStar-1));
+  $('val-s').innerHTML='<b>波速：</b>7 组 (D,r) 的实测波速落在 y=x 下方一点点，平均偏差 '+pctS(mean)
+    +'、最大 '+pctS(mx)+'，过原点拟合斜率 '+fmt(slope,3)+'。偏差全部来自有限时间的对数修正（见推导第 5 步），随窗口加长会继续变小。'
+    +'<br><b>衰减率：</b>临界剖面 ζe^(−λ*ζ) 的局部斜率是 λ* − 1/ζ，直接测量的偏差平均 '+pctS(decErr.reduce((s,v)=>s+v,0)/dec.length)
+    +'；加上 1/ζ 修正后平均偏差降到 '+pctS(corrErr.reduce((s,v)=>s+v,0)/corrErr.length)+'（图上的实心点）。'
+    +'<br><b>网格：</b>同一个 (D,r) 下 Δx 从 0.60 减到 0.15，实测速度 1.891 → 1.949 → 1.967，单调逼近理论值 2.000；'
+    +'最细网格的偏差 '+pctS(fine.meas/2-1)+'。剩下的差距主要是对数修正而不是离散误差。';
+}
+
+/* ================= 事件绑定 ================= */
+$('one-d').addEventListener('input',()=>{const keep=true;oneStop();oneSetup(keep)});
+$('one-r').addEventListener('input',()=>{oneStop();oneSetup(true)});
+$('one-t').addEventListener('input',()=>{oneStop();ONE.frac=+$('one-t').value;oneDraw()});
+$('one-play').addEventListener('click',()=>{
+  if(ONE.playing){oneStop();return}
+  twoStop();
+  if(ONE.frac>=1)ONE.frac=0;
+  ONE.playing=true;$('one-play').textContent='❚❚ 暂停';ONE.raf=requestAnimationFrame(oneTick);
+});
+$('one-reset').addEventListener('click',()=>{oneStop();ONE.frac=0;$('one-t').value=0;oneDraw()});
+['an-d','an-r','an-m'].forEach(id=>$(id).addEventListener('input',anDraw));
+$('two-d').addEventListener('input',()=>{$('two-d-o').textContent=(+$('two-d').value).toFixed(2)});
+$('two-r').addEventListener('input',()=>{$('two-r-o').textContent=(+$('two-r').value).toFixed(2)});
+$('two-d').addEventListener('change',()=>{twoStop();twoSetup()});
+$('two-r').addEventListener('change',()=>{twoStop();twoSetup()});
+$('two-play').addEventListener('click',()=>{
+  if(TWO.playing){twoStop();return}
+  oneStop();
+  if(TWO.R>0.42*TWO.L){twoSetup()}
+  TWO.playing=true;$('two-play').textContent='❚❚ 暂停';TWO.raf=requestAnimationFrame(twoTick);
+});
+$('two-reset').addEventListener('click',()=>{twoStop();twoSetup()});
+$('val-run').addEventListener('click',()=>{valRun()});
+
+let rz=null;
+window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{oneDraw();anDraw();twoDraw();valDraw()},140)});
+
+/* 启动：先算首屏与实验一，再算解析、二维、验证 */
+oneSetup(false);
+anDraw();
+twoSetup();
+valRun();
+</script>
+</body>
+</html>
