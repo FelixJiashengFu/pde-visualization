@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="圆形鼓面交互可视化：单位圆盘上二维波动方程的 Dirichlet 本征模态，Bessel 函数零点、节圆与节径、圆膜频率比为何不是谐波。">
+<title>圆形鼓面｜Bessel 模态与节线</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:55px 0 32px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(2rem,4.8vw,3.6rem);line-height:1.12;letter-spacing:-.035em;margin:12px 0}.hero p{max-width:840px;color:var(--soft);font-size:1.07rem;margin:0}.hero .sub{margin-top:12px;color:var(--muted);font-size:.92rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#121c34;color:var(--soft);font-size:.86rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}h3{font-size:1.1rem}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.short{height:280px}canvas.plot.tall{height:440px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+.hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:28px;align-items:center;padding:34px 0 26px}
+.hero-copy{min-width:0}
+.hero-fig{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:12px 12px 10px;box-shadow:0 12px 35px rgba(1,6,20,.17)}
+.hero-fig canvas{display:block;width:100%;height:312px;background:var(--canvas);border-radius:12px;border:1px solid #263958}
+.hero-fig .cap{font-size:.78rem;color:var(--muted);margin:9px 3px 0;line-height:1.5}
+.mix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.mix-row{display:flex;align-items:center;gap:10px;background:#101a31;border:1px solid #263955;border-radius:11px;padding:8px 11px;min-width:0}
+.mix-row label{display:flex;align-items:center;gap:7px;font-size:.84rem;color:var(--soft);white-space:nowrap;cursor:pointer}
+.mix-row input[type=checkbox]{width:17px;height:17px;accent-color:var(--cyan);cursor:pointer;flex:none}
+.mix-row input[type=range]{flex:1 1 70px;min-width:56px;height:24px;accent-color:var(--gold);background:transparent;border:0;padding:0}
+.mix-row output{font-size:.8rem;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2.4em;text-align:right}
+.ctl-label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}
+.control label.toggle{display:flex;align-items:center;gap:8px;background:#111b34;border:1px solid #52647f;border-radius:9px;padding:9px 10px;min-height:42px;font-size:.9rem;color:var(--soft);font-weight:500;cursor:pointer;margin:0;width:100%}
+.toggle input{width:17px;height:17px;accent-color:var(--cyan);flex:none}
+tr.hl td{background:rgba(251,191,36,.10);color:#ffe9b3}
+@media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.short{height:250px}canvas.plot.tall{height:340px}.hero{padding:38px 0 22px}.hero{grid-template-columns:1fr}.hero-fig canvas{height:290px}.mix{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="hero-copy">
+    <div class="eyebrow">Circular drum · 二维波动 · Bessel 模态</div>
+    <h1>圆形鼓面：<br>Bessel 模态与节线</h1>
+    <p>单位圆盘上的二维波动方程 <i>u</i><sub><i>tt</i></sub>=<i>c</i><sup>2</sup>Δ<i>u</i>，鼓边固定。用极坐标分离变量后，径向方程自己就是 Bessel 方程；允许的径向波数不再是整数，而是 <i>J</i><sub><i>m</i></sub> 的正零点。于是鼓面被切成节圆与节径，频率也不成整数比。</p>
+    <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度以圆盘半径为单位（<i>r</i>=1 即鼓边），波速 <i>c</i> 与频率使用同一套无量纲单位。</p>
+    <nav class="nav" aria-label="页内导航">
+      <a href="#problem">方程与条件</a><a href="#exp1">实验一 · 花纹</a><a href="#exp2">实验二 · 音阶</a><a href="#exp3">实验三 · 叠加</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
+    </nav>
+  </div>
+  <figure class="hero-fig" style="margin:0">
+    <canvas id="d0-gal" role="img" aria-label="两个模态的瞬时花纹：左侧为一条节圆，右侧为两条节径"></canvas>
+    <figcaption class="cap">两种节线：<b style="color:var(--gold)">金色虚线</b>是节圆（振动恒为零的同心圆），<b style="color:var(--cyan)">青色</b>是过圆心的节径。<span id="d0-cap">—</span></figcaption>
+  </figure>
+</header>
+<main class="wrap">
+
+<section id="problem">
+  <div class="section-kicker">Problem</div>
+  <h2>单位圆盘上的 Dirichlet 本征问题</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>极坐标下的波动方程</h3>
+      <div class="eq"><i>u</i><sub><i>tt</i></sub> = <i>c</i><sup>2</sup>Δ<i>u</i> = <i>c</i><sup>2</sup><span class="big">(</span> <i>u</i><sub><i>rr</i></sub> + <span class="frac"><span>1</span><span><i>r</i></span></span><i>u</i><sub><i>r</i></sub> + <span class="frac"><span>1</span><span><i>r</i><sup>2</sup></span></span><i>u</i><sub><i>θθ</i></sub> <span class="big">)</span></div>
+      <p class="symbol-note"><b>读法：</b>“<i>u</i> 对时间的二阶变化率，等于波速平方乘拉普拉斯算子”。<b>Δ<i>u</i></b> 在极坐标下多出 <b>1/<i>r</i></b> 与 <b>1/<i>r</i><sup>2</sup></b> 两个因子，因为等间距的极坐标网格在圆心附近被压密。区域是单位圆盘 <b>0≤<i>r</i>&lt;1</b>。</p>
+      <div class="eq"><i>u</i>(1,<i>θ</i>,<i>t</i>) = 0,&nbsp;&nbsp; <i>u</i>(<i>r</i>,<i>θ</i>,0)=<i>u</i><sub>0</sub>(<i>r</i>,<i>θ</i>),&nbsp;&nbsp; <i>u</i><sub><i>t</i></sub>(<i>r</i>,<i>θ</i>,0)=0</div>
+      <p class="symbol-note"><b>Dirichlet 条件</b>：鼓边固定不动，所以 <i>r</i>=1 处位移恒为零。本页把它当作定义“模态”的边界条件；零初速度只是为了写成驻波 <i>u</i>∝cos(<i>ωt</i>)，不影响任何空间结构。</p>
+    </div>
+    <div class="card">
+      <h3>分离变量：拆成三个一维问题</h3>
+      <div class="eq"><i>u</i>(<i>r</i>,<i>θ</i>,<i>t</i>) = <i>R</i>(<i>r</i>)·Θ(<i>θ</i>)·<i>T</i>(<i>t</i>)</div>
+      <div class="eq"><i>T</i>″ + <i>ω</i><sup>2</sup><i>T</i> = 0,&nbsp;&nbsp; Θ″ + <i>m</i><sup>2</sup>Θ = 0,&nbsp;&nbsp; <i>r</i><sup>2</sup><i>R</i>″ + <i>rR</i>′ + (<i>λ</i><sup>2</sup><i>r</i><sup>2</sup> − <i>m</i><sup>2</sup>)<i>R</i> = 0</div>
+      <p class="symbol-note"><b>为什么是这三个：</b>角度方向要满足 2π 周期，Θ″+<i>m</i><sup>2</sup>Θ=0 的周期解只允许 <b><i>m</i>=0,1,2,…</b> 取整数；时间方程给出 <b><i>ω</i>=<i>cλ</i></b>，把时间频率和径向波数 <i>λ</i> 绑在一起；最后一行是 ν=<i>m</i> 阶的 <b>Bessel 方程</b>，它没有初等解，解就叫 Bessel 函数 <i>J</i><sub><i>m</i></sub>。</p>
+      <p class="symbol-note"><b>符号：</b><i>λ</i> 读作“拉姆达”，在本页是<b>径向波数</b>（每单位半径转过多少个弧度）；<i>m</i> 是<b>角向量子数</b>（花纹有几重对称）；<i>n</i> 是<b>径向序号</b>（第几个零点）。注意有些书把 <i>m</i>、<i>n</i> 的次序反过来用，本页固定为（角向 <i>m</i>，径向 <i>n</i>）。</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（特征值＝零点）：</strong>径向解必须满足 <i>R</i>(1)=0，即 <i>J</i><sub><i>m</i></sub>(<i>λ</i>)=0。所以 <i>λ</i> 只能取 <i>J</i><sub><i>m</i></sub> 的正零点 <i>λ</i><sub><i>m</i>1</sub>&lt;<i>λ</i><sub><i>m</i>2</sub>&lt;…，记第 <i>n</i> 个为 <i>λ</i><sub><i>mn</i></sub>。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（频率）：</strong><i>ω</i><sub><i>mn</i></sub>=<i>c</i>·<i>λ</i><sub><i>mn</i></sub>。最低音是 (0,1)，第二低是 (1,1) 而不是 (0,2)——矩形膜的习惯在这里失效。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（节线）：</strong>节圆半径 <i>r</i><sub><i>k</i></sub>=<i>λ</i><sub><i>mk</i></sub>/<i>λ</i><sub><i>mn</i></sub>（<i>k</i>=1…<i>n</i>−1，共 <i>n</i>−1 条）；节径由 cos <i>mθ</i>=0 给出，共 <i>m</i> 条过圆心的直线。</div></div>
+  </div>
+  <h3 style="margin:26px 0 12px">前十个特征值：本页计算值与参考值</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>模态 (<i>m</i>,<i>n</i>)</th><th><i>λ</i><sub><i>mn</i></sub>（本页 Newton 求根）</th><th><i>λ</i><sub><i>mn</i></sub>（参考值）</th><th>|差|</th><th><i>ω</i>/<i>ω</i><sub>01</sub></th></tr></thead>
+    <tbody id="zero-table"></tbody>
+  </table></div>
+  <p class="caption">参考值是 Bessel 函数零点的标准数值（10 位小数）。页面用“扫描变号 + 二分 + 三次 Newton”求根，误差应在 1e−9 以内——这张表本身就是一次现场核对。</p>
+</section>
+
+<section id="exp1">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：一张鼓面的花纹</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="d1-mode">模态 (<i>m</i>,<i>n</i>)</label><select id="d1-mode"></select></div>
+      <div class="control range"><label for="d1-c">波速 <i>c</i> <output id="d1-c-o">1.00</output></label><input id="d1-c" type="range" min="0.6" max="2" step="0.02" value="1"></div>
+      <div class="control range"><label for="d1-phase">相位 <i>ωt</i> <output id="d1-phase-o">0.70π</output></label><input id="d1-phase" type="range" min="0" max="6.283185307179586" step="0.01" value="2.2"></div>
+      <div class="btns"><button id="d1-play">▶ 播放</button><button class="ghost" id="d1-reset">重置</button></div>
+      <p class="hint">相位是 <i>ωt</i> 的弧度值：0 时整个鼓面处于最大位移，π/2 时回到平衡位置。圆盘颜色是 <i>z</i>=<i>J</i><sub><i>m</i></sub>(<i>λr</i>)cos(<i>mθ</i>)cos(<i>ωt</i>) 除以该模态的峰值，按 −1→+1 映射到深蓝→青→金。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>圆盘顶视：位移热图</h3><span id="d1-disc-sub">—</span></div>
+        <canvas id="d1-disc" class="plot tall" role="img" aria-label="圆形鼓面某一模态的瞬时位移热图，叠加节圆与节径"></canvas>
+        <div class="legend">
+          <span style="color:var(--gold)"><i class="swatch dash"></i>节圆（振动恒为 0）</span>
+          <span style="color:var(--cyan)"><i class="swatch" style="background:var(--cyan)"></i>节径</span>
+          <span><i class="swatch box" style="background:#fdec80"></i>+1 向上最大</span>
+          <span><i class="swatch box" style="background:#10143a"></i>−1 向下最大</span>
+          <span><i class="swatch box" style="background:#2dd4bf"></i>0 平衡</span>
+        </div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>径向因子 <i>J</i><sub><i>m</i></sub>(<i>λr</i>)</h3><span>横轴 <i>r</i>∈[0,1]；纵轴除以峰值</span></div>
+        <canvas id="d1-radial" class="plot tall" role="img" aria-label="径向因子随半径的变化，标出内部零点即节圆半径"></canvas>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--gold)"></i>包络 <i>J</i><sub><i>m</i></sub>(<i>λr</i>)/峰值</span>
+          <span><i class="swatch dash" style="color:var(--cyan)"></i>当前相位下的直径剖面</span>
+          <span style="color:var(--gold)"><i class="swatch dash"></i>节圆半径 <i>r</i><sub><i>k</i></sub>=<i>λ</i><sub><i>mk</i></sub>/<i>λ</i><sub><i>mn</i></sub></span>
+        </div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">特征值 <i>λ</i><sub><i>mn</i></sub></span><strong id="d1-r-lam">—</strong></div>
+      <div class="metric"><span class="metric-label">频率 <i>ω</i>=<i>cλ</i></span><strong id="d1-r-om">—</strong></div>
+      <div class="metric"><span class="metric-label">周期 <i>T</i>=2π/<i>ω</i></span><strong id="d1-r-T">—</strong></div>
+      <div class="metric"><span class="metric-label">节线（节圆 · 节径）</span><strong id="d1-r-nodes">—</strong></div>
+    </div>
+    <div class="status" id="d1-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="exp2">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：圆膜的音阶——为什么鼓不是谐波乐器</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="d2-view">视图</label><select id="d2-view"><option value="dots">点阵 · 按角向量子数 m 分行</option><option value="ladder">阶梯 · 按 λ 由小到大排序</option></select></div>
+      <div class="control" style="flex:1 1 210px"><span class="ctl-label">谐波参考线</span><label class="toggle"><input type="checkbox" id="d2-harm" checked> <span>画出 <i>k</i>·<i>ω</i><sub>01</sub>（<i>k</i>=2…5）</span></label></div>
+      <p class="hint">横轴是频率比 <i>ω</i><sub><i>mn</i></sub>/<i>ω</i><sub>01</sub>。若鼓是“谐波乐器”，每个点都应落在整数上；实际点全部错开，这就是圆膜的经典结论。</p>
+    </div>
+    <div class="viz-card card" style="padding:15px 15px 12px">
+      <div class="viz-title"><h3>模态频率谱</h3><span>12 个模态，<i>m</i>=0…3、<i>n</i>=1…3</span></div>
+      <canvas id="d2-spec" class="plot" role="img" aria-label="圆膜各模态频率与基频之比的点阵或阶梯图"></canvas>
+      <div class="legend">
+        <span><i class="swatch box" style="background:#77a6ff;border-radius:50%"></i>模态 (m,n)</span>
+        <span><i class="swatch box" style="background:var(--gold);border-radius:50%"></i>实验一选中的模态</span>
+        <span style="color:var(--gold)"><i class="swatch dash"></i>整数倍基频 <i>kω</i><sub>01</sub></span>
+        <span style="color:var(--cyan)"><i class="swatch" style="background:var(--cyan)"></i>基频 <i>ω</i><sub>01</sub></span>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">基频 <i>ω</i><sub>01</sub>=<i>cλ</i><sub>01</sub></span><strong id="d2-r-base">—</strong></div>
+      <div class="metric"><span class="metric-label">第二低模态的比值</span><strong id="d2-r-second">—</strong></div>
+      <div class="metric"><span class="metric-label">(0,2)/(0,1) 的比值</span><strong id="d2-r-ring">—</strong></div>
+      <div class="metric"><span class="metric-label">最接近整数比的模态</span><strong id="d2-r-near">—</strong></div>
+    </div>
+    <div class="status" id="d2-status" aria-live="polite"></div>
+    <h3 style="margin:24px 0 12px"><i>ω</i><sub><i>mn</i></sub>/<i>ω</i><sub>01</sub> 比值表</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>模态 (<i>m</i>,<i>n</i>)</th><th><i>λ</i><sub><i>mn</i></sub></th><th><i>ω</i>/<i>ω</i><sub>01</sub></th><th>节圆</th><th>节径</th><th>花纹</th></tr></thead>
+      <tbody id="ratio-table"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="exp3">
+  <div class="section-kicker">Experiment 3</div>
+  <h2>实验三：叠加——花纹为什么会漂移</h2>
+  <div class="card">
+    <div class="mix" role="group" aria-label="参与叠加的模态与权重">
+      <div class="mix-row"><label><input type="checkbox" id="d3-on-01" checked> <span>(0,1) 基频</span></label><input type="range" id="d3-w-01" min="0" max="1" step="0.01" value="1"><output id="d3-w-01-o">1.00</output></div>
+      <div class="mix-row"><label><input type="checkbox" id="d3-on-11"> <span>(1,1)</span></label><input type="range" id="d3-w-11" min="0" max="1" step="0.01" value="0.55"><output id="d3-w-11-o">0.55</output></div>
+      <div class="mix-row"><label><input type="checkbox" id="d3-on-21" checked> <span>(2,1)</span></label><input type="range" id="d3-w-21" min="0" max="1" step="0.01" value="0.7"><output id="d3-w-21-o">0.70</output></div>
+      <div class="mix-row"><label><input type="checkbox" id="d3-on-12" checked> <span>(1,2)</span></label><input type="range" id="d3-w-12" min="0" max="1" step="0.01" value="0.5"><output id="d3-w-12-o">0.50</output></div>
+    </div>
+    <div class="controls">
+      <div class="control range"><label for="d3-phase">相位 τ=<i>ω</i><sub>01</sub><i>t</i> <output id="d3-phase-o">0.00π</output></label><input id="d3-phase" type="range" min="0" max="6.283185307179586" step="0.005" value="0"></div>
+      <div class="btns"><button id="d3-play">▶ 播放</button><button class="ghost" id="d3-reset">重置</button></div>
+      <p class="hint">每个模态保留自己的频率：第 <i>i</i> 个模态的时间因子是 cos((<i>λ</i><sub><i>i</i></sub>/<i>λ</i><sub>01</sub>)·τ)。因为比值不是整数，τ 走满 2π 后鼓面并不回到原样——这正是圆鼓“余音不成调”的原因。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>叠加后的鼓面</h3><span id="d3-sub">—</span></div>
+        <canvas id="d3-disc" class="plot tall" role="img" aria-label="若干模态加权叠加后的鼓面位移热图"></canvas>
+        <div class="legend">
+          <span><i class="swatch box" style="background:#fdec80"></i>+1 向上最大</span>
+          <span><i class="swatch box" style="background:#10143a"></i>−1 向下最大</span>
+          <span><i class="swatch box" style="background:#2dd4bf"></i>0 平衡</span>
+          <span><i class="swatch box" style="background:linear-gradient(90deg,#08102c,#2dd4bf,#fdec80)"></i>色标按当前最大值归一化</span>
+        </div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>沿 θ=0 的合成剖面</h3><span>细虚线为各模态的贡献</span></div>
+        <canvas id="d3-prof" class="plot tall" role="img" aria-label="叠加后沿一条直径的位移剖面与各模态贡献"></canvas>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--gold)"></i>合成剖面</span>
+          <span><i class="swatch dash" style="color:var(--cyan)"></i>(0,1)</span>
+          <span><i class="swatch dash" style="color:var(--violet)"></i>(1,1)</span>
+          <span><i class="swatch dash" style="color:var(--blue)"></i>(2,1)</span>
+          <span><i class="swatch dash" style="color:var(--pink)"></i>(1,2)</span>
+        </div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">参与模态数</span><strong id="d3-r-count">—</strong></div>
+      <div class="metric"><span class="metric-label">频率跨度（<i>ω</i><sub>01</sub> 为单位）</span><strong id="d3-r-span">—</strong></div>
+      <div class="metric"><span class="metric-label">权重和 Σ<i>w</i>（归一化）</span><strong id="d3-r-w">—</strong></div>
+      <div class="metric"><span class="metric-label">当前 max|<i>z</i>|</span><strong id="d3-r-max">—</strong></div>
+    </div>
+    <div class="status" id="d3-status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="derivation">
+  <div class="section-kicker">Derivation</div>
+  <h2>从方程到图：六个要点</h2>
+  <div class="steps">
+    <div class="card step"><span class="step-num">1</span><h3>极坐标拉普拉斯</h3><p>在 (r,θ) 下 Δu=u<sub>rr</sub>+u<sub>r</sub>/r+u<sub>θθ</sub>/r²。多出的 1/r 与 1/r² 是坐标变换的雅可比，不是物理项；但它们让 r→0 处格外敏感，这也是圆盘问题比矩形困难的地方。</p></div>
+    <div class="card step"><span class="step-num">2</span><h3>分离变量</h3><p>设 u=R(r)Θ(θ)T(t) 并除以 RΘT，得到三段只依赖各自变量的式子。它们必须同时等于常数，于是拆成三个常微分方程。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>角度方向</h3><p>θ 走一圈要回到原值，所以 m 是整数。m=0 是轴对称（只有节圆），m=1 是一条节径，m=2 是两条……每个 m 都给出“几重花瓣”的花纹。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>径向方向</h3><p>令 x=λr，方程化为 x²R″+xR′+(x²−m²)R=0，即 Bessel 方程。有界解只有一个，就是 J<sub>m</sub>(x)；它在 r=0 处有限，把 m&gt;0 的奇异解排除掉。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>边界定特征值</h3><p>R(1)=J<sub>m</sub>(λ)=0 把连续的 λ 切成离散的零点 λ<sub>m1</sub>&lt;λ<sub>m2</sub>&lt;…。这一步就是“鼓面只能发出特定音高”的数学来源，与弦上 sin(nπx) 的 nπ 完全平行。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>节线与音阶</h3><p>J<sub>m</sub>(λ<sub>mn</sub>r) 的内部零点给出 n−1 条节圆；cos mθ=0 给出 m 条节径。频率比 λ<sub>mn</sub>/λ<sub>01</sub> 是超越方程的根，除 1 之外没有整数比，所以圆膜（以及任何二维鼓）都不是谐波乐器。</p></div>
+  </div>
+</section>
+
+<section id="symbols">
+  <div class="section-kicker">Symbols</div>
+  <h2>数学符号速查表</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>符号</th><th>读法</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>u(r,θ,t)</td><td>位移场</td><td>鼓面在时刻 t 的法向位移；本页用无量纲单位，峰值归一化为 1。</td></tr>
+      <tr><td>c</td><td>波速</td><td>u<sub>tt</sub>=c²Δu 中的常数；只改变频率与时间尺度，不改变空间花纹。</td></tr>
+      <tr><td>Δ</td><td>拉普拉斯算子</td><td>极坐标下 u<sub>rr</sub>+u<sub>r</sub>/r+u<sub>θθ</sub>/r²；圆盘的“二阶导数总开关”。</td></tr>
+      <tr><td>λ<sub>mn</sub></td><td>特征值 / 径向波数</td><td>J<sub>m</sub> 的第 n 个正零点。它是超越方程的根，不是整数也不是 π 的有理倍数。</td></tr>
+      <tr><td>ω<sub>mn</sub></td><td>角频率</td><td>ω=cλ；单位是“弧度每时间”。周期 T=2π/ω。</td></tr>
+      <tr><td>J<sub>m</sub>(x)</td><td>Bessel 函数</td><td>Bessel 方程的有界解，x→0 时 ~(x/2)<sup>m</sup>/m!。m=0 时 J<sub>0</sub>(0)=1。</td></tr>
+      <tr><td>m</td><td>角向量子数</td><td>0,1,2,…；决定花纹的对称重数与节径条数。</td></tr>
+      <tr><td>n</td><td>径向序号</td><td>1,2,3,…；第 n 个零点，决定节圆条数 n−1。</td></tr>
+      <tr><td>r<sub>k</sub></td><td>节圆半径</td><td>r<sub>k</sub>=λ<sub>mk</sub>/λ<sub>mn</sub>（k=1…n−1），总在 (0,1) 内。</td></tr>
+      <tr><td>τ</td><td>无量纲时间</td><td>实验三取 τ=ω<sub>01</sub>t，于是第 i 个模态的相位是 (λ<sub>i</sub>/λ<sub>01</sub>)τ。</td></tr>
+      <tr><td>节径</td><td>nodal diameter</td><td>cos mθ=0 的 m 条过圆心直线：θ=(π/2+kπ)/m，k=0…m−1。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="limits">
+  <div class="section-kicker">Scope</div>
+  <h2>限制与验证</h2>
+  <div class="card">
+    <ul class="limit-list">
+      <li><b>精确结论：</b><i>λ</i><sub><i>mn</i></sub> 是 <i>J</i><sub><i>m</i></sub> 的零点、<i>ω</i>=<i>cλ</i>、节圆半径 <i>λ</i><sub><i>mk</i></sub>/<i>λ</i><sub><i>mn</i></sub>、节径条数 <i>m</i>、模态在圆盘上（权重 <i>r</i>）两两正交，全部是解析结果，不是数值巧合。</li>
+      <li><b>数值近似：</b><i>J</i><sub><i>m</i></sub>(<i>x</i>) 在 <i>x</i>&lt;13 用幂级数、在 <i>x</i>≥13 用渐近展开（最优截断），与积分表示的差约 1e−12；零点用变号扫描 + 二分 + Newton 求得，与标准零点表相差 1e−9 以内。颜色只是把 <i>z</i> 线性映射到色标，不改变几何。</li>
+      <li><b>只画单模态与有限叠加：</b>实验一显示一个本征模态的驻波，实验三显示 4 个模态的加权叠加。真实鼓面的初值问题还要把 <i>u</i><sub>0</sub> 展开成 <i>J</i><sub><i>m</i></sub> 级数（系数由 ∫<i>u</i><sub>0</sub><i>J</i><sub><i>m</i></sub><i>r</i> d<i>r</i> 给出），本页不实现任意初值的展开。</li>
+      <li><b>几何与物理的简化：</b>单位圆盘、固定边界、无阻尼、常波速、无源项。真实鼓膜有张力不均匀、空气阻尼与非线性大振幅效应，那会移动频率并让节线模糊。</li>
+      <li><b>圆心与奇性：</b><i>m</i>&gt;0 的模态在 <i>r</i>=0 处位移为零（<i>J</i><sub><i>m</i></sub>(0)=0），所以圆心永远是节点；画面上圆心附近颜色接近中性的青色，这不是渲染错误。</li>
+    </ul>
+    <div class="conclusion"><strong>一句话：</strong>圆盘把“边界条件变成离散音高”这件事做得很干净：分离变量后只剩一个 Bessel 方程，鼓边固定就把波数锁在 <i>J</i><sub><i>m</i></sub> 的零点上；零点之间的比值不成整数比，于是鼓面的花纹由节圆与节径组成，而它的声音不是谐波。</div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · 圆形鼓面专题。数学内核算在 <code>&lt;script id="core"&gt;</code> 中，验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+const CircleDrumCore=(()=>{
+  const PI=Math.PI,TAU=2*PI;
+  const REFERENCE_ZEROS=[
+    [0,[2.4048255577,5.5200781103,8.6537279129,11.7915344391]],
+    [1,[3.8317059702,7.0155866698,10.1734681351]],
+    [2,[5.1356223018,8.4172441404]],
+    [3,[6.3801618952]]
+  ];
+  function fact(n){let f=1;for(let k=2;k<=n;k++)f*=k;return f}
+  // 小 x：幂级数 J_m(x)=Σ (-1)^k (x/2)^(2k+m) / (k!(k+m)!)
+  function besselJSeries(m,x){
+    const h=x/2,h2=h*h;
+    let term=Math.pow(h,m)/fact(m),sum=term;
+    for(let k=1;k<=420;k++){
+      term*=-h2/(k*(k+m));
+      sum+=term;
+      if(Math.abs(term)<=1e-18*Math.abs(sum)||term===0)break;
+    }
+    return sum;
+  }
+  // 大 x：渐近展开（最优截断），误差随 x 指数下降
+  function besselJAsymp(m,x){
+    const mu=4*m*m,w=x-m*PI/2-PI/4;
+    let b=1,P=1,Q=0;
+    for(let k=1;k<=90;k++){
+      const next=b*(mu-(2*k-1)*(2*k-1))/(8*k*x);
+      if(!Number.isFinite(next))break;
+      if(Math.abs(next)>=Math.abs(b))break;
+      b=next;
+      if(k%2===0)P+=((k/2)%2===0?1:-1)*b;
+      else Q+=(((k-1)/2)%2===0?1:-1)*b;
+      if(Math.abs(b)<=1e-19)break;
+    }
+    return Math.sqrt(2/(PI*x))*(Math.cos(w)*P-Math.sin(w)*Q);
+  }
+  function besselJ(m,x){
+    if(!Number.isFinite(x))return NaN;
+    if(x<0)return ((m%2)?-1:1)*besselJ(m,-x);
+    if(x===0)return m===0?1:0;
+    return x<13?besselJSeries(m,x):besselJAsymp(m,x);
+  }
+  // J_m'(x) = (J_{m-1}(x) - J_{m+1}(x))/2，且 J_{-1}=-J_1
+  function besselJp(m,x){return (besselJ(m-1,x)-besselJ(m+1,x))/2}
+  const zeroCache=new Map();
+  function besselJZero(m,n){
+    const key=m+':'+n;
+    if(zeroCache.has(key))return zeroCache.get(key);
+    let a=0.05,fa=besselJ(m,a),lo=null,hi=null,seen=0;
+    for(let k=1;k<=900;k++){
+      const b=a+0.15,fb=besselJ(m,b);
+      if((fa<0)!==(fb<0)){seen++;if(seen===n){lo=a;hi=b;break}}
+      a=b;fa=fb;
+    }
+    if(lo===null)throw new Error('未找到 J_'+m+' 的第 '+n+' 个正零点');
+    const neg=besselJ(m,lo)<0;
+    for(let i=0;i<100;i++){
+      const mid=(lo+hi)/2,fm=besselJ(m,mid);
+      if((fm<0)===neg)lo=mid;else hi=mid;
+    }
+    let x=(lo+hi)/2;
+    for(let i=0;i<3;i++)x-=besselJ(m,x)/besselJp(m,x);
+    zeroCache.set(key,x);
+    return x;
+  }
+  const maxCache=new Map();
+  function modeMaxAbs(m,n){
+    const key=m+':'+n;
+    if(maxCache.has(key))return maxCache.get(key);
+    const lam=besselJZero(m,n);let best=0;
+    for(let i=0;i<=800;i++)best=Math.max(best,Math.abs(besselJ(m,lam*i/800)));
+    maxCache.set(key,best);
+    return best;
+  }
+  function radialFactor(m,n,r){return besselJ(m,besselJZero(m,n)*r)}
+  function angularFactor(m,theta){return Math.cos(m*theta)}
+  function modeValue(m,n,r,theta,t,c){
+    const cc=(c===undefined)?1:c;
+    const lam=besselJZero(m,n);
+    return besselJ(m,lam*r)*Math.cos(m*theta)*Math.cos(cc*lam*t);
+  }
+  function nodeRadii(m,n){
+    const lam=besselJZero(m,n),out=[];
+    for(let k=1;k<n;k++)out.push(besselJZero(m,k)/lam);
+    return out;
+  }
+  function nodalLineCount(m,n){return{circles:n-1,diameters:m,total:m+n-1}}
+  function freqRatio(m,n){return besselJZero(m,n)/besselJZero(0,1)}
+  // 节径方向：cos(mθ)=0 -> θ=(π/2+kπ)/m，k=0…m-1，模 π 恰好 m 条
+  function angularNodes(m){
+    const out=[];
+    for(let k=0;k<m;k++)out.push((PI/2+k*PI)/m);
+    return out;
+  }
+  function modeTable(mMax,nMax){
+    const out=[];
+    for(let m=0;m<=mMax;m++)for(let n=1;n<=nMax;n++){
+      const lam=besselJZero(m,n);
+      out.push({m,n,lambda:lam,ratio:lam/besselJZero(0,1),circles:n-1,diameters:m});
+    }
+    return out.sort((a,b)=>a.lambda-b.lambda);
+  }
+  return{PI,TAU,REFERENCE_ZEROS,besselJ,besselJp,besselJZero,besselJSeries,besselJAsymp,radialFactor,angularFactor,modeValue,modeMaxAbs,nodeRadii,nodalLineCount,freqRatio,angularNodes,modeTable};
+})();
+</script>
+<script>
+const D=CircleDrumCore;
+const C={bg:'#0a0e27',grid:'rgba(120,145,190,.14)',axis:'#5b6f93',tick:'#9fb0cc',text:'#dfe8f7',muted:'#aebbd4',cyan:'#2dd4bf',pink:'#ec4899',gold:'#fbbf24',violet:'#a78bfa',blue:'#77a6ff',orange:'#fb923c',white:'#edf4ff'};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=3)=>Number.isFinite(v)?v.toFixed(d):'—';
+const LAM01=D.besselJZero(0,1);
+
+function fit(cv){
+  const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();
+  const w=Math.max(40,r.width),h=Math.max(40,r.height),W=Math.round(w*d),H=Math.round(h*d);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);
+  return{ctx,w,h};
+}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function tickText(v,s){if(Math.abs(v)<s*1e-6)return'0';const d=Math.max(0,-Math.floor(Math.log10(s)+1e-9));return v.toFixed(Math.min(d,4))}
+function frame(cv,o){
+  const{ctx,w,h}=fit(cv),p=Object.assign({l:54,r:16,t:16,b:42},o.pad||{});ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const[x0,x1]=o.x,[y0,y1]=o.y,pw=w-p.l-p.r,ph=h-p.t-p.b,X=x=>p.l+(x-x0)/(x1-x0)*pw,Y=y=>p.t+(1-(y-y0)/(y1-y0))*ph;
+  const xt=o.xticks||(()=>{const s=niceStep(x1-x0,7),a=[];for(let v=Math.ceil(x0/s)*s;v<=x1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  const yt=o.yticks||(()=>{const s=niceStep(y1-y0,5),a=[];for(let v=Math.ceil(y0/s)*s;v<=y1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';ctx.lineWidth=1;ctx.strokeStyle=C.grid;ctx.fillStyle=C.tick;ctx.textAlign='center';ctx.textBaseline='top';
+  for(const[v,l]of xt){const px=X(v);ctx.beginPath();ctx.moveTo(px,p.t);ctx.lineTo(px,p.t+ph);ctx.stroke();ctx.fillText(l,px,p.t+ph+6)}
+  ctx.textAlign='right';ctx.textBaseline='middle';for(const[v,l]of yt){const py=Y(v);ctx.beginPath();ctx.moveTo(p.l,py);ctx.lineTo(p.l+pw,py);ctx.stroke();ctx.fillText(l,p.l-7,py)}
+  ctx.strokeStyle=C.axis;ctx.strokeRect(p.l+.5,p.t+.5,pw-1,ph-1);if(y0<0&&y1>0){ctx.beginPath();ctx.moveTo(p.l,Y(0));ctx.lineTo(p.l+pw,Y(0));ctx.stroke()}
+  ctx.fillStyle=C.text;ctx.font='12.5px system-ui,"Microsoft YaHei",sans-serif';if(o.xl){ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(o.xl,p.l+pw-4,p.t+ph-4)}if(o.yl){ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(o.yl,p.l+6,p.t+5)}
+  return{ctx,w,h,X,Y,p,pw,ph,clip(){ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,pw,ph);ctx.clip()},unclip(){ctx.restore()}};
+}
+function polyline(f,xs,ys,color,width=2,dash=null,alpha=1){
+  const c=f.ctx;c.save();c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';
+  if(dash)c.setLineDash(dash);c.beginPath();let pen=false;
+  for(let i=0;i<xs.length;i++){const y=ys[i];if(!Number.isFinite(y)){pen=false;continue}
+    const px=f.X(xs[i]),py=f.Y(y);if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py)}
+  c.stroke();c.restore();
+}
+function dot(f,x,y,color,r=4){const c=f.ctx;c.save();c.fillStyle=color;c.beginPath();c.arc(f.X(x),f.Y(y),r,0,2*Math.PI);c.fill();c.restore()}
+function ring(f,x,y,color,r=8,w=1.6){const c=f.ctx;c.save();c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(f.X(x),f.Y(y),r,0,2*Math.PI);c.stroke();c.restore()}
+function label(f,text,x,y,color=C.text,align='left',base='bottom',size=12.5){
+  const c=f.ctx;c.save();c.font=size+'px system-ui,"Microsoft YaHei",sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline=base;c.fillText(text,x,y);c.restore();
+}
+function vline(f,x,color,dash,alpha=1,width=1.2,top=null,bottom=null){
+  const c=f.ctx;c.save();c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=width;if(dash)c.setLineDash(dash);
+  c.beginPath();c.moveTo(f.X(x),top===null?f.p.t:top);c.lineTo(f.X(x),bottom===null?f.p.t+f.ph:bottom);c.stroke();c.restore();
+}
+function hline(f,y,color,dash,alpha=1,width=1.2){
+  const c=f.ctx;c.save();c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=width;if(dash)c.setLineDash(dash);
+  c.beginPath();c.moveTo(f.p.l,f.Y(y));c.lineTo(f.p.l+f.pw,f.Y(y));c.stroke();c.restore();
+}
+
+/* ---------- 色标：深蓝 → 青 → 金 ---------- */
+const STOPS=[[0,[8,16,44]],[0.16,[16,48,96]],[0.32,[26,96,140]],[0.46,[34,150,164]],[0.58,[45,196,170]],[0.72,[126,214,168]],[0.84,[226,214,142]],[1,[253,236,128]]];
+const LUT=new Uint8Array(768);
+(function(){
+  for(let i=0;i<256;i++){
+    const t=i/255;let a=STOPS[0],b=STOPS[STOPS.length-1];
+    for(let k=0;k<STOPS.length-1;k++){if(t>=STOPS[k][0]&&t<=STOPS[k+1][0]){a=STOPS[k];b=STOPS[k+1];break}}
+    const u=clamp((t-a[0])/Math.max(1e-9,b[0]-a[0]),0,1);
+    for(let j=0;j<3;j++)LUT[3*i+j]=Math.round(a[1][j]+(b[1][j]-a[1][j])*u);
+  }
+})();
+function colorAt(t){const i=clamp(Math.round(t*255),0,255)*3;return[LUT[i],LUT[i+1],LUT[i+2]]}
+const cmapStrip=(()=>{
+  const cv=document.createElement('canvas');cv.width=1;cv.height=256;
+  const g=cv.getContext('2d'),im=g.createImageData(1,256);
+  for(let i=0;i<256;i++){const[r,gg,b]=colorAt(i/255),o=i*4;im.data[o]=r;im.data[o+1]=gg;im.data[o+2]=b;im.data[o+3]=255}
+  g.putImageData(im,0,0);return cv;
+})();
+
+/* ---------- 圆盘热图 ---------- */
+const discBuf=document.createElement('canvas');
+let discN=0,discCtx=null,discImg=null;
+function paintDisc(zfun,N){
+  if(discN!==N||!discCtx){
+    discBuf.width=N;discBuf.height=N;
+    discCtx=discBuf.getContext('2d',{willReadFrequently:true});
+    discImg=discCtx.createImageData(N,N);discN=N;
+  }
+  const data=discImg.data,half=1/N;
+  for(let j=0;j<N;j++){
+    const y=1-(2*j+1)*half;
+    for(let i=0;i<N;i++){
+      const x=-1+(2*i+1)*half,o=(j*N+i)*4,r2=x*x+y*y;
+      if(r2>1){data[o+3]=0;continue}
+      const r=Math.sqrt(r2),th=Math.atan2(y,x);
+      let z=zfun(r,th);
+      if(!Number.isFinite(z))z=0;
+      const u=z*0.5+0.5,idx=(u<=0?0:u>=1?255:(u*255)|0)*3;
+      data[o]=LUT[idx];data[o+1]=LUT[idx+1];data[o+2]=LUT[idx+2];data[o+3]=255;
+    }
+  }
+  discCtx.putImageData(discImg,0,0);
+  return discBuf;
+}
+function discInto(ctx,x,y,size,zfun,res){
+  const N=Math.round(clamp(res,120,520));
+  const buf=paintDisc(zfun,N);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(buf,x,y,size,size);ctx.restore();
+}
+const radCache=new Map();
+function radialTable(m,n,K=2048){
+  const key=m+':'+n+':'+K;
+  if(radCache.has(key))return radCache.get(key);
+  const lam=D.besselJZero(m,n),a=new Float64Array(K+1);
+  for(let i=0;i<=K;i++)a[i]=D.besselJ(m,lam*i/K);
+  radCache.set(key,a);return a;
+}
+function drawNodes(ctx,cx,cy,R,m,n){
+  const radii=D.nodeRadii(m,n);
+  if(radii.length){
+    ctx.save();
+    ctx.lineCap='round';
+    for(const rk of radii){ctx.beginPath();ctx.arc(cx,cy,rk*R,0,2*Math.PI)}
+    ctx.setLineDash([]);ctx.lineWidth=4;ctx.strokeStyle='rgba(5,9,24,.55)';ctx.stroke();
+    ctx.setLineDash([5,5]);ctx.lineWidth=1.5;ctx.strokeStyle=C.gold;ctx.globalAlpha=.95;ctx.stroke();
+    ctx.restore();
+  }
+  const angs=D.angularNodes(m);
+  if(angs.length){
+    ctx.save();ctx.lineCap='round';
+    ctx.beginPath();
+    for(const a of angs){
+      const c=Math.cos(a),s=Math.sin(a);
+      ctx.moveTo(cx-R*c,cy-R*s);ctx.lineTo(cx+R*c,cy+R*s);
+    }
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(5,9,24,.5)';ctx.stroke();
+    ctx.lineWidth=1.6;ctx.strokeStyle=C.cyan;ctx.globalAlpha=.92;ctx.stroke();
+    ctx.restore();
+  }
+  ctx.save();ctx.lineWidth=1.4;ctx.strokeStyle='rgba(203,213,225,.45)';
+  ctx.beginPath();ctx.arc(cx,cy,R-0.7,0,2*Math.PI);ctx.stroke();
+  ctx.fillStyle='rgba(203,213,225,.75)';ctx.beginPath();ctx.arc(cx,cy,1.6,0,2*Math.PI);ctx.fill();ctx.restore();
+}
+function colorBar(ctx,x,y,hh,wide=11){
+  ctx.save();ctx.globalAlpha=.96;ctx.drawImage(cmapStrip,x,y,wide,hh);
+  ctx.strokeStyle='rgba(190,208,235,.45)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,wide-1,hh-1);
+  ctx.font='11px system-ui,"Microsoft YaHei",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.fillStyle=C.tick;
+  ctx.fillText('+1',x+wide+6,y+6);
+  ctx.fillText('0',x+wide+6,y+hh/2);
+  ctx.fillText('−1',x+wide+6,y+hh-6);
+  ctx.fillStyle=C.muted;ctx.font='10.5px system-ui,"Microsoft YaHei",sans-serif';ctx.textBaseline='bottom';
+  ctx.fillText('振幅',x-2,y-6);
+  ctx.restore();
+}
+
+/* ---------- 图 0：首屏两张小圆盘 ---------- */
+function render0(){
+  const cv=$('d0-gal'),{ctx,w,h}=fit(cv);
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const items=[[0,2,'(0,2)：1 条节圆'],[2,1,'(2,1)：2 条节径']];
+  const pad=14,gap=12,cw=(w-2*pad-gap)/2,ch=h-2*pad;
+  items.forEach(([m,n,txt],k)=>{
+    const gx=pad+k*(cw+gap),size=Math.min(cw,ch-24);
+    const x=gx+(cw-size)/2,y=pad;
+    const tab=radialTable(m,n),K=tab.length-1,mx=D.modeMaxAbs(m,n);
+    discInto(ctx,x,y,size,(r,th)=>tab[Math.round(r*K)]*Math.cos(m*th)/mx,size*1.4);
+    drawNodes(ctx,x+size/2,y+size/2,size/2,m,n);
+    ctx.fillStyle='#cbd5e1';ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillText(txt,x+size/2,y+size+7);
+  });
+  const lam21=D.besselJZero(2,1),lam02=D.besselJZero(0,2);
+  $('d0-cap').textContent='左：λ₀₂='+lam02.toFixed(3)+'，r=λ₀₁/λ₀₂='+(D.besselJZero(0,1)/lam02).toFixed(3)+' 处振动为零。右：λ₂₁='+lam21.toFixed(3)+'，两条节径把鼓面分成 4 瓣。';
+}
+
+/* ---------- 图 1：单模态 ---------- */
+function render1(){
+  const[m,n]=$('d1-mode').value.split('-').map(Number);
+  const c=+$('d1-c').value,phase=+$('d1-phase').value;
+  $('d1-c-o').textContent=fmt(c,2);
+  $('d1-phase-o').textContent=(phase/Math.PI).toFixed(2)+'π';
+  const lam=D.besselJZero(m,n),om=c*lam,T=2*Math.PI/om,mx=D.modeMaxAbs(m,n);
+  const tab=radialTable(m,n),K=tab.length-1,cs=Math.cos(phase);
+  const zfun=(r,th)=>tab[Math.round(r*K)]*Math.cos(m*th)*cs/mx;
+
+  const{ctx,w,h}=fit($('d1-disc'));
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const barW=62,size=Math.round(Math.max(90,Math.min(h-18,w-barW-26)));
+  const cx=Math.round((w-barW)/2),cy=Math.round(h/2),R=size/2;
+  discInto(ctx,cx-R,cy-R,size,zfun,size*Math.min(window.devicePixelRatio||1,1.5));
+  drawNodes(ctx,cx,cy,R,m,n);
+  colorBar(ctx,w-barW+6,Math.round(cy-R),size);
+
+  const f=frame($('d1-radial'),{x:[0,1],y:[-1.2,1.2],xl:'r：0 圆心 → 1 鼓边',yl:'J_m(λr) / 峰值',pad:{l:58,r:18,t:20,b:46}});
+  const xs=[],env=[],cur=[];
+  for(let i=0;i<=320;i++){const r=i/320,v=D.besselJ(m,lam*r)/mx;xs.push(r);env.push(v);cur.push(v*cs)}
+  f.clip();polyline(f,xs,env,C.gold,2.3);polyline(f,xs,cur,C.cyan,1.9,[5,4]);f.unclip();
+  const radii=D.nodeRadii(m,n);
+  radii.forEach((rk,i)=>{
+    vline(f,rk,C.gold,[3,4],.5,1.2,f.p.t,f.p.t+f.ph);
+    dot(f,rk,0,C.gold,3.4);
+    label(f,'r'+sub(i+1)+'='+rk.toFixed(3),f.X(rk)+4,f.p.t+f.ph-5,C.gold,'left','bottom',11);
+  });
+  vline(f,1,'#8fa8cf',[4,5],.75,1.4,f.p.t,f.p.t+f.ph);
+  label(f,'r=1（u=0）',f.p.l+f.pw-6,f.p.t+6,'#8fa8cf','right','top',11);
+
+  $('d1-r-lam').textContent=lam.toFixed(6);
+  $('d1-r-om').textContent=om.toFixed(4);
+  $('d1-r-T').textContent=T.toFixed(4);
+  $('d1-r-nodes').textContent=(n-1)+' · '+m;
+  $('d1-disc-sub').textContent='λ'+sub(m)+sub(n)+'='+lam.toFixed(4)+'，ω='+om.toFixed(3);
+
+  const phaseTxt=(phase/Math.PI).toFixed(2);
+  $('d1-status').innerHTML='<b>模态 ('+m+','+n+')：</b>λ<sub>'+m+n+'</sub>='+lam.toFixed(4)+' 是 J<sub>'+m+'</sub> 的第 '+n+' 个正零点，ω=cλ='+om.toFixed(4)+'，周期 T='+T.toFixed(3)+
+    '。圆盘颜色是 z=J<sub>'+m+'</sub>(λr)cos('+m+'θ)cos(ωt) 除以峰值：深蓝 −1（向下最大）、青绿 0（平衡）、金色 +1（向上最大）；金色虚线 '+(n-1)+' 条节圆'+
+    (radii.length?'，半径 '+radii.map((v,i)=>'r'+sub(i+1)+'='+v.toFixed(3)).join('、'):'')+'；青色 '+m+' 条节径。当前相位 ωt='+phaseTxt+'π。'+
+    (phase<0.05?'此刻整个鼓面处在最大位移。':(Math.abs(Math.cos(phase))<0.02?'此刻所有点同时过平衡位置，颜色几乎全为中性的青绿。':''));
+}
+function sub(k){const d=['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];return String(k).split('').map(c=>d[+c]||c).join('')}
+
+/* ---------- 图 2：频率谱 ---------- */
+function render2(){
+  const view=$('d2-view').value,show=$('d2-harm').checked;
+  const rows=D.modeTable(3,3);
+  const sel=$('d1-mode').value.split('-').map(Number);
+  const cv=$('d2-spec'),{ctx,w,h}=fit(cv);
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+
+  if(view==='dots'){
+    const f=frame(cv,{x:[0.85,5.62],y:[-0.75,3.75],xl:'ω/ω₀₁（相对基频的比值）',yl:'角向量子数 m',yticks:[[0,'m = 0'],[1,'m = 1'],[2,'m = 2'],[3,'m = 3']],pad:{l:76,r:18,t:36,b:48}});
+    for(let k=0;k<4;k++)hline(f,k,'rgba(120,145,190,.16)',null,1,1);
+    vline(f,1,C.cyan,[5,4],.85,1.6);
+    label(f,'ω₀₁',f.p.l+4,f.Y(3)-2,C.cyan,'left','bottom',11);
+    if(show){
+      for(const k of[2,3,4,5]){
+        vline(f,k,C.gold,[4,4],k===5?.35:.6,1.2);
+        label(f,k+'ω₀₁',f.X(k),f.p.t+4,C.gold,'center','top',11);
+      }
+    }
+    for(const o of rows){
+      const x=o.lambda/LAM01,y=o.m,on=(o.m===sel[0]&&o.n===sel[1]);
+      if(on)ring(f,x,y,'rgba(251,191,36,.35)',11,3.2);
+      dot(f,x,y,on?C.gold:'#77a6ff',on?7:5.2);
+      label(f,'n='+o.n,f.X(x)+8,f.Y(y)-1,on?'#ffe9b3':'#8ea6c9','left','middle',10);
+    }
+    const on=rows.find(o=>o.m===sel[0]&&o.n===sel[1]);
+    if(on)label(f,'('+on.m+','+on.n+') '+on.ratio.toFixed(3),f.X(on.lambda/LAM01)+9,f.Y(on.m)-16,C.gold,'left','bottom',12);
+  }else{
+    const L=rows.length,ymax=Math.max(...rows.map(o=>o.lambda/LAM01));
+    const xt=[];for(let i=1;i<=L;i++)xt.push([i,String(i)]);
+    const f=frame(cv,{x:[0.3,L+0.7],y:[0.8,Math.max(5.6,ymax+0.4)],xl:'模态按 λ 由小到大排序',yl:'ω/ω₀₁',xticks:xt,pad:{l:64,r:70,t:36,b:48}});
+    if(show){
+      for(const k of[2,3,4,5]){
+        hline(f,k,C.gold,[4,4],k===5?.35:.6,1.2);
+        label(f,k+'ω₀₁',f.p.l+f.pw-6,f.Y(k)-3,C.gold,'right','bottom',11);
+      }
+    }
+    hline(f,1,C.cyan,[5,4],.85,1.6);
+    label(f,'ω₀₁',f.p.l+4,f.Y(1)-2,C.cyan,'left','bottom',11);
+    const xs=rows.map((_,i)=>i+1),ys=rows.map(o=>o.lambda/LAM01);
+    const c=f.ctx;c.save();c.strokeStyle=C.blue;c.lineWidth=1.8;c.beginPath();
+    for(let i=0;i<xs.length;i++){
+      const x0=i===0?xs[0]-0.4:(xs[i-1]+xs[i])/2,x1=i===xs.length-1?xs[i]+0.4:(xs[i]+xs[i+1])/2;
+      if(i===0)c.moveTo(f.X(x0),f.Y(ys[i]));
+      else{c.lineTo(f.X(x0),f.Y(ys[i-1]));c.lineTo(f.X(x0),f.Y(ys[i]))}
+      c.lineTo(f.X(x1),f.Y(ys[i]));
+    }
+    c.stroke();c.restore();
+    rows.forEach((o,i)=>{
+      const on=(o.m===sel[0]&&o.n===sel[1]);
+      if(on)ring(f,xs[i],ys[i],'rgba(251,191,36,.35)',10,3);
+      dot(f,xs[i],ys[i],on?C.gold:C.blue,on?6:4.4);
+      label(f,o.m+'·'+o.n,f.X(xs[i]),f.Y(ys[i])-10,on?'#ffe9b3':'#8ea6c9','center','bottom',10);
+    });
+  }
+
+  const second=rows[1],ring02=rows.find(o=>o.m===0&&o.n===2);
+  $('d2-r-base').textContent=LAM01.toFixed(6);
+  $('d2-r-second').textContent='('+second.m+','+second.n+') '+second.ratio.toFixed(4);
+  $('d2-r-ring').textContent=ring02.ratio.toFixed(4);
+  let best=null;
+  for(const o of rows)for(const k of[2,3,4,5]){
+    const d=Math.abs(o.ratio-k);
+    if(!best||d<best.d)best={o,k,d};
+  }
+  $('d2-r-near').textContent='('+best.o.m+','+best.o.n+') 差 '+best.d.toFixed(3);
+  $('d2-status').innerHTML='<b>音阶：</b>基频 ω₀₁='+LAM01.toFixed(4)+'，第二低的是 ('+second.m+','+second.n+')，比值 '+second.ratio.toFixed(4)+
+    '。12 个模态里最接近整数倍基频的是 ('+best.o.m+','+best.o.n+')，它与 '+best.k+'ω₀₁ 还差 '+best.d.toFixed(3)+
+    '（相对 '+(best.d/best.k).toFixed(3)+'），所以没有任何一个模态真正落在谐波上。<b>读图：</b>横轴是频率比、纵轴是 m；金色竖线是“如果是谐波乐器应该出现的位置”，蓝点全部错开。'+
+    (show?'':'（谐波参考线已关闭。）');
+}
+
+/* ---------- 图 3：叠加 ---------- */
+const MIX=[{m:0,n:1,on:'d3-on-01',w:'d3-w-01',color:C.cyan},{m:1,n:1,on:'d3-on-11',w:'d3-w-11',color:C.violet},{m:2,n:1,on:'d3-on-21',w:'d3-w-21',color:C.blue},{m:1,n:2,on:'d3-on-12',w:'d3-w-12',color:C.pink}];
+function render3(){
+  const tau=+$('d3-phase').value;
+  $('d3-phase-o').textContent=(tau/Math.PI).toFixed(2)+'π';
+  const used=MIX.filter(o=>$(o.on).checked&&+$(o.w).value>0);
+  const parts=used.map(o=>{
+    const lam=D.besselJZero(o.m,o.n);
+    return{m:o.m,n:o.n,w:+$(o.w).value,lam,ratio:lam/LAM01,tab:radialTable(o.m,o.n),mx:D.modeMaxAbs(o.m,o.n),color:o.color,ph:Math.cos(lam/LAM01*tau)};
+  });
+  const W=parts.reduce((s,p)=>s+p.w,0);
+  const K=parts.length?parts[0].tab.length-1:1;
+  const raw=(r,th)=>{
+    let s=0;const i=Math.round(r*K);
+    for(const p of parts)s+=p.w*p.tab[i]*Math.cos(p.m*th)*p.ph/p.mx;
+    return W>0?s/W:0;
+  };
+  let maxAbs=0;
+  for(let i=0;i<=48;i++)for(let j=0;j<=72;j++)maxAbs=Math.max(maxAbs,Math.abs(raw(i/48*0.999,j/72*2*Math.PI)));
+  const scale=maxAbs>1e-6?maxAbs:1;
+  const zfun=(r,th)=>raw(r,th)/scale;
+
+  const{ctx,w,h}=fit($('d3-disc'));
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const barW=62,size=Math.round(Math.max(90,Math.min(h-18,w-barW-26)));
+  const cx=Math.round((w-barW)/2),cy=Math.round(h/2),R=size/2;
+  discInto(ctx,cx-R,cy-R,size,zfun,size*Math.min(window.devicePixelRatio||1,1.5));
+  ctx.save();ctx.lineWidth=1.4;ctx.strokeStyle='rgba(203,213,225,.45)';ctx.beginPath();ctx.arc(cx,cy,R-0.7,0,2*Math.PI);ctx.stroke();ctx.restore();
+  colorBar(ctx,w-barW+6,Math.round(cy-R),size);
+  if(!parts.length){ctx.save();ctx.fillStyle=C.muted;ctx.font='13px system-ui,"Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.fillText('请至少勾选一个模态',cx,cy+4);ctx.restore()}
+
+  const f=frame($('d3-prof'),{x:[0,1],y:[-1.25,1.25],xl:'r：0 圆心 → 1 鼓边',yl:'沿 θ=0 的位移 / Σw',pad:{l:58,r:18,t:20,b:46}});
+  f.clip();
+  for(const p of parts){
+    const xs=[],ys=[];
+    for(let i=0;i<=240;i++){const r=i/240;xs.push(r);ys.push(p.w*p.tab[Math.round(r*K)]*p.ph/p.mx/W)}
+    polyline(f,xs,ys,p.color,1.2,[4,4],.55);
+  }
+  if(parts.length){
+    const xs=[],ys=[];
+    for(let i=0;i<=240;i++){const r=i/240,idx=Math.round(r*K);let s=0;for(const p of parts)s+=p.w*p.tab[idx]*p.ph/p.mx;xs.push(r);ys.push(s/W)}
+    polyline(f,xs,ys,C.gold,2.4);
+  }
+  f.unclip();
+  vline(f,1,'#8fa8cf',[4,5],.7,1.3);
+
+  const span=parts.length?(Math.max(...parts.map(p=>p.ratio))-Math.min(...parts.map(p=>p.ratio))):0;
+  $('d3-r-count').textContent=parts.length?parts.map(p=>'('+p.m+','+p.n+')').join(' '):'0';
+  $('d3-r-span').textContent=span.toFixed(3);
+  $('d3-r-w').textContent=W.toFixed(2);
+  $('d3-r-max').textContent=maxAbs.toFixed(3);
+  $('d3-sub').textContent=parts.length?parts.map(p=>'('+p.m+','+p.n+')·'+p.w.toFixed(2)).join(' + '):'无';
+  const st=$('d3-status');st.classList.toggle('warn',!parts.length);
+  st.innerHTML=parts.length?'<b>叠加：</b>当前 '+parts.length+' 个模态参与，权重分别为 '+parts.map(p=>'('+p.m+','+p.n+') '+p.w.toFixed(2)).join('、')+
+    '。每个模态按自己的频率 cos('+parts.map(p=>p.ratio.toFixed(3)).join(' / ')+'·τ) 振动，τ='+(tau/Math.PI).toFixed(2)+'π；比值不是整数，所以鼓面形状随时间漂移而不会精确复原。'+
+    '<b>读图：</b>左图颜色按当前时刻的 max|z| 归一化（只为看清花纹，绝对大小见读数与右图纵轴），右图把 θ=0 这条直径上的剖面拆开：彩色细虚线是各模态的贡献，金色实线是它们的和。'
+    :'<b>没有模态被选中：</b>勾选左上角的方框即可重新叠加。';
+}
+
+/* ---------- 表格 ---------- */
+function flowerText(o){
+  if(!o.circles&&!o.diameters)return'单一凸起';
+  const p=[];
+  if(o.circles)p.push(o.circles+' 圈');
+  if(o.diameters)p.push(o.diameters+' 条径');
+  return p.join(' + ');
+}
+function buildTables(){
+  let z='';
+  for(const[m,vals]of D.REFERENCE_ZEROS){
+    vals.forEach((ref,i)=>{
+      const n=i+1,lam=D.besselJZero(m,n),hl=(m===0&&n===1)?' class="hl"':'';
+      z+='<tr'+hl+'><td>('+m+','+n+')</td><td>'+lam.toFixed(9)+'</td><td>'+ref.toFixed(10)+'</td><td>'+Math.abs(lam-ref).toExponential(1)+'</td><td>'+(lam/LAM01).toFixed(4)+'</td></tr>';
+    });
+  }
+  $('zero-table').innerHTML=z;
+  let r='';
+  for(const o of D.modeTable(3,3)){
+    const hl=(o.m===0&&o.n===1)?' class="hl"':'';
+    r+='<tr'+hl+'><td>('+o.m+','+o.n+')</td><td>'+o.lambda.toFixed(4)+'</td><td>'+o.ratio.toFixed(4)+'</td><td>'+o.circles+'</td><td>'+o.diameters+'</td><td>'+flowerText(o)+'</td></tr>';
+  }
+  $('ratio-table').innerHTML=r;
+}
+
+/* ---------- 控件与动画 ---------- */
+const PLAYERS={d1:{input:'d1-phase',render:render1,max:2*Math.PI,speed:1.15},d3:{input:'d3-phase',render:render3,max:2*Math.PI,speed:0.85}};
+let raf=null,playing=null;
+function stopPlay(){
+  if(raf!==null)cancelAnimationFrame(raf);
+  raf=null;
+  if(playing){const b=$(playing+'-play');if(b)b.textContent='▶ 播放'}
+  playing=null;
+}
+function togglePlay(key){
+  if(playing===key){stopPlay();return}
+  stopPlay();playing=key;$(key+'-play').textContent='Ⅱ 暂停';
+  let last=performance.now();
+  const step=now=>{
+    const dt=Math.min(.06,(now-last)/1000);last=now;
+    const p=PLAYERS[key],inp=$(p.input);
+    let v=+inp.value+dt*p.speed;
+    if(v>=p.max)v-=p.max;
+    inp.value=v;p.render();
+    raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+}
+function on(id,fn){$(id).addEventListener('input',()=>{stopPlay();fn()})}
+function buildModeSelect(){
+  const rows=D.modeTable(3,3),sel=$('d1-mode');
+  sel.innerHTML=rows.map(o=>'<option value="'+o.m+'-'+o.n+'">(m='+o.m+', n='+o.n+') · λ='+o.lambda.toFixed(4)+' · ω/ω₀₁='+o.ratio.toFixed(3)+'</option>').join('');
+  sel.value='1-2';
+}
+
+buildModeSelect();
+buildTables();
+on('d1-mode',render1);on('d1-c',render1);on('d1-phase',render1);
+$('d1-mode').addEventListener('change',()=>{stopPlay();render1();render2()});
+$('d1-play').addEventListener('click',()=>togglePlay('d1'));
+$('d1-reset').addEventListener('click',()=>{stopPlay();$('d1-mode').value='1-2';$('d1-c').value=1;$('d1-phase').value=2.2;render1();render2()});
+$('d2-view').addEventListener('change',render2);
+$('d2-harm').addEventListener('change',render2);
+on('d3-phase',render3);
+for(const o of MIX){
+  $(o.on).addEventListener('change',render3);
+  $(o.w).addEventListener('input',()=>{$(o.w+'-o').textContent=(+$(o.w).value).toFixed(2);render3()});
+}
+$('d3-play').addEventListener('click',()=>togglePlay('d3'));
+$('d3-reset').addEventListener('click',()=>{
+  stopPlay();
+  const def={'d3-on-01':[1,1],'d3-on-11':[0,.55],'d3-on-21':[1,.7],'d3-on-12':[1,.5]};
+  for(const k in def){$(k).checked=!!def[k][0];$(k.replace('-on-','-w-')).value=def[k][1];$(k.replace('-on-','-w-')+'-o').textContent=def[k][1].toFixed(2)}
+  $('d3-phase').value=0;render3();
+});
+let rz=null;
+window.addEventListener('resize',()=>{if(rz!==null)cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{render0();render1();render2();render3();rz=null})});
+render0();render1();render2();render3();
+</script>
+</body>
+</html>
