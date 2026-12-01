@@ -20,6 +20,7 @@
 | 椭圆型 · 势场与平衡 | 调和函数：从边界到内部 | `Δu=0`；Poisson 公式、平均值性质、强最大值原理、Green 恒等式与能量 | [打开交互页](topics/harmonic-functions/index.html) · [说明](topics/harmonic-functions/README.md) |
 | 椭圆型 · 势场与平衡 | Hopf 最大值原理 | `Δu ≥ 0`；边界点引理、障碍函数与外法向导数 | [打开交互页](topics/hopf-maximum-principle/index.html) · [说明](topics/hopf-maximum-principle/README.md) |
 | 椭圆型 · 势场与平衡 | Poisson 方程：基本解、格林函数与镜像法 | `Δu=f`；基本解、半平面／圆盘／球镜像、矩形级数格林函数、五点差分 `O(h²)` | [打开交互页](topics/poisson-green/index.html) · [说明](topics/poisson-green/README.md) |
+| 椭圆型 · 势场与平衡 | 弱解与 Sobolev 空间：变分法与存在性 | `−u''=f`；弱导数、弱形式、Lax–Milgram 定理、Galerkin 有限元收敛阶 `O(h)`/`O(h²)`、Poincaré 常数与离散特征值 | [打开交互页](topics/weak-solutions-sobolev/index.html) · [说明](topics/weak-solutions-sobolev/README.md) |
 | 非线性与耦合 | Burgers 方程：激波形成与粘性平滑 | `uₜ+uuₓ=νuₓₓ`；特征线交叠、Cole–Hopf 激波、有限体积网格收敛 | [打开交互页](topics/burgers-equation/index.html) · [说明](topics/burgers-equation/README.md) |
 | 非线性与耦合 | KdV 方程：孤立子、二孤子碰撞与守恒量 | `uₜ+6uuₓ+uₓₓₓ=0`；单孤子、Hirota 二孤子、碰撞相移与守恒量 | [打开交互页](topics/kdv-soliton/index.html) · [说明](topics/kdv-soliton/README.md) |
 | 非线性与耦合 | Turing 斑图：Gray–Scott 反应扩散与图灵失稳 | Gray–Scott；两物种线性失稳、色散关系、`(F,k)` 参数相图与二维斑图（相图为教学示意） | [打开交互页](topics/turing-patterns/index.html) · [说明](topics/turing-patterns/README.md) |
@@ -28,7 +29,7 @@
 | 数值方法 · 稳定性与求解 | 数值稳定性与色散：von Neumann 判据、CFL 与相位误差 | `|G(θ)|≤1`；FTCS、迎风、中心、Lax–Wendroff、Crank–Nicolson、波动格式与数值相速度 | [打开交互页](topics/numerical-schemes/index.html) · [说明](topics/numerical-schemes/README.md) |
 | 数值方法 · 稳定性与求解 | Laplace 方程的迭代解法：Jacobi、Gauss–Seidel、SOR 与谱半径 | 五点差分；`ρ_J=cos πh`、`ρ_GS=ρ_J²`、SOR 最优 `ω`，收敛曲线与网格依赖 | [打开交互页](topics/laplace-iterative/index.html) · [说明](topics/laplace-iterative/README.md) |
 
-目前收录 19 个专题。分类方向：**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**、**数值方法（稳定性与求解）**；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
+目前收录 20 个专题。分类方向：**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**、**数值方法（稳定性与求解）**；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
 
 ## 仓库结构
 
@@ -127,11 +128,16 @@ pde-visualization/
     │   ├── preview.png
     │   ├── README.md
     │   └── source/                    # 数值验证脚本
-    └── wave-huygens/
+    ├── wave-huygens/
+    │   ├── index.html                 # 单文件交互页（离线）
+    │   ├── preview.png                # 专题预览图
+    │   ├── README.md                  # 专题说明
+    │   └── source/                    # Huygens 数值验证脚本
+    └── weak-solutions-sobolev/
         ├── index.html                 # 单文件交互页（离线）
         ├── preview.png                # 专题预览图
         ├── README.md                  # 专题说明
-        └── source/                    # Huygens 数值验证脚本
+        └── source/                    # 有限元收敛与弱导数残差验证脚本
 ```
 
 ## 今后新增专题
@@ -160,3 +166,4 @@ KdV 孤立子专题已通过 28 项数学与结构检查，见其 [源码说明]
 Turing 斑图专题已通过 37 项数学与结构检查，见其 [源码说明](topics/turing-patterns/source/README.md)。
 Laplace 迭代解法专题已通过 27 项数学与结构检查，见其 [源码说明](topics/laplace-iterative/source/README.md)。
 二维与三维波动 Huygens专题已通过 28 项数学与结构检查，见其 [源码说明](topics/wave-huygens/source/README.md)。
+弱解与 Sobolev 空间专题已通过 15 项数学与结构检查，见其 [源码说明](topics/weak-solutions-sobolev/source/README.md)。
