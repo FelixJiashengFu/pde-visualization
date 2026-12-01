@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="数值稳定性与色散交互可视化：用 von Neumann 放大因子 G(θ) 串起 FTCS、迎风、中心差分、Lax–Wendroff、Crank–Nicolson 与波动方程显式格式的稳定条件、CFL 数与数值相速度。">
+<title>数值稳定性与色散｜von Neumann 判据 · CFL · 相位误差</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:55px 0 32px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(2rem,4.8vw,3.6rem);line-height:1.12;letter-spacing:-.035em;margin:12px 0}.hero p{max-width:840px;color:var(--soft);font-size:1.07rem;margin:0}.hero .sub{margin-top:12px;color:var(--muted);font-size:.92rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#121c34;color:var(--soft);font-size:.86rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px;font-size:1.1rem}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.12fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:420px}canvas.plot.short{height:260px}.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric label,.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+@media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.short{height:240px}canvas.plot.tall{height:340px}.hero{padding:38px 0 22px}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="eyebrow">Numerical schemes · 稳定性 · 色散</div>
+  <h1>数值稳定性与色散：<br>同一个方程，三种命运</h1>
+  <div class="grid2" style="align-items:center;gap:26px;margin-top:6px">
+    <div>
+      <p>同一个 PDE 换一个差分格式，可能稳定收敛、可能每步放大直到溢出，也可能“稳但难看”：波形被抹平，或者跑得比真解快慢。放大因子 <i>G</i>(θ) 把这三件事串起来——|<i>G</i>| 管振幅，arg <i>G</i> 管相位。</p>
+      <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、时间、波数与网格都是无量纲教学单位；θ = <i>k</i>Δ<i>x</i> 是离散波数乘步长。</p>
+    </div>
+    <div class="card viz-card" style="padding:16px">
+      <div class="viz-title"><h3>|<i>G</i>(θ)|：对流方程的三种格式</h3><span>CFL <i>C</i> = 0.80</span></div>
+      <canvas id="hero-G" class="plot short" role="img" aria-label="对流方程迎风、中心差分与 Lax-Wendroff 格式的放大因子模随波数的变化"></canvas>
+      <div class="legend" id="hero-legend"></div>
+      <p class="caption" style="margin-top:8px">曲线在 1 以下 = 每一步都不放大；在 1 以上 = 指数增长。中心差分整条都在红区；Lax–Wendroff 压在 1 以下，却把相位算错（见实验三）。</p>
+    </div>
+  </div>
+  <nav class="nav" aria-label="页内导航">
+    <a href="#problem">方程与判据</a><a href="#exp1">实验一 · 放大因子</a><a href="#exp2">实验二 · 数值解</a><a href="#exp3">实验三 · 相速度</a><a href="#exp4">实验四 · 收敛</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
+  </nav>
+</header>
+<main class="wrap">
+<section id="problem">
+  <div class="section-kicker">Problem</div>
+  <h2>方程、判据与三条结论</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>三个一维常系数模型问题</h3>
+      <div class="eq"><i>u</i><sub>t</sub> = <i>k u</i><sub>xx</sub>,&nbsp;&nbsp; <i>k</i> &gt; 0,&nbsp;&nbsp; <i>x</i> ∈ (0,1)</div>
+      <p class="symbol-note"><b>热方程：</b>扩散型。读作“温度对时间的变化率等于扩散系数乘二阶空间导数”。高频（锯齿）成分被强烈衰减。</p>
+      <div class="eq"><i>u</i><sub>t</sub> + <i>c u</i><sub>x</sub> = 0,&nbsp;&nbsp; <i>c</i> &gt; 0</div>
+      <p class="symbol-note"><b>对流方程：</b>纯输运。解是初值整体以速度 <i>c</i> 平移；它没有耗散，所以格式的相位误差会直接表现为波形“走错位置”。</p>
+      <div class="eq"><i>u</i><sub>tt</sub> = <i>c</i><sup>2</sup> <i>u</i><sub>xx</sub></div>
+      <p class="symbol-note"><b>波动方程：</b>双曲型。扰动以 ±<i>c</i> 传播；显式格式的稳定条件是 CFL 数 ν = <i>c</i>Δ<i>t</i>/Δ<i>x</i> ≤ 1。</p>
+    </div>
+    <div class="card">
+      <h3>von Neumann 判据：把锯齿波代入格式</h3>
+      <div class="eq"><i>u</i><sub>j</sub><sup>n</sup> = <i>G</i><sup>n</sup> e<sup>i <i>j</i> θ</sup>,&nbsp;&nbsp; θ = <i>k</i>Δ<i>x</i> ∈ [−π, π]</div>
+      <p class="symbol-note"><b>怎么读：</b>网格第 <i>j</i> 点、第 <i>n</i> 步的扰动是一个离散波；每走一步，整个波被乘上同一个复数 <i>G</i>(θ)。θ = 0 是常数模态，θ = π 是相邻格点正负交替的最高频锯齿。</p>
+      <div class="eq">稳定 ⇔ |<i>G</i>(θ)| ≤ 1 对所有 θ</div>
+      <p class="symbol-note"><b>为什么是必要条件：</b>若某个 θ 的 |<i>G</i>| &gt; 1，该分量每步放大一次，<i>n</i> 步后是 |<i>G</i>|<sup>n</sup>，指数增长最终淹没真解。|<i>G</i>| 管振幅，arg <i>G</i> 管相位——稳定只说明不炸，不保证波形正确。</p>
+      <div class="conclusion"><strong>本页主线：</strong>同一个 |<i>G</i>| = 1 边界，热方程给出 <i>r</i> ≤ ½，对流迎风给出 <i>C</i> ≤ 1，波动显式给出 ν ≤ 1；中心差分则整条 |<i>G</i>| 曲线都在 1 上方。</div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（热 · FTCS）：</strong><i>G</i> = 1 − 4<i>r</i> sin<sup>2</sup>(θ/2)。|<i>G</i>| ≤ 1 ⇔ <i>r</i> = <i>k</i>Δ<i>t</i>/Δ<i>x</i><sup>2</sup> ≤ ½；推过 ½ 后 θ = π 的模态变成 1 − 4<i>r</i> &lt; −1，每步放大并变号。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（对流）：</strong>迎风 |<i>G</i>|<sup>2</sup> = 1 − 4<i>C</i>(1−<i>C</i>)sin<sup>2</sup>(θ/2)，稳定 ⇔ 0 ≤ <i>C</i> ≤ 1；中心差分 |<i>G</i>|<sup>2</sup> = 1 + <i>C</i><sup>2</sup>sin<sup>2</sup>θ &gt; 1（0 &lt; θ &lt; π），无条件不稳定；Lax–Wendroff 稳定但 arg <i>G</i> 有误差。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（波动 · 显式）：</strong>|<i>G</i>| = 1 ⇔ ν ≤ 1。ν = 1 时相位 φ = νθ，网格点上精确（特征线格式）；ν &lt; 1 时短波变慢，波形拖出振荡尾巴。</div></div>
+  </div>
+</section>
+
+<section id="exp1">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：放大因子——同一条 |<i>G</i>| = 1 线上的三种命运</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="n1-scheme">格式（按方程分组）</label><select id="n1-scheme">
+        <optgroup label="对流 uₜ + c uₓ = 0">
+          <option value="upwind">迎风（一阶，CFL ≤ 1）</option>
+          <option value="central">中心差分（无条件不稳定）</option>
+          <option value="lw">Lax–Wendroff（二阶，CFL ≤ 1）</option>
+        </optgroup>
+        <optgroup label="热方程 uₜ = k uₓₓ">
+          <option value="ftcs">FTCS 显式（r ≤ ½）</option>
+          <option value="cn">Crank–Nicolson（无条件稳定）</option>
+        </optgroup>
+        <optgroup label="波动方程 uₜₜ = c² uₓₓ">
+          <option value="wave">显式中心（ν ≤ 1）</option>
+        </optgroup>
+      </select></div>
+      <div class="control range"><label for="n1-param"><span id="n1-param-label">CFL 数 C = cΔt/Δx</span> <output id="n1-param-o">0.80</output></label><input id="n1-param" type="range" min="0.1" max="1.2" step="0.01" value="0.8"></div>
+      <div class="control range"><label for="n1-theta">波数 θ = kΔx <output id="n1-theta-o">1.571</output></label><input id="n1-theta" type="range" min="0" max="3.1416" step="0.01" value="1.5708"></div>
+      <div class="btns"><button id="n1-play">▶ 扫描 θ</button><button class="ghost" id="n1-reset">重置</button></div>
+      <p class="hint">蓝绿带是 |<i>G</i>| ≤ 1 的稳定区，粉色带是 |<i>G</i>| &gt; 1 的增长区；白虚线是边界 |<i>G</i>| = 1。θ 圆点给出该波数下一步的放大倍数；右图把“最坏”的 θ 挑出来，画成参数的函数。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>|<i>G</i>(θ)| 随离散波数</h3><span class="tag" id="n1-badge">稳定</span></div>
+        <canvas id="n1-G" class="plot" role="img" aria-label="所选格式的放大因子模随波数变化的曲线"></canvas>
+        <div class="legend" id="n1-legend"></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>最坏放大因子 max<sub>θ</sub> |<i>G</i>| 随参数</h3><span>竖虚线 = 临界参数</span></div>
+        <canvas id="n1-max" class="plot" role="img" aria-label="最坏放大因子随 CFL 数或网格比的变化与稳定边界"></canvas>
+        <div class="legend" id="n1-bound-legend"></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">|<i>G</i>|（当前 θ）</span><strong id="n1-r-g">—</strong></div>
+      <div class="metric"><span class="metric-label">max<sub>θ</sub> |<i>G</i>|（网格采样）</span><strong id="n1-r-max">—</strong></div>
+      <div class="metric"><span class="metric-label">判定</span><strong id="n1-r-verdict">—</strong></div>
+      <div class="metric"><span class="metric-label">稳定条件</span><strong id="n1-r-crit">—</strong></div>
+    </div>
+    <div class="status" id="n1-status" aria-live="polite">正在计算……</div>
+  </div>
+</section>
+
+<section id="exp2">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：数值解 vs 精确解——稳定、抹平与爆炸</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="n2-scheme">格式</label><select id="n2-scheme">
+        <optgroup label="对流 uₜ + c uₓ = 0">
+          <option value="upwind">迎风</option>
+          <option value="central">中心差分</option>
+          <option value="lw">Lax–Wendroff</option>
+        </optgroup>
+        <optgroup label="热方程 uₜ = k uₓₓ">
+          <option value="ftcs">FTCS 显式</option>
+          <option value="cn">Crank–Nicolson</option>
+        </optgroup>
+        <optgroup label="波动方程 uₜₜ = c² uₓₓ">
+          <option value="wave">显式中心</option>
+        </optgroup>
+      </select></div>
+      <div class="control range"><label for="n2-param"><span id="n2-param-label">CFL 数 C = cΔt/Δx</span> <output id="n2-param-o">0.80</output></label><input id="n2-param" type="range" min="0.1" max="1.2" step="0.01" value="0.8"></div>
+      <div class="control sel"><label for="n2-ic">初值</label><select id="n2-ic"><option value="step">方波（含跳跃）</option><option value="smooth">平滑高斯脉冲</option></select></div>
+      <div class="control sel"><label for="n2-N">网格数 N</label><select id="n2-N"><option value="60">60</option><option value="120" selected>120</option><option value="240">240</option></select></div>
+      <div class="btns"><button id="n2-play">▶ 播放</button><button class="ghost" id="n2-reset">复位</button></div>
+      <p class="hint">改格式、参数、初值或网格会立即从 t = 0 重算到演示时刻；播放则从 0 推进到终点。把参数推过临界值看爆炸：热 r = 0.55、迎风 C = 1.2、中心差分任意 C、波动 ν = 1.2。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>一维剖面：数值解与精确解</h3><span>横轴 x ∈ [0,1]</span></div>
+        <canvas id="n2-u" class="plot" role="img" aria-label="数值解与解析解在网格上的对比"></canvas>
+        <div class="legend" id="n2-legend"></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>max |u| 随时间（对数纵轴）</h3><span>虚线 = |<i>G</i>|<sub>max</sub><sup>n</sup>·max|u₀| 上界</span></div>
+        <canvas id="n2-hist" class="plot" role="img" aria-label="数值解最大模随时间的对数曲线与理论上界"></canvas>
+        <div class="legend" id="n2-hist-legend"></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">时刻 t / 步数 n</span><strong id="n2-r-t">—</strong></div>
+      <div class="metric"><span class="metric-label">当前参数</span><strong id="n2-r-param">—</strong></div>
+      <div class="metric"><span class="metric-label">max |u<sub>num</sub>|</span><strong id="n2-r-max">—</strong></div>
+      <div class="metric"><span class="metric-label">max |u<sub>num</sub> − u<sub>exact</sub>|</span><strong id="n2-r-err">—</strong></div>
+    </div>
+    <div class="status" id="n2-status" aria-live="polite">正在计算……</div>
+  </div>
+</section>
+
+<section id="exp3">
+  <div class="section-kicker">Experiment 3</div>
+  <h2>实验三：相速度与色散——稳住了，波形还是走样</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control range"><label for="n3-nu">波动 CFL 数 ν = cΔt/Δx <output id="n3-nu-o">0.60</output></label><input id="n3-nu" type="range" min="0.2" max="1" step="0.01" value="0.6"></div>
+      <div class="control range"><label for="n3-theta">读数波数 θ <output id="n3-theta-o">1.571</output></label><input id="n3-theta" type="range" min="0.05" max="3.1416" step="0.01" value="1.5708"></div>
+      <div class="btns"><button id="n3-play">▶ 播放</button><button class="ghost" id="n3-reset">复位</button></div>
+      <p class="hint">左图的竖直位置是数值相速度与真速度之比：1 = 不快不慢；小于 1 = 短波落后。ν = 1 的青色线严格压在 1 上——这是唯一无相位误差的情形。右图是同一时刻的波形。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>数值相速度 <i>c</i><sub>num</sub>/<i>c</i> 随 θ</h3><span>波动方程；对照曲线为对流 LW</span></div>
+        <canvas id="n3-phase" class="plot" role="img" aria-label="波动方程数值相速度随波数的曲线，以及 Lax-Wendroff 对流格式的对照"></canvas>
+        <div class="legend" id="n3-phase-legend"></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>高斯脉冲：数值波形与精确波形</h3><span>横轴 x ∈ [0,1]（周期）</span></div>
+        <canvas id="n3-wave" class="plot" role="img" aria-label="波动方程数值波形与达朗贝尔精确波形对比"></canvas>
+        <div class="legend" id="n3-wave-legend"></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label"><i>c</i><sub>num</sub>/<i>c</i>（波动，θ）</span><strong id="n3-r-speed">—</strong></div>
+      <div class="metric"><span class="metric-label">相位滞后（相对精确）</span><strong id="n3-r-lag">—</strong></div>
+      <div class="metric"><span class="metric-label">max |u<sub>num</sub> − u<sub>exact</sub>|</span><strong id="n3-r-err">—</strong></div>
+      <div class="metric"><span class="metric-label">max<sub>θ</sub> |<i>G</i>|</span><strong id="n3-r-g">—</strong></div>
+    </div>
+    <div class="status" id="n3-status" aria-live="polite">正在计算……</div>
+  </div>
+</section>
+
+<section id="exp4">
+  <div class="section-kicker">Experiment 4</div>
+  <h2>实验四：误差怎么随 Δ<i>x</i> 下降——稳定之后才谈精度</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="n4-case">算例（固定 C 或 r，只加密网格）</label><select id="n4-case">
+        <option value="adv-lw">对流 · Lax–Wendroff（应为二阶）</option>
+        <option value="adv-upwind">对流 · 迎风（应为一阶）</option>
+        <option value="heat-ftcs">热 · FTCS（应为二阶）</option>
+        <option value="heat-cn">热 · Crank–Nicolson（应为二阶）</option>
+      </select></div>
+      <p class="hint">对流固定 C = 0.5、终止 t = 0.6，初值为周期平滑高斯；热方程固定 r = 0.4、终止 t = 0.1，初值 sin πx。每行 N 的取值见下表；误差是网格点上的 L∞ 误差。</p>
+    </div>
+    <div class="viz-card card">
+      <div class="viz-title"><h3>L∞ 误差 vs Δ<i>x</i>（双对数）</h3><span>标注为 N；灰虚线为斜率 1 与 2 的参考</span></div>
+      <canvas id="n4-conv" class="plot tall" role="img" aria-label="数值误差随网格步长的双对数收敛图"></canvas>
+      <div class="legend" id="n4-legend"></div>
+    </div>
+    <div class="table-wrap" style="margin-top:14px"><table>
+      <thead><tr><th>N</th><th>Δ<i>x</i></th><th>时间步数</th><th>L∞ 误差</th><th>相邻加密的观测阶数</th></tr></thead>
+      <tbody id="n4-table"></tbody>
+    </table></div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">算例</span><strong id="n4-r-case">—</strong></div>
+      <div class="metric"><span class="metric-label">拟合阶数 <i>p</i>（最后三段）</span><strong id="n4-r-order">—</strong></div>
+      <div class="metric"><span class="metric-label">最细网格误差</span><strong id="n4-r-err">—</strong></div>
+      <div class="metric"><span class="metric-label">Δ<i>x</i> 减半时误差比</span><strong id="n4-r-ratio">—</strong></div>
+    </div>
+    <div class="status" id="n4-status" aria-live="polite">正在计算……</div>
+  </div>
+</section>
+
+<script id="core">
+/* NumericalCore：纯数学内核（无 DOM）。source/verify.cjs 直接抽取本段做独立数学检查 */
+const NumericalCore=(()=>{
+  const PI=Math.PI;
+  const HALF=0.5;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const s2=t=>Math.sin(t/2)**2;
+  const mod1=v=>((v%1)+1)%1;
+
+  /* ---------- 放大因子（模） ---------- */
+  function ftcsGrowth(r,theta){return 1-4*r*s2(theta)}
+  function cnGrowth(r,theta){const q=2*r*s2(theta);return (1-q)/(1+q)}
+  function upwindGrowth(C,theta){return Math.hypot(1-2*C*s2(theta),-C*Math.sin(theta))}
+  function centralGrowth(C,theta){return Math.hypot(1,C*Math.sin(theta))}
+  function lwGrowth(C,theta){return Math.sqrt(Math.max(0,1-4*C*C*(1-C*C)*s2(theta)**2))}
+  function waveCFLGrowth(nu,theta){const A=1-2*nu*nu*s2(theta),a=Math.abs(A);return a<=1?1:a+Math.sqrt(a*a-1)}
+
+  /* ---------- 复数放大因子（相位用） ---------- */
+  function growthComplex(scheme,param,theta){
+    if(scheme==='ftcs')return{re:ftcsGrowth(param,theta),im:0};
+    if(scheme==='cn')return{re:cnGrowth(param,theta),im:0};
+    if(scheme==='upwind')return{re:1-2*param*s2(theta),im:-param*Math.sin(theta)};
+    if(scheme==='central')return{re:1,im:-param*Math.sin(theta)};
+    if(scheme==='lw')return{re:1-2*param*param*s2(theta),im:-param*Math.sin(theta)};
+    const A=1-2*param*param*s2(theta),disc=A*A-1;
+    if(disc<=0)return{re:A,im:Math.sqrt(-disc)};
+    return{re:A>=0?A+Math.sqrt(disc):A-Math.sqrt(disc),im:0};
+  }
+  function growthOf(scheme,param,theta){const g=growthComplex(scheme,param,theta);return Math.hypot(g.re,g.im)}
+  function maxGrowth(scheme,param,n){n=n||2001;let m=0;for(let i=0;i<=n;i++)m=Math.max(m,growthOf(scheme,param,PI*i/n));return m}
+  function worstTheta(scheme,param,n){n=n||2001;let m=-1,at=0;for(let i=0;i<=n;i++){const th=PI*i/n,v=growthOf(scheme,param,th);if(v>m){m=v;at=th}}return{theta:at,growth:m}}
+
+  /* ---------- 数值相速度 ---------- */
+  function wavePhaseSpeed(nu,theta){
+    if(nu<=0||theta<=0)return 1;
+    const arg=nu*Math.sin(theta/2);
+    if(arg>1)return NaN;
+    return 2*Math.asin(arg)/(nu*theta);
+  }
+  function advectionPhaseSpeed(scheme,C,theta){
+    if(theta<=0)return 1;
+    if(scheme==='upwind'||scheme==='central'||scheme==='lw'){
+      const g=growthComplex(scheme,C,theta);
+      const phi=Math.atan2(-g.im,g.re);
+      return phi/(C*theta);
+    }
+    return NaN;
+  }
+  function phaseSpeed(scheme,param,theta){
+    if(scheme==='wave')return wavePhaseSpeed(param,theta);
+    return advectionPhaseSpeed(scheme,param,theta);
+  }
+
+  /* ---------- 差分步进 ---------- */
+  function advStep(u,C,scheme){
+    const n=u.length,v=new Float64Array(n);
+    for(let j=0;j<n;j++){
+      const l=u[(j-1+n)%n],c=u[j],rr=u[(j+1)%n];
+      if(scheme==='upwind')v[j]=c-C*(c-l);
+      else if(scheme==='central')v[j]=c-HALF*C*(rr-l);
+      else v[j]=c-HALF*C*(rr-l)+HALF*C*C*(rr-2*c+l);
+    }
+    return v;
+  }
+  function heatStep(u,r,scheme){
+    const n=u.length-1,v=new Float64Array(u.length);
+    if(scheme==='ftcs'){
+      for(let j=1;j<n;j++)v[j]=u[j]+r*(u[j+1]-2*u[j]+u[j-1]);
+      return v;
+    }
+    const a=-r/2,b=1+r,c=-r/2,m=n-1;
+    if(m<=0)return v;
+    const rhs=new Float64Array(m),cp=new Float64Array(m),dp=new Float64Array(m);
+    for(let k=0;k<m;k++){const j=k+1;rhs[k]=u[j]+(r/2)*(u[j+1]-2*u[j]+u[j-1]);}
+    cp[0]=c/b;dp[0]=rhs[0]/b;
+    for(let k=1;k<m;k++){const den=b-a*cp[k-1];cp[k]=c/den;dp[k]=(rhs[k]-a*dp[k-1])/den;}
+    const x=new Float64Array(m);x[m-1]=dp[m-1];
+    for(let k=m-2;k>=0;k--)x[k]=dp[k]-cp[k]*x[k+1];
+    for(let k=0;k<m;k++)v[k+1]=x[k];
+    return v;
+  }
+  function waveStep(uPrev,uCurr,nu){
+    const n=uCurr.length,v=new Float64Array(n);
+    for(let j=0;j<n;j++)v[j]=2*uCurr[j]-uPrev[j]+nu*nu*(uCurr[(j+1)%n]-2*uCurr[j]+uCurr[(j-1+n)%n]);
+    return v;
+  }
+  function waveFirstStep(u0,nu){
+    const n=u0.length,v=new Float64Array(n);
+    for(let j=0;j<n;j++)v[j]=u0[j]+HALF*nu*nu*(u0[(j+1)%n]-2*u0[j]+u0[(j-1+n)%n]);
+    return v;
+  }
+  function advance1D(state,steps){
+    let pde=state.pde,scheme=state.scheme,param=state.param,u=state.u,uPrev=state.uPrev||null,n=state.n||0;
+    let a=Float64Array.from(u),p=uPrev?Float64Array.from(uPrev):null;
+    steps=Math.max(0,Math.round(steps));
+    if(pde==='heat'){for(let i=0;i<steps;i++)a=heatStep(a,param,scheme);n+=steps;}
+    else if(pde==='advection'){for(let i=0;i<steps;i++)a=advStep(a,param,scheme);n+=steps;}
+    else if(pde==='wave'){
+      for(let i=0;i<steps;i++){
+        if(p===null){p=a;a=waveFirstStep(a,param);n=1;}
+        else{const nx=waveStep(p,a,param);p=a;a=nx;n+=1;}
+      }
+    }
+    return{pde:pde,scheme:scheme,param:param,u:a,uPrev:p,n:n,x:state.x};
+  }
+
+  /* ---------- 初值 ---------- */
+  const initFns={
+    heatTri:x=>1-Math.abs(2*x-1),
+    heatSin:x=>Math.sin(PI*x),
+    advStep:x=>(x>0.1&&x<0.35)?1:0,
+    advSmooth:x=>{const d=Math.min(mod1(x-0.35),1-mod1(x-0.35));return Math.exp(-((d/0.16)**2))},
+    waveGauss:x=>Math.exp(-(((x-0.5)/0.07)**2))
+  };
+
+  /* ---------- 解析解 ---------- */
+  function heatTriExact(x,t){
+    if(!(t>0))return initFns.heatTri(x);
+    let sum=0;
+    for(let n=1;n<=399;n+=2){
+      const b=8*Math.sin(n*PI/2)/(n*n*PI*PI);
+      const decay=Math.exp(-n*n*PI*PI*t);
+      if(decay<1e-17)break;
+      sum+=b*decay*Math.sin(n*PI*x);
+    }
+    return sum;
+  }
+  function heatSinExact(x,t){return Math.exp(-PI*PI*t)*Math.sin(PI*x)}
+  function exactSolution(opts){
+    const pde=opts.pde,x=opts.x,t=opts.t;
+    if(pde==='advection'){const c=opts.c||1,f=opts.initial||initFns.advStep;return f(mod1(x-c*t))}
+    if(pde==='heat')return opts.initial==='sin'?heatSinExact(x,t):heatTriExact(x,t);
+    if(pde==='wave'){const c=opts.c||1,f=opts.initial||initFns.waveGauss;return HALF*(f(mod1(x-c*t))+f(mod1(x+c*t)))}
+    return NaN;
+  }
+
+  /* ---------- 网格与初始状态 ---------- */
+  function makeGrid(pde,n){
+    const count=pde==='heat'?n+1:n,x=new Float64Array(count);
+    for(let j=0;j<count;j++)x[j]=j/n;
+    return x;
+  }
+  function initialState(pde,n,ic){
+    const x=makeGrid(pde,n),u=new Float64Array(x.length);
+    if(pde==='heat'){
+      const f=ic==='tri'?initFns.heatTri:initFns.heatSin;
+      for(let j=0;j<x.length;j++)u[j]=f(x[j]);
+      u[0]=0;u[x.length-1]=0;
+    }else if(pde==='advection'){
+      const f=ic==='step'?initFns.advStep:initFns.advSmooth;
+      for(let j=0;j<x.length;j++)u[j]=f(x[j]);
+    }else{
+      for(let j=0;j<x.length;j++)u[j]=initFns.waveGauss(x[j]);
+    }
+    return{pde:pde,scheme:null,param:0,u:u,uPrev:null,n:0,x:x};
+  }
+
+  /* ---------- 收敛研究 ---------- */
+  const convCases={
+    'adv-upwind':{pde:'advection',scheme:'upwind',param:0.5,T:0.6,ic:'smooth',Ns:[40,80,160,320],exact:{initial:initFns.advSmooth}},
+    'adv-lw':{pde:'advection',scheme:'lw',param:0.5,T:0.6,ic:'smooth',Ns:[40,80,160,320],exact:{initial:initFns.advSmooth}},
+    'heat-ftcs':{pde:'heat',scheme:'ftcs',param:0.4,T:0.1,ic:'sin',Ns:[20,40,80,160],exact:{initial:'sin'}},
+    'heat-cn':{pde:'heat',scheme:'cn',param:0.4,T:0.1,ic:'sin',Ns:[20,40,80,160],exact:{initial:'sin'}}
+  };
+  function convergenceStudy(caseId,Ns){
+    const spec=convCases[caseId]||convCases['adv-lw'];
+    const list=Ns||spec.Ns||[20,40,80,160],rows=[];
+    for(const N of list){
+      const dx=1/N;
+      const dt=spec.pde==='heat'?spec.param*dx*dx:spec.param*dx;
+      const steps=Math.max(1,Math.round(spec.T/dt));
+      const t=steps*dt;
+      let st=initialState(spec.pde,N,spec.ic);
+      st.scheme=spec.scheme;st.param=spec.param;
+      st=advance1D(st,steps);
+      let err=0;
+      for(let j=0;j<st.u.length;j++){
+        const ex=exactSolution(Object.assign({pde:spec.pde,x:st.x[j],t:t},spec.exact));
+        err=Math.max(err,Math.abs(st.u[j]-ex));
+      }
+      rows.push({N:N,dx:dx,dt:dt,steps:steps,t:t,error:err});
+    }
+    return rows;
+  }
+  function fitSlope(rows){
+    if(!rows||rows.length<2)return NaN;
+    const m=rows.length,use=Math.min(3,m);
+    let sx=0,sy=0,sxx=0,sxy=0;
+    for(let i=m-use;i<m;i++){const x=Math.log(rows[i].dx),y=Math.log(rows[i].error);sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;}
+    return (use*sxy-sx*sy)/(use*sxx-sx*sx);
+  }
+
+  return{PI:PI,clamp:clamp,s2:s2,mod1:mod1,ftcsGrowth:ftcsGrowth,cnGrowth:cnGrowth,upwindGrowth:upwindGrowth,
+    centralGrowth:centralGrowth,lwGrowth:lwGrowth,waveCFLGrowth:waveCFLGrowth,growthComplex:growthComplex,
+    growthOf:growthOf,maxGrowth:maxGrowth,worstTheta:worstTheta,wavePhaseSpeed:wavePhaseSpeed,
+    advectionPhaseSpeed:advectionPhaseSpeed,phaseSpeed:phaseSpeed,advStep:advStep,heatStep:heatStep,
+    waveStep:waveStep,waveFirstStep:waveFirstStep,advance1D:advance1D,initFns:initFns,
+    heatTriExact:heatTriExact,heatSinExact:heatSinExact,exactSolution:exactSolution,makeGrid:makeGrid,
+    initialState:initialState,convCases:convCases,convergenceStudy:convergenceStudy,fitSlope:fitSlope};
+})();
+</script>
+<script>
+/* ---- 通用绘图与格式化工具（本页自带，不依赖外部文件） ---- */
+const NC=NumericalCore;
+const PI=Math.PI;
+const COL={bg:'#0a0e27',grid:'rgba(120,145,190,.13)',axis:'#5b6f93',tick:'#9fb0cc',text:'#dfe8f7',cyan:'#2dd4bf',pink:'#ec4899',gold:'#fbbf24',violet:'#a78bfa',blue:'#77a6ff',orange:'#fb923c',white:'#edf4ff'};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const linspace=(a,b,n)=>{const r=new Array(n);for(let i=0;i<n;i++)r[i]=a+(b-a)*i/(n-1);return r};
+function fmt(v,d){d=d===undefined?3:d;if(!isFinite(v))return'—';const a=Math.abs(v);if(a!==0&&(a<1e-3||a>=1e5))return v.toExponential(2);return v.toFixed(d)}
+function supNum(n){const m={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':''};return String(n).split('').map(function(c){return m[c]||c}).join('')}
+function fmtS(v,d){const s=fmt(v,d);const m=s.match(/^(-?[\d.]+)e([+-]?\d+)$/);if(!m)return s;return m[1]+'×10'+supNum(m[2])}
+function maxAbs(u){let m=0;for(let i=0;i<u.length;i++){const a=Math.abs(u[i]);if(!isFinite(a))return Infinity;if(a>m)m=a}return m}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+function tickText(v,s){if(Math.abs(v)<Math.abs(s)*1e-6)return'0';const d=Math.max(0,-Math.floor(Math.log10(Math.abs(s))+1e-9));return v.toFixed(Math.min(d,4))}
+function fit(cv){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect(),w=Math.max(40,r.width),h=Math.max(40,r.height),W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{ctx:ctx,w:w,h:h}}
+function frame(cv,o){
+  const f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+  const p=Object.assign({l:56,r:16,t:16,b:44},o.pad||{});
+  ctx.fillStyle=COL.bg;ctx.fillRect(0,0,w,h);
+  const x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+  const pw=w-p.l-p.r,ph=h-p.t-p.b;
+  const X=x=>p.l+(x-x0)/(x1-x0)*pw;
+  const Y=y=>p.t+(1-(y-y0)/(y1-y0))*ph;
+  const IX=px=>x0+(px-p.l)/pw*(x1-x0);
+  const IY=py=>y0+(1-(py-p.t)/ph)*(y1-y0);
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||(function(){const s=niceStep(x1-x0,o.xn||7),a=[];for(let v=Math.ceil(x0/s)*s;v<=x1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  const yt=o.yticks||(function(){const s=niceStep(y1-y0,o.yn||5),a=[];for(let v=Math.ceil(y0/s)*s;v<=y1+1e-9;v+=s)a.push([v,tickText(v,s)]);return a})();
+  ctx.strokeStyle=COL.grid;ctx.fillStyle=COL.tick;
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(let i=0;i<xt.length;i++){const px=X(xt[i][0]);ctx.beginPath();ctx.moveTo(px,p.t);ctx.lineTo(px,p.t+ph);ctx.stroke();ctx.fillText(xt[i][1],px,p.t+ph+5)}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let i=0;i<yt.length;i++){const py=Y(yt[i][0]);ctx.beginPath();ctx.moveTo(p.l,py);ctx.lineTo(p.l+pw,py);ctx.stroke();ctx.fillText(yt[i][1],p.l-6,py)}
+  ctx.strokeStyle=COL.axis;ctx.strokeRect(p.l+.5,p.t+.5,pw-1,ph-1);
+  if(o.zeroY!==false&&y0<0&&y1>0){ctx.beginPath();ctx.moveTo(p.l,Y(0));ctx.lineTo(p.l+pw,Y(0));ctx.stroke()}
+  ctx.fillStyle=COL.text;ctx.font='12.5px system-ui,"Microsoft YaHei",sans-serif';
+  if(o.xl){ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(o.xl,p.l+pw-4,p.t+ph-4)}
+  if(o.yl){ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(o.yl,p.l+6,p.t+5)}
+  return{ctx:ctx,w:w,h:h,X:X,Y:Y,IX:IX,IY:IY,p:p,pw:pw,ph:ph,
+    clip:function(){ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,pw,ph);ctx.clip()},
+    unclip:function(){ctx.restore()}};
+}
+function polyline(f,xs,ys,color,width,dash,alpha){
+  const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;c.strokeStyle=color;c.lineWidth=width===undefined?2:width;c.lineJoin='round';
+  if(dash)c.setLineDash(dash);c.beginPath();let pen=false;
+  for(let i=0;i<xs.length;i++){const y=ys[i];if(!isFinite(y)){pen=false;continue}const px=f.X(xs[i]),py=f.Y(y);if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py)}
+  c.stroke();c.restore();
+}
+function dot(f,x,y,color,r){const c=f.ctx;c.save();c.fillStyle=color;c.beginPath();c.arc(f.X(x),f.Y(y),r===undefined?4:r,0,2*PI);c.fill();c.restore()}
+function label(f,txt,x,y,color,align,base){const c=f.ctx;c.save();c.font='12.5px system-ui,"Microsoft YaHei",sans-serif';c.fillStyle=color||COL.text;c.textAlign=align||'left';c.textBaseline=base||'bottom';c.fillText(txt,x,y);c.restore()}
+function hline(f,y,color,dash,alpha){const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;c.strokeStyle=color;c.lineWidth=1.5;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(f.p.l,f.Y(y));c.lineTo(f.p.l+f.pw,f.Y(y));c.stroke();c.restore()}
+function vline(f,x,color,dash,alpha){const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;c.strokeStyle=color;c.lineWidth=1.5;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(f.X(x),f.p.t);c.lineTo(f.X(x),f.p.t+f.ph);c.stroke();c.restore()}
+function shade(f,a,b,color){const c=f.ctx;c.save();c.fillStyle=color;const y1=f.Y(Math.min(a,b)),y2=f.Y(Math.max(a,b));c.beginPath();c.rect(f.p.l,f.p.t,f.pw,f.ph);c.clip();c.fillRect(f.p.l,y1,f.pw,y2-y1);c.restore()}
+function setLegend(id,items){const el=$(id);if(!el)return;el.innerHTML=items.map(function(it){return '<span><i class="swatch'+(it.dash?' dash':(it.box?' box':''))+'" style="background:'+it.color+';color:'+it.color+(it.round?';border-radius:50%':'')+'"></i>'+it.label+'</span>'}).join('')}
+
+/* ================= 格式元数据 ================= */
+const FAMILY_OF={upwind:'advection',central:'advection',lw:'advection',ftcs:'heat',cn:'heat',wave:'wave'};
+const PARAM_META={
+  advection:{key:'C',label:'CFL 数 C = cΔt/Δx',min:0.10,max:1.20,step:0.01,def:0.80},
+  heat:{key:'r',label:'网格比 r = kΔt/Δx²',min:0.05,max:0.80,step:0.01,def:0.45},
+  wave:{key:'ν',label:'CFL 数 ν = cΔt/Δx',min:0.10,max:1.20,step:0.01,def:0.70}
+};
+const IC_META={
+  advection:[['step','方波（含跳跃）'],['smooth','平滑高斯脉冲']],
+  heat:[['tri','三角（含尖点）'],['sin','单模态 sin πx']],
+  wave:[['gauss','高斯脉冲']]
+};
+const CONV_LABEL={'adv-lw':'对流 · Lax–Wendroff','adv-upwind':'对流 · 迎风','heat-ftcs':'热 · FTCS','heat-cn':'热 · Crank–Nicolson'};
+function curvesFor(fam){
+  if(fam==='advection')return[
+    {s:'upwind',name:'迎风',color:COL.gold},
+    {s:'central',name:'中心差分',color:COL.pink},
+    {s:'lw',name:'Lax–Wendroff',color:COL.cyan}];
+  if(fam==='heat')return[
+    {s:'ftcs',name:'FTCS 显式',color:COL.gold},
+    {s:'cn',name:'Crank–Nicolson',color:COL.cyan}];
+  return[{s:'wave',name:'显式中心（蛙跳）',color:COL.gold}];
+}
+function curveColor(s){
+  for(const fam of ['advection','heat','wave'])for(const c of curvesFor(fam))if(c.s===s)return c.color;
+  return COL.white;
+}
+
+/* ================= 实验一：放大因子 ================= */
+const E1={scheme:'upwind',param:{advection:0.80,heat:0.45,wave:0.70},theta:PI/2};
+function e1Family(){return FAMILY_OF[E1.scheme]}
+function e1Param(){return E1.param[e1Family()]}
+
+function drawGrowth(id,o){
+  const cv=$(id);if(!cv)return;
+  const curves=curvesFor(o.fam);
+  let worst=0;
+  for(const c of curves)worst=Math.max(worst,NC.maxGrowth(c.s,o.param,801));
+  const ymax=Math.max(1.16,Math.min(7,worst*1.12));
+  const yt=[],sy=niceStep(ymax,5);
+  for(let v=0;v<=ymax+1e-9;v+=sy)yt.push([v,tickText(v,sy)]);
+  const f=frame(cv,{x:[0,PI],y:[0,ymax],xl:'θ = kΔx',yl:'|G(θ)|',
+    xticks:[[0,'0'],[PI/4,'π/4'],[PI/2,'π/2'],[3*PI/4,'3π/4'],[PI,'π']],yticks:yt});
+  shade(f,0,1,'rgba(45,212,191,.055)');
+  if(ymax>1.0001)shade(f,1,ymax,'rgba(236,72,153,.062)');
+  const th=[];
+  for(let i=0;i<=480;i++)th.push(PI*i/480);
+  for(const c of curves){
+    const v=th.map(function(t){return NC.growthOf(c.s,o.param,t)});
+    const sel=o.selected?c.s===o.selected:true;
+    polyline(f,th,v,c.color,sel?2.8:1.6,null,sel?1:0.42);
+  }
+  hline(f,1,'rgba(237,244,255,.8)',[6,5],0.9);
+  label(f,'|G| = 1',f.X(PI*0.82),f.Y(1)-5,'rgba(237,244,255,.82)','left','bottom');
+  if(o.theta!==null&&o.theta!==undefined){
+    for(const c of curves){
+      const v=NC.growthOf(c.s,o.param,o.theta),sel=c.s===o.selected;
+      dot(f,o.theta,v,c.color,sel?5:3.2);
+      if(sel)label(f,fmt(v,3),f.X(o.theta)+8,f.Y(v)-7,c.color);
+    }
+    vline(f,o.theta,'rgba(203,213,225,.35)',[3,4],0.8);
+  }
+  setLegend(o.legend,curves.map(function(c){return{color:c.color,label:c.name}}).concat([
+    {color:'#edf4ff',label:'|G| = 1（稳定边界）',dash:true}]));
+}
+
+const boundCache={};
+function boundSeries(fam){
+  if(boundCache[fam])return boundCache[fam];
+  const m=PARAM_META[fam],x0=fam==='heat'?0.05:m.min,x1=fam==='heat'?0.80:m.max;
+  const series=curvesFor(fam).map(function(c){
+    const xs=[],ys=[];
+    for(let i=0;i<=240;i++){
+      const x=x0+(x1-x0)*i/240;
+      xs.push(x);ys.push(NC.maxGrowth(c.s,x,301));
+    }
+    return{s:c.s,name:c.name,color:c.color,xs:xs,ys:ys};
+  });
+  boundCache[fam]={x0:x0,x1:x1,series:series};
+  return boundCache[fam];
+}
+function drawBoundary(id,fam,param,selected){
+  const cv=$(id);if(!cv)return;
+  const B=boundSeries(fam);
+  let ymax=1.3;
+  for(const s of B.series)for(const v of s.ys)if(v>ymax)ymax=v;
+  ymax=Math.min(9,ymax*1.10);
+  const yt=[],sy=niceStep(ymax,5);
+  for(let v=0;v<=ymax+1e-9;v+=sy)yt.push([v,tickText(v,sy)]);
+  const f=frame(cv,{x:[B.x0,B.x1],y:[0,ymax],xl:PARAM_META[fam].key,yl:'max |G|',yticks:yt});
+  shade(f,0,1,'rgba(45,212,191,.055)');
+  if(ymax>1.0001)shade(f,1,ymax,'rgba(236,72,153,.062)');
+  for(const s of B.series){
+    const sel=s.s===selected;
+    polyline(f,s.xs,s.ys,s.color,sel?2.8:1.6,null,sel?1:0.42);
+  }
+  hline(f,1,'rgba(237,244,255,.8)',[6,5],0.9);
+  label(f,'|G| = 1',f.X(B.x0+(B.x1-B.x0)*0.62),f.Y(1)-5,'rgba(237,244,255,.82)','left','bottom');
+  const crit=fam==='heat'?0.5:1;
+  if(crit>=B.x0&&crit<=B.x1){
+    vline(f,crit,COL.gold,[5,5],0.95);
+    label(f,fam==='heat'?'r = ½':'CFL = 1',f.X(crit)+6,f.p.t+8,COL.gold,'left','top');
+  }
+  const yv=NC.maxGrowth(selected,param,401);
+  dot(f,param,yv,curveColor(selected),5.5);
+  setLegend('n1-bound-legend',B.series.map(function(s){return{color:s.color,label:s.name}}).concat([
+    {color:COL.gold,label:'临界参数',dash:true},{color:'#edf4ff',label:'|G| = 1',dash:true}]));
+}
+
+function e1SetParam(){
+  const fam=e1Family(),m=PARAM_META[fam],inp=$('n1-param');
+  if(E1.param[fam]===undefined)E1.param[fam]=m.def;
+  $('n1-param-label').textContent=m.label;
+  inp.min=m.min;inp.max=m.max;inp.step=m.step;inp.value=E1.param[fam];
+  $('n1-param-o').textContent=fmt(E1.param[fam],2);
+}
+function e1Draw(){
+  const fam=e1Family(),p=e1Param(),scheme=E1.scheme;
+  drawGrowth('n1-G',{fam:fam,param:p,selected:scheme,theta:E1.theta,legend:'n1-legend'});
+  drawBoundary('n1-max',fam,p,scheme);
+  const g=NC.growthOf(scheme,p,E1.theta),worst=NC.maxGrowth(scheme,p,1601);
+  const crit=fam==='heat'?'r ≤ ½':(fam==='wave'?'ν ≤ 1':'C ≤ 1');
+  $('n1-r-g').textContent=fmt(g,4);
+  $('n1-r-max').textContent=fmt(worst,4);
+  $('n1-r-crit').textContent=crit;
+  const bad=worst>1+1e-9;
+  const verdict=bad?'不稳定':(Math.abs(worst-1)<1e-6?'临界稳定':'稳定');
+  $('n1-r-verdict').textContent=verdict;
+  $('n1-r-verdict').style.color=bad?'#fda4af':'#5eead4';
+  const badge=$('n1-badge');
+  badge.textContent=verdict;
+  badge.style.color=bad?'#fda4af':'#5eead4';
+  badge.style.borderColor=bad?'#8b3a55':'#2f7d74';
+  badge.style.background=bad?'#2a1224':'#0f2c2a';
+  const st=$('n1-status');
+  st.className=bad?'status warn':'status';
+  const head='<b>读图：</b>横轴 θ = kΔx 从 0 到 π；纵轴 |G|。蓝绿带是 |G| ≤ 1，粉色带是增长区，白虚线是边界。当前 θ 的圆点给出该波数下一步的倍数。<br>';
+  if(fam==='advection'&&scheme==='upwind'){
+    if(p<=1)st.innerHTML=head+'<b>迎风，C = '+fmt(p,2)+' ≤ 1：稳定。</b>|G|² = 1 − 4C(1−C)sin²(θ/2) ≤ 1，金线全程在蓝绿带里；θ = π 处 |G| = |1−2C| = '+fmt(Math.abs(1-2*p),3)+'，最高频锯齿被数值扩散抹掉。当前 |G| = '+fmt(g,3)+'。';
+    else st.innerHTML=head+'<b>迎风，C = '+fmt(p,2)+' &gt; 1：不稳定。</b>|G|² 在 θ &gt; 0 时大于 1，最高点 2C−1 = '+fmt(2*p-1,3)+' 在 θ = π。金线已经冲出蓝绿带，锯齿分量每步放大 '+fmt(worst,3)+' 倍。';
+  }else if(fam==='advection'&&scheme==='central'){
+    st.innerHTML=head+'<b>中心差分：无条件不稳定。</b>|G|² = 1 + C²sin²θ，除 θ = 0 与 θ = π 两个端点外严格大于 1。粉线整条都在粉带里，最高点 √(1+C²) = '+fmt(Math.sqrt(1+p*p),3)+' 在 θ = π/2。当前 |G| = '+fmt(g,3)+'；它每步放大，且不耗散——这正是中心差分不能直接用于纯对流的原因。';
+  }else if(fam==='advection'&&scheme==='lw'){
+    if(p<=1)st.innerHTML=head+'<b>Lax–Wendroff，C = '+fmt(p,2)+' ≤ 1：稳定，但有色散。</b>|G|² = 1 − 4C²(1−C²)sin⁴(θ/2) ≤ 1，青线在带内；θ = π 处 |G| = |1−2C²| = '+fmt(Math.abs(1-2*p*p),3)+'，高频被强耗散。可是 arg G 不等于 Cθ：θ = π/2 处的数值相速度只有真速度的 '+fmt(NC.phaseSpeed('lw',p,PI/2),3)+' 倍（实验三的橙色对照线）。';
+    else st.innerHTML=head+'<b>Lax–Wendroff，C = '+fmt(p,2)+' &gt; 1：不稳定。</b>|G|² 会超过 1，θ = π 处已到 '+fmt(NC.lwGrowth(p,PI),3)+'。青线冲出蓝绿带。';
+  }else if(fam==='heat'&&scheme==='ftcs'){
+    if(p<=0.5)st.innerHTML=head+'<b>FTCS，r = '+fmt(p,2)+' ≤ ½：稳定。</b>G = 1 − 4r sin²(θ/2) 的最大模为 1（θ = 0），θ = π 处 G = 1−4r = '+fmt(1-4*p,3)+'，|G| 在 0 与 0.92 之间摆动。金线始终没有越过白线。';
+    else st.innerHTML=head+'<b>FTCS，r = '+fmt(p,2)+' &gt; ½：不稳定。</b>θ = π 处 G = 1−4r = '+fmt(1-4*p,3)+'，其模 |1−4r| = '+fmt(4*p-1,3)+' &gt; 1，每步放大并正负交替。金线在 θ = π 附近冲出蓝绿带。';
+  }else if(fam==='heat'&&scheme==='cn'){
+    st.innerHTML=head+'<b>Crank–Nicolson：无条件稳定。</b>G = (1−2r sin²(θ/2))/(1+2r sin²(θ/2))，对任何 r 都有 |G| ≤ 1。青线全程在蓝绿带里，θ = π 处 |G| = '+fmt(NC.cnGrowth(p,PI),4)+'。代价是每步要解一个三对角方程组；对尖锐初值，它的高频阻尼较弱，可能出现振荡。';
+  }else if(fam==='wave'&&scheme==='wave'){
+    if(p<=1)st.innerHTML=head+'<b>波动显式，ν = '+fmt(p,2)+' ≤ 1：稳定。</b>特征方程 G² − 2AG + 1 = 0（A = 1 − 2ν²sin²(θ/2)）的两根都在单位圆上，所以 |G| ≡ 1：不放大也不衰减。金线与白线重合。相位 φ = 2arcsin(ν sin(θ/2)) 只在 ν = 1 时等于 νθ，ν &lt; 1 的色散见实验三。';
+    else st.innerHTML=head+'<b>波动显式，ν = '+fmt(p,2)+' &gt; 1：不稳定。</b>|A| &gt; 1 时两根变成实数，最大模 |A|+√(A²−1) 在 θ = π 达到 '+fmt(NC.waveCFLGrowth(p,PI),3)+'。金线冲出白线。';
+  }
+}
+
+/* ================= 播放控制 ================= */
+let animId=null,playKey=null;
+function stopPlay(){
+  if(animId!==null){cancelAnimationFrame(animId);animId=null}
+  if(playKey){const b=$(playKey+'-play');if(b)b.textContent=playKey==='n1'?'▶ 扫描 θ':'▶ 播放'}
+  playKey=null;
+}
+function startLoop(key,tick){
+  if(playKey===key){stopPlay();return}
+  stopPlay();
+  playKey=key;
+  const b=$(key+'-play');if(b)b.textContent='❚❚ 暂停';
+  let last=performance.now();
+  const loop=function(now){
+    const dt=Math.min(0.05,(now-last)/1000);last=now;
+    const cont=tick(dt);
+    if(cont&&playKey===key){animId=requestAnimationFrame(loop)}else{stopPlay()}
+  };
+  animId=requestAnimationFrame(loop);
+}
+function e1Tick(dt){
+  E1.theta=Math.min(PI,E1.theta+dt*1.25);
+  $('n1-theta').value=E1.theta;
+  $('n1-theta-o').textContent=fmt(E1.theta,3);
+  e1Draw();
+  return E1.theta<PI-1e-9;
+}
+
+/* ================= 实验一：事件 ================= */
+$('n1-scheme').addEventListener('change',function(){
+  stopPlay();
+  E1.scheme=$('n1-scheme').value;
+  e1SetParam();
+  e1Draw();
+});
+$('n1-param').addEventListener('input',function(){
+  stopPlay();
+  E1.param[e1Family()]=+$('n1-param').value;
+  $('n1-param-o').textContent=fmt(E1.param[e1Family()],2);
+  e1Draw();
+});
+$('n1-theta').addEventListener('input',function(){
+  stopPlay();
+  E1.theta=+$('n1-theta').value;
+  $('n1-theta-o').textContent=fmt(E1.theta,3);
+  e1Draw();
+});
+$('n1-play').addEventListener('click',function(){
+  if(E1.theta>=PI-1e-9){E1.theta=0;$('n1-theta').value=0}
+  startLoop('n1',e1Tick);
+});
+$('n1-reset').addEventListener('click',function(){
+  stopPlay();
+  E1.scheme='upwind';E1.param={advection:0.80,heat:0.45,wave:0.70};E1.theta=PI/2;
+  $('n1-scheme').value='upwind';
+  e1SetParam();
+  $('n1-theta').value=E1.theta;$('n1-theta-o').textContent=fmt(E1.theta,3);
+  e1Draw();
+});
+
+/* ================= 实验二：数值解 vs 精确解 ================= */
+const E2={scheme:'upwind',param:{advection:0.80,heat:0.48,wave:0.70},N:120,
+  ic:{advection:'step',heat:'tri',wave:'gauss'},state:null,dt:0,hist:[],t:0};
+const E2_T={advection:{show:0.60,end:1.00},heat:{show:0.08,end:0.20},wave:{show:0.55,end:1.00}};
+function e2Family(){return FAMILY_OF[E2.scheme]}
+function e2Param(){return E2.param[e2Family()]}
+function initForE2(fam){
+  if(fam==='advection')return E2.ic[fam]==='step'?NC.initFns.advStep:NC.initFns.advSmooth;
+  if(fam==='heat')return E2.ic[fam]==='tri'?NC.initFns.heatTri:NC.initFns.heatSin;
+  return NC.initFns.waveGauss;
+}
+function exactForE2(fam){
+  const t=E2.t;
+  if(fam==='advection'){const f=initForE2(fam);return function(x){return NC.exactSolution({pde:'advection',x:x,t:t,initial:f})}}
+  if(fam==='heat'){return E2.ic[fam]==='sin'?function(x){return NC.heatSinExact(x,t)}:function(x){return NC.heatTriExact(x,t)}}
+  return function(x){return NC.exactSolution({pde:'wave',x:x,t:t,initial:NC.initFns.waveGauss})};
+}
+function e2SetControls(){
+  const fam=e2Family(),m=PARAM_META[fam];
+  $('n2-param-label').textContent=m.label;
+  const inp=$('n2-param');
+  inp.min=m.min;inp.max=m.max;inp.step=m.step;inp.value=E2.param[fam];
+  $('n2-param-o').textContent=fmt(E2.param[fam],2);
+  const opts=IC_META[fam],sel=$('n2-ic');
+  sel.innerHTML=opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('');
+  let keep=E2.ic[fam];
+  let valid=false;for(const o of opts)if(o[0]===keep)valid=true;
+  if(!valid){E2.ic[fam]=opts[0][0];keep=opts[0][0]}
+  sel.value=keep;
+  $('n2-N').value=String(E2.N);
+}
+function e2Rebuild(tTarget){
+  const fam=e2Family(),p=E2.param[fam],n=E2.N,dx=1/n;
+  const dt=fam==='heat'?p*dx*dx:p*dx;
+  let st=NC.initialState(fam,n,E2.ic[fam]);
+  st.scheme=E2.scheme;st.param=p;
+  const steps=Math.max(0,Math.round(tTarget/dt));
+  const chunk=Math.max(1,Math.floor(steps/200));
+  let done=0;
+  const hist=[{t:0,m:maxAbs(st.u)}];
+  while(done<steps){
+    const k=Math.min(chunk,steps-done);
+    st=NC.advance1D(st,k);
+    done+=k;
+    hist.push({t:done*dt,m:maxAbs(st.u)});
+  }
+  E2.state=st;E2.dt=dt;E2.hist=hist;E2.t=done*dt;
+  e2Draw();
+}
+function e2Draw(){
+  const fam=e2Family(),p=E2.param[fam],st=E2.state;
+  if(!st)return;
+  const exact=exactForE2(fam),init=initForE2(fam);
+  const exXs=linspace(0,1,201),ex=exXs.map(exact),ini=exXs.map(init);
+  let lo=Math.min.apply(null,ex.concat(ini)),hi=Math.max.apply(null,ex.concat(ini));
+  if(!isFinite(lo)||!isFinite(hi)){lo=-0.2;hi=1.2}
+  let pad=Math.max(0.08,(hi-lo)*0.20);
+  lo-=pad;hi+=pad;
+  const f=frame($('n2-u'),{x:[0,1],y:[lo,hi],xl:'x',yl:'u'});
+  f.clip();
+  polyline(f,exXs,ini,'#cbd5e1',1.5,[6,5],0.32);
+  polyline(f,exXs,ex,COL.cyan,2.4,[7,5],1);
+  const ys=[];let out=false;
+  for(let j=0;j<st.u.length;j++){
+    let v=st.u[j];
+    if(!isFinite(v)){out=true;v=NaN}
+    else if(v<lo||v>hi){out=true;v=clamp(v,lo,hi)}
+    ys.push(v);
+  }
+  polyline(f,st.x,ys,COL.gold,2.6,null,1);
+  const r=E2.N>160?1.6:2.4;
+  for(let j=0;j<st.u.length;j++){
+    const v=ys[j];if(!isFinite(v))continue;
+    f.ctx.fillStyle=COL.gold;
+    f.ctx.beginPath();f.ctx.arc(f.X(st.x[j]),f.Y(v),r,0,2*PI);f.ctx.fill();
+  }
+  f.unclip();
+  if(out)label(f,'⚠ 数值解已超出画面',f.p.l+f.pw-8,f.p.t+20,'#fda4af','right','top');
+  setLegend('n2-legend',[
+    {color:COL.gold,label:'数值解 u<sub>j</sub><sup>n</sup>'},
+    {color:COL.cyan,label:'精确解 u(x,t)',dash:true},
+    {color:'#cbd5e1',label:'初值',dash:true}]);
+
+  /* 最大模历史（对数纵轴） */
+  const hist=E2.hist,T=E2_T[fam].end;
+  const vals=hist.map(function(h){return h.m}).filter(function(v){return isFinite(v)&&v>0});
+  let vmin=vals.length?Math.min.apply(null,vals):1e-3;
+  let vmax=1;
+  for(const v of vals)if(v>vmax)vmax=v;
+  let ylo=Math.floor(Math.log10(Math.max(vmin,1e-6))),yhi=Math.ceil(Math.log10(Math.max(vmax,1)));
+  if(ylo===yhi){ylo-=1;yhi+=1}
+  ylo=Math.max(-12,ylo);yhi=Math.min(12,yhi);
+  const ystep=(yhi-ylo)>7?2:1,yt=[];
+  for(let k=ylo;k<=yhi;k+=ystep)yt.push([k,'10'+supNum(k)]);
+  const xs=[],ls=[];
+  for(const h of hist){if(!isFinite(h.m)||h.m<=0)continue;xs.push(h.t);ls.push(clamp(Math.log10(h.m),ylo,yhi))}
+  const g=frame($('n2-hist'),{x:[0,T],y:[ylo,yhi],xl:'t',yl:'log₁₀ max|u|',yticks:yt});
+  const gmax=NC.maxGrowth(E2.scheme,p,401);
+  const u0m=maxAbs(NC.initialState(fam,E2.N,E2.ic[fam]).u);
+  const envX=[],envY=[];
+  for(let i=0;i<=120;i++){
+    const t=T*i/120,n=t/E2.dt;
+    const val=u0m*Math.pow(gmax,n);
+    envX.push(t);envY.push(isFinite(val)&&val>0?clamp(Math.log10(val),ylo,yhi):yhi);
+  }
+  polyline(g,envX,envY,'#cbd5e1',1.6,[5,5],0.6);
+  polyline(g,xs,ls,COL.pink,2.4,null,1);
+  if(E2.t<=T)dot(g,E2.t,clamp(Math.log10(Math.max(maxAbs(st.u),1e-12)),ylo,yhi),COL.pink,5);
+  setLegend('n2-hist-legend',[
+    {color:COL.pink,label:'实测 max|u|'},
+    {color:'#cbd5e1',label:'上界 |G|max<sup>n</sup>·max|u₀|',dash:true}]);
+
+  /* 读数与状态 */
+  const mx=maxAbs(st.u);
+  let err=0,badErr=false;
+  for(let j=0;j<st.u.length;j++){
+    const e=Math.abs(st.u[j]-exact(st.x[j]));
+    if(!isFinite(e)){badErr=true;break}
+    if(e>err)err=e;
+  }
+  $('n2-r-t').textContent=fmt(E2.t,4)+' / '+st.n;
+  $('n2-r-param').textContent=(fam==='heat'?'r = ':fam==='wave'?'ν = ':'C = ')+fmt(p,3);
+  $('n2-r-max').textContent=isFinite(mx)?fmt(mx,4):'溢出';
+  $('n2-r-err').textContent=(badErr||!isFinite(err))?'溢出':fmt(err,4);
+  const stEl=$('n2-status');
+  const bad=!(gmax<=1+1e-9);
+  stEl.className=bad?'status warn':'status';
+  let head='<b>读图：</b>金线是数值解（圆点为网格值），青色虚线是精确解，灰色点线是初值。右图纵轴是 log₁₀ max|u|，粉色虚线是 |G|max<sup>n</sup>·max|u₀| 的上界。<br>';
+  let body='';
+  if(fam==='advection'){
+    if(E2.scheme==='upwind'){
+      body=p<=1
+        ?'<b>迎风，C = '+fmt(p,2)+' ≤ 1：稳定。</b>方波的跳跃被抹成斜坡（一阶数值扩散），平台高度基本保持；最大误差常出现在跳跃处，不能只看这一个数。'
+        :'<b>迎风，C = '+fmt(p,2)+' &gt; 1：不稳定。</b>|G| 在 θ = π 达到 2C−1 = '+fmt(2*p-1,2)+'，最高频每步放大，几百步后溢出。';
+    }else if(E2.scheme==='central'){
+      body='<b>中心差分：无条件不稳定。</b>|G| 在 θ = π/2 最大，为 √(1+C²) = '+fmt(Math.sqrt(1+p*p),2)+'。即使初值是光滑的，舍入误差也会被逐级放大；方波含大量高频，爆炸来得更快。';
+    }else{
+      body=p<=1
+        ?'<b>Lax–Wendroff，C = '+fmt(p,2)+' ≤ 1：稳定，但有色散。</b>波形整体比精确解落后/超前（相位误差），并在陡峭处出现振荡；|G| &lt; 1 的高频还会被耗散。'
+        :'<b>Lax–Wendroff，C = '+fmt(p,2)+' &gt; 1：不稳定。</b>|G| 已在 θ = π 达到 '+fmt(NC.lwGrowth(p,PI),2)+'。';
+    }
+    body+=' 当前 max|u| = '+(isFinite(mx)?fmt(mx,3):'溢出')+'。';
+  }else if(fam==='heat'){
+    if(E2.scheme==='ftcs'){
+      body=p<=0.5
+        ?'<b>FTCS，r = '+fmt(p,2)+' ≤ ½：稳定。</b>'+ (E2.ic[fam]==='tri'?'三角初值的高频分量被快速抹平，剖面逐渐变成低阶正弦形。':'单模态 sin πx 按 e^(−π²t) 衰减。') +' 当前 max|u| = '+fmt(mx,4)+'。'
+        :'<b>FTCS，r = '+fmt(p,2)+' &gt; ½：不稳定。</b>θ = π 的锯齿模态每步乘 1−4r = '+fmt(1-4*p,3)+'，模为 '+fmt(4*p-1,3)+'；它很快压过真解。';
+    }else{
+      body='<b>Crank–Nicolson，r = '+fmt(p,2)+'：无条件稳定。</b>相位与模都优于 FTCS 的高频端，但尖锐初值的振荡衰减较慢。当前 max|u| = '+fmt(mx,4)+'。';
+    }
+  }else{
+    if(p<=1)body='<b>波动显式，ν = '+fmt(p,2)+' ≤ 1：稳定。</b>两个脉冲以 ±c 分开；ν &lt; 1 时短波变慢，脉冲后面拖出振荡尾巴（数值色散）。ν = 1 时网格点上与精确解重合。';
+    else body='<b>波动显式，ν = '+fmt(p,2)+' &gt; 1：不稳定。</b>|G| 在 θ = π 已达 '+fmt(NC.waveCFLGrowth(p,PI),2)+'，波形迅速失真。';
+  }
+  stEl.innerHTML=head+body;
+}
+
+/* 实验二：事件 */
+$('n2-scheme').addEventListener('change',function(){
+  stopPlay();
+  E2.scheme=$('n2-scheme').value;
+  e2SetControls();
+  e2Rebuild(E2_T[e2Family()].show);
+});
+$('n2-param').addEventListener('input',function(){
+  stopPlay();
+  E2.param[e2Family()]=+$('n2-param').value;
+  $('n2-param-o').textContent=fmt(E2.param[e2Family()],2);
+  e2Rebuild(E2_T[e2Family()].show);
+});
+$('n2-ic').addEventListener('change',function(){
+  stopPlay();
+  E2.ic[e2Family()]=$('n2-ic').value;
+  e2Rebuild(E2_T[e2Family()].show);
+});
+$('n2-N').addEventListener('change',function(){
+  stopPlay();
+  E2.N=+$('n2-N').value;
+  e2Rebuild(E2_T[e2Family()].show);
+});
+$('n2-play').addEventListener('click',function(){
+  const fam=e2Family(),T=E2_T[fam].end;
+  if(E2.t>=T-1e-12)E2Rebuild(0);
+  startLoop('n2',function(dt){return e2Tick(dt)});
+});
+$('n2-reset').addEventListener('click',function(){
+  stopPlay();
+  e2Rebuild(E2_T[e2Family()].show);
+});
+function e2Tick(dt){
+  const fam=e2Family(),T=E2_T[fam].end,p=E2.param[fam],dx=1/E2.N;
+  const dtStep=fam==='heat'?p*dx*dx:p*dx;
+  const total=Math.max(1,Math.round(T/dtStep));
+  const per=Math.max(1,Math.round(total/200));
+  const remain=Math.max(0,Math.round((T-E2.t)/dtStep));
+  if(remain<=0)return false;
+  const k=Math.min(per,remain);
+  E2.state=NC.advance1D(E2.state,k);
+  E2.t=E2.state.n*dtStep;
+  E2.hist.push({t:E2.t,m:maxAbs(E2.state.u)});
+  e2Draw();
+  const mx=maxAbs(E2.state.u);
+  return E2.t<T-1e-12&&mx<1e8;
+}
+
+/* ================= 实验三：相速度与色散 ================= */
+const E3={nu:0.60,theta:PI/2,N:160,state:null,dt:0,t:0.50};
+const E3_T={show:0.50,end:1.00};
+function e3Rebuild(tTarget){
+  const dt=E3.nu/E3.N;
+  const steps=Math.max(0,Math.round(tTarget/dt));
+  let st=NC.initialState('wave',E3.N);
+  st.scheme='wave';st.param=E3.nu;
+  st=NC.advance1D(st,steps);
+  E3.state=st;E3.dt=dt;E3.t=st.n*dt;
+  e3Draw();
+}
+function drawPhase(){
+  const th=linspace(0.02,PI,360);
+  const f=frame($('n3-phase'),{x:[0,PI],y:[0.58,1.32],xl:'θ = kΔx',yl:'c_num/c',
+    xticks:[[0,'0'],[PI/4,'π/4'],[PI/2,'π/2'],[3*PI/4,'3π/4'],[PI,'π']]});
+  const refs=[[0.30,COL.violet,'ν=0.30'],[0.90,COL.blue,'ν=0.90'],[1.00,COL.cyan,'ν=1.00']];
+  for(const r of refs){
+    const ys=th.map(function(t){return NC.phaseSpeed('wave',r[0],t)});
+    polyline(f,th,ys,r[1],1.7,null,0.55);
+  }
+  const cur=th.map(function(t){return NC.phaseSpeed('wave',E3.nu,t)});
+  polyline(f,th,cur,COL.gold,3,null,1);
+  const lw=th.map(function(t){return NC.phaseSpeed('lw',0.80,t)});
+  polyline(f,th,lw,COL.orange,1.8,[6,4],0.9);
+  hline(f,1,'rgba(237,244,255,.85)',[6,5],0.95);
+  label(f,'精确：c_num/c = 1',f.X(PI*0.03),f.Y(1)-5,'rgba(237,244,255,.85)','left','bottom');
+  const ratio=NC.phaseSpeed('wave',E3.nu,E3.theta);
+  if(isFinite(ratio)){
+    dot(f,E3.theta,ratio,COL.gold,5);
+    label(f,fmt(ratio,3),f.X(E3.theta)+8,f.Y(ratio)-7,COL.gold);
+  }
+  const lwr=NC.phaseSpeed('lw',0.80,E3.theta);
+  dot(f,E3.theta,lwr,COL.orange,3.2);
+  setLegend('n3-phase-legend',[
+    {color:COL.gold,label:'当前波动 ν='+fmt(E3.nu,2)},
+    {color:COL.violet,label:'ν=0.30'},
+    {color:COL.blue,label:'ν=0.90'},
+    {color:COL.cyan,label:'ν=1.00（无色散）'},
+    {color:COL.orange,label:'对照：对流 LW，C=0.80',dash:true},
+    {color:'#edf4ff',label:'精确 1',dash:true}]);
+}
+function e3Draw(){
+  const st=E3.state;
+  if(!st)return;
+  drawPhase();
+  const xs=linspace(0,1,401);
+  const exact=function(x){return NC.exactSolution({pde:'wave',x:x,t:E3.t,initial:NC.initFns.waveGauss})};
+  const ex=xs.map(exact),ini=xs.map(NC.initFns.waveGauss);
+  const lo=-0.08,hi=1.08;
+  const f=frame($('n3-wave'),{x:[0,1],y:[lo,hi],xl:'x',yl:'u'});
+  f.clip();
+  polyline(f,xs,ini,'#cbd5e1',1.5,[6,5],0.32);
+  polyline(f,xs,ex,COL.cyan,2.3,[7,5],1);
+  polyline(f,st.x,st.u,COL.gold,2.6,null,1);
+  f.unclip();
+  setLegend('n3-wave-legend',[
+    {color:COL.gold,label:'数值解 u<sub>j</sub><sup>n</sup>'},
+    {color:COL.cyan,label:'达朗贝尔精确解',dash:true},
+    {color:'#cbd5e1',label:'初值',dash:true}]);
+  const ratio=NC.phaseSpeed('wave',E3.nu,E3.theta);
+  let err=0;
+  for(let j=0;j<st.u.length;j++){
+    const e=Math.abs(st.u[j]-exact(st.x[j]));
+    if(!isFinite(e)){err=Infinity;break}
+    if(e>err)err=e;
+  }
+  $('n3-r-speed').textContent=isFinite(ratio)?fmt(ratio,4):'—';
+  $('n3-r-lag').textContent=isFinite(ratio)?fmt((1-ratio)*100,1)+' %':'—';
+  $('n3-r-err').textContent=isFinite(err)?fmt(err,4):'—';
+  $('n3-r-g').textContent=fmt(NC.maxGrowth('wave',E3.nu,401),4);
+  const stEl=$('n3-status');
+  stEl.className='status';
+  let body;
+  if(Math.abs(E3.nu-1)<1e-9){
+    body='<b>ν = 1：特征线格式。</b>φ = 2arcsin(sin(θ/2)) = θ，数值相速度严格等于 c；网格点上数值解与达朗贝尔精确解重合（差在舍入量级）。右图金线与青色虚线应当完全重叠。';
+  }else{
+    body='<b>ν = '+fmt(E3.nu,2)+' &lt; 1：稳定但色散。</b>φ = 2arcsin(ν sin(θ/2))，在 θ = '+fmt(E3.theta,2)+' 处 c_num/c = '+fmt(ratio,3)+'，短波落后 '+(isFinite(ratio)?fmt((1-ratio)*100,1):'—')+'%。右图脉冲后面的振荡尾巴就是它：不同波数走得不一样快，波形被拉散。ν 越小、θ 越大，色散越强。对照橙线是对流 LW 的相位误差（C=0.80）。';
+  }
+  stEl.innerHTML='<b>读图：</b>左图横轴 θ = kΔx，纵轴 c_num/c（1 = 与真解同速）；白虚线是精确值 1。金线是当前 ν 的波动格式，彩色细线是参照 ν，橙虚线是对流 LW 的对照。<br>'+body;
+}
+
+/* 实验三：事件 */
+$('n3-nu').addEventListener('input',function(){
+  stopPlay();
+  E3.nu=+$('n3-nu').value;
+  $('n3-nu-o').textContent=fmt(E3.nu,2);
+  e3Rebuild(E3.t);
+});
+$('n3-theta').addEventListener('input',function(){
+  E3.theta=+$('n3-theta').value;
+  $('n3-theta-o').textContent=fmt(E3.theta,3);
+  e3Draw();
+});
+$('n3-play').addEventListener('click',function(){
+  if(E3.t>=E3_T.end-1e-9)E3Rebuild(0);
+  startLoop('n3',function(dt){return e3Tick(dt)});
+});
+$('n3-reset').addEventListener('click',function(){
+  stopPlay();
+  E3.nu=0.60;E3.theta=PI/2;
+  $('n3-nu').value=E3.nu;$('n3-nu-o').textContent=fmt(E3.nu,2);
+  $('n3-theta').value=E3.theta;$('n3-theta-o').textContent=fmt(E3.theta,3);
+  e3Rebuild(E3_T.show);
+});
+function e3Tick(dt){
+  const T=E3_T.end;
+  const remain=Math.max(0,Math.round((T-E3.t)/E3.dt));
+  if(remain<=0)return false;
+  const k=Math.min(3,remain);
+  E3.state=NC.advance1D(E3.state,k);
+  E3.t=E3.state.n*E3.dt;
+  e3Draw();
+  return E3.t<T-1e-9;
+}
+
+/* ================= 实验四：收敛 ================= */
+const E4={case:'adv-lw',rows:null};
+function drawConv(rows,p){
+  const xs=rows.map(function(r){return Math.log10(r.dx)});
+  const ys=rows.map(function(r){return Math.log10(r.error)});
+  const x0=Math.min.apply(null,xs)-0.05,x1=Math.max.apply(null,xs)+0.05;
+  let y0=Math.min.apply(null,ys)-0.28,y1=Math.max.apply(null,ys)+0.28;
+  const f=frame($('n4-conv'),{x:[x0,x1],y:[y0,y1],xl:'log₁₀ Δx（刻度标注为 N）',yl:'log₁₀ L∞ 误差',
+    xticks:rows.map(function(r){return [Math.log10(r.dx),String(r.N)]})});
+  f.clip();
+  const xa=xs[xs.length-1],ya=ys[ys.length-1];
+  for(const slope of [1,2]){
+    const ref=[[x0,ya+slope*(x0-xa)],[x1,ya+slope*(x1-xa)]];
+    polyline(f,[ref[0][0],ref[1][0]],[ref[0][1],ref[1][1]],'#cbd5e1',1.5,[5,5],0.55);
+    const yl=ya+slope*(x1-xa);
+    if(yl>y0&&yl<y1)label(f,'斜率 '+slope,f.X(x1)-6,f.Y(yl)-4,'#cbd5e1','right','bottom');
+  }
+  const fit=[[x0,ya+p*(x0-xa)],[x1,ya+p*(x1-xa)]];
+  polyline(f,[fit[0][0],fit[1][0]],[fit[0][1],fit[1][1]],COL.violet,2,[8,4],0.85);
+  polyline(f,xs,ys,COL.pink,2.2,null,1);
+  for(let i=0;i<rows.length;i++)dot(f,xs[i],ys[i],COL.pink,4.5);
+  f.unclip();
+  setLegend('n4-legend',[
+    {color:COL.pink,label:'L∞ 误差'},
+    {color:COL.violet,label:'拟合斜率 p='+fmt(p,2),dash:true},
+    {color:'#cbd5e1',label:'一阶参考（斜率 1）',dash:true},
+    {color:'#cbd5e1',label:'二阶参考（斜率 2）',dash:true}]);
+}
+function e4Compute(){
+  const rows=NC.convergenceStudy(E4.case);
+  E4.rows=rows;
+  const p=NC.fitSlope(rows);
+  drawConv(rows,p);
+  const table=$('n4-table');
+  table.innerHTML=rows.map(function(r,i){
+    const order=i===0?'—':fmt(Math.log2(rows[i-1].error/r.error),2);
+    return '<tr><td>'+r.N+'</td><td>'+fmtS(r.dx,4)+'</td><td>'+r.steps+'</td><td>'+fmtS(r.error,3)+'</td><td>'+order+'</td></tr>';
+  }).join('');
+  const last=rows[rows.length-1],prev=rows[rows.length-2];
+  const ratio=prev.error/last.error;
+  $('n4-r-case').textContent=CONV_LABEL[E4.case];
+  $('n4-r-order').textContent=fmt(p,2);
+  $('n4-r-err').textContent=fmtS(last.error,3);
+  $('n4-r-ratio').textContent=fmt(ratio,2);
+  const stEl=$('n4-status');
+  stEl.className='status';
+  let body;
+  if(p>1.85&&p<2.2)body='<b>二阶收敛：</b>Δx 减半，误差降为约 1/'+fmt(ratio,1)+'。这来自空间与时间都二阶的截断误差；图上四个点几乎落在斜率 2 的参考线附近。';
+  else if(p>0.75&&p<1.2)body='<b>一阶收敛：</b>Δx 减半，误差只降为约 1/'+fmt(ratio,1)+'。迎风格式的一阶数值扩散是误差主项——它在实验二中把方波抹成斜坡。';
+  else body='<b>观测阶数 p = '+fmt(p,2)+'。</b>它由最后三个网格点拟合；粗网格可能还没进入渐近区，或者误差已接近舍入/时间推进的极限。';
+  stEl.innerHTML='<b>读图：</b>横轴是 log₁₀ Δx（刻度写成对应的 N），纵轴是 log₁₀ L∞ 误差；粉色点为四个网格的误差，紫虚线是按最后三点拟合的斜率，灰虚线是斜率 1 与 2 的参考。<br>'+body;
+}
+function e4Draw(){
+  if(E4.rows)drawConv(E4.rows,NC.fitSlope(E4.rows));
+}
+$('n4-case').addEventListener('change',function(){
+  E4.case=$('n4-case').value;
+  e4Compute();
+});
+
+/* ================= 启动与 resize ================= */
+function drawHero(){
+  drawGrowth('hero-G',{fam:'advection',param:0.80,selected:null,theta:null,legend:'hero-legend'});
+}
+function boot(){
+  drawHero();
+  e1SetParam();
+  e1Draw();
+  e2SetControls();
+  e2Rebuild(E2_T[e2Family()].show);
+  e3Rebuild(E3_T.show);
+  e4Compute();
+}
+let resizeTimer=null;
+window.addEventListener('resize',function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    drawHero();
+    e1Draw();
+    if(E2.state)e2Draw();
+    if(E3.state)e3Draw();
+    e4Draw();
+  },120);
+});
+boot();
+</script>
+</body>
+</html>
