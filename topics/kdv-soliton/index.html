@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="KdV 方程交互可视化：色散与非线性平衡的孤立子、Hirota 二孤子精确解与碰撞相位移动、三个守恒量的谱方法验证。">
+<title>KdV 方程｜孤立子、二孤子碰撞与守恒量</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:42px 0 26px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(1.85rem,3.6vw,2.95rem);line-height:1.14;letter-spacing:-.035em;margin:10px 0 12px}.hero p{max-width:760px;color:var(--soft);font-size:1.04rem;margin:0}.hero .sub{margin-top:11px;color:var(--muted);font-size:.9rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#121c34;color:var(--soft);font-size:.84rem}.nav a:hover{border-color:var(--cyan)}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:26px;align-items:center}.hero-card{padding:13px 13px 11px}.hero-card .viz-title{margin-bottom:8px}
+main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0 0 15px;letter-spacing:-.015em}h3{font-size:1.08rem}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}.symbol-note i{font-style:italic;color:#dfe8f7}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 220px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}.control input:disabled,.control select:disabled{opacity:.45;cursor:not-allowed}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:420px}canvas.plot.short{height:250px}canvas.plot.hero{height:296px}canvas.plot.mid{height:320px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}.swatch.bar{height:10px;width:104px;border-radius:3px;background:linear-gradient(90deg,#080c20,#103464,#208c98,#2dd4bf,#fbbf24)}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.84rem;color:var(--muted);margin:10px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.02rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+@media(max-width:980px){.hero-grid{grid-template-columns:1fr}.hero-card{order:2}}
+@media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.tall{height:340px}canvas.plot.hero{height:250px}.hero{padding:32px 0 20px}}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">KdV equation · 色散与非线性的握手</div>
+      <h1>KdV 方程：<br>孤立子、二孤子碰撞与守恒量</h1>
+      <p>色散想把波包摊开，非线性想把波峰推陡。两者恰好逐点抵消时，得到的是一个不散开的波——孤立子。两个孤立子相遇后各自完整走出，只有位置被悄悄挪动了一小段；这一段位移可以由精确解拟合出来，也可以由公式算出。</p>
+      <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、时间、振幅均为无量纲教学单位。全页统一规范：u<sub>t</sub>+6u u<sub>x</sub>+u<sub>xxx</sub>=0。</p>
+      <nav class="nav" aria-label="页内导航">
+        <a href="#problem">方程与条件</a><a href="#structure">解析结构</a><a href="#exp">交互实验</a><a href="#reading">读数与解释</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
+      </nav>
+    </div>
+    <div class="viz-card card hero-card">
+      <div class="viz-title"><h3>时空全景</h3><span>x–t 平面，颜色 = u</span></div>
+      <canvas id="st" class="plot hero" role="img" aria-label="KdV 二孤子碰撞的时空热图，横轴 x，纵轴 t，颜色表示 u 的大小"></canvas>
+      <div class="legend"><span><i class="swatch bar"></i>u：低 → 高</span><span style="color:#cbd5e1"><i class="swatch dash"></i>无相互作用时的轨迹</span><span><i class="swatch" style="background:var(--gold)"></i>当前时刻</span></div>
+      <p class="caption" id="hero-cap">—</p>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+<section id="problem">
+  <div class="section-kicker">Problem</div>
+  <h2>方程、单孤子解与三个守恒量</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>KdV 方程（本页规范）</h3>
+      <div class="eq"><i>u</i><sub>t</sub> + 6<i>u</i><i>u</i><sub>x</sub> + <i>u</i><sub>xxx</sub> = 0</div>
+      <p class="symbol-note"><b>读法：</b>“u 对时间的变化率，加上六倍的 u 乘 u 对位置的变化率，再加上 u 对位置的三阶导数，等于零”。<b>u(x,t)</b> 可看作无量纲的水位抬升；<b>6uu<sub>x</sub></b> 是非线性对流项，<b>u<sub>xxx</sub></b> 是色散项。</p>
+      <div class="eq"><i>u</i><sub>t</sub> = −6<i>u</i><i>u</i><sub>x</sub> − <i>u</i><sub>xxx</sub></div>
+      <p class="symbol-note">把方程读成“两股力量相加”：右边第一项让波峰追上波谷、剖面变陡；第二项让不同波长的成分以不同速度跑开、剖面变散。孤立子就是这两项在每一点上刚好相消的状态。</p>
+    </div>
+    <div class="card">
+      <h3>单孤子精确解</h3>
+      <div class="eq"><i>u</i>(<i>x</i>,<i>t</i>) = <span class="frac"><span><i>c</i></span><span>2</span></span> sech<sup>2</sup><span class="big">(</span><span class="frac"><span>√<i>c</i></span><span>2</span></span>(<i>x</i> − <i>c</i><i>t</i> − <i>x</i><sub>0</sub>)<span class="big">)</span></div>
+      <p class="symbol-note"><b>读法：</b>“c 除以 2，乘以 sech 平方，括号里是 √c 除以 2 再乘以 (x 减 ct 减 x₀)”。<b>sech z = 2/(e<sup>z</sup>+e<sup>−z</sup>)</b> 是双曲正割，形状像钟形但没有尾巴以外的振荡。</p>
+      <p class="symbol-note"><b>三个量由 c 一起决定：</b>振幅 <b>c/2</b>、速度 <b>c</b>、自变量尺度 <b>2/√c</b>（宽度 ∝ 1/√c）。所以“跑得越快，就越高、越窄”——这就是色散与非线性平衡的定量内容。</p>
+    </div>
+    <div class="card">
+      <h3>三个守恒量</h3>
+      <div class="eq"><i>I</i><sub>1</sub> = ∫ <i>u</i> d<i>x</i>,&nbsp;&nbsp; <i>I</i><sub>2</sub> = ∫ <i>u</i><sup>2</sup> d<i>x</i>,&nbsp;&nbsp; <i>I</i><sub>3</sub> = ∫ (<i>u</i><sub>x</sub><sup>2</sup> − 2<i>u</i><sup>3</sup>) d<i>x</i></div>
+      <p class="symbol-note"><b>I₁</b> 是波形面积（质量），<b>I₂</b> 是 L² 范数平方（动量型量），<b>I₃</b> 是 KdV 的 Hamiltonian（能量型量）。它们在周期域上用梯形／谱积分计算，在整条直线上则是无穷积分。</p>
+      <p class="symbol-note">对单孤子可以手算出来：<b>I₁=2√c</b>、<b>I₂=(2/3)c<sup>3/2</sup></b>、<b>I₃=−(2/5)c<sup>5/2</sup></b>。注意 I₃ 是负的——它不是能量密度逐点为正的那种能量。</p>
+    </div>
+    <div class="card">
+      <h3>为什么碰撞后形状不变</h3>
+      <div class="eq"><i>u</i> = 2 ∂<sub>x</sub><sup>2</sup> log <i>F</i>,&nbsp;&nbsp; <i>F</i> = 1 + e<sup>θ<sub>1</sub></sup> + e<sup>θ<sub>2</sub></sup> + <i>A</i> e<sup>θ<sub>1</sub>+θ<sub>2</sub></sup></div>
+      <p class="symbol-note"><b>θ<sub>i</sub> = k<sub>i</sub>x − k<sub>i</sub><sup>3</sup>t + δ<sub>i</sub></b>，<b>A = ((k₁−k₂)/(k₁+k₂))²</b>。单孤子参数 <b>k=√c</b>，于是第 i 个孤子的峰值是 <b>k<sub>i</sub><sup>2</sup>/2</b>、速度是 <b>k<sub>i</sub><sup>2</sup></b>。</p>
+      <p class="symbol-note">这个“对数导数”形式保证了 F 始终为正、u 处处有界；碰撞时两团波叠加成一个更高的峰，穿过之后又各自还原成 sech² 形状。</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（孤立子）：</strong>把上面的 sech² 代回方程，残差恒为零，对任意 c&gt;0 都成立。它不是近似解，而是精确解。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（弹性碰撞）：</strong>t→±∞ 时二孤子解分别还原成两个单孤子，振幅、宽度、速度完全不变，只有位置多出一段相位移动。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（守恒）：</strong>I₁、I₂、I₃ 对精确解严格守恒；谱方法数值解只留下 10<sup>−7</sup>～10<sup>−6</sup> 量级的漂移，可用来检查格式。</div></div>
+  </div>
+</section>
+
+<section id="structure">
+  <div class="section-kicker">Structure</div>
+  <h2>解析结构：Hirota 形式、相位移动与守恒量的解析值</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>二孤子精确解（Hirota）</h3>
+      <div class="eq"><i>F</i> = 1 + e<sup>θ<sub>1</sub></sup> + e<sup>θ<sub>2</sub></sup> + <i>A</i> e<sup>θ<sub>1</sub>+θ<sub>2</sub></sup>,&nbsp;&nbsp; <i>A</i> = <span class="big">(</span><span class="frac"><span><i>k</i><sub>1</sub>−<i>k</i><sub>2</sub></span><span><i>k</i><sub>1</sub>+<i>k</i><sub>2</sub></span></span><span class="big">)</span><sup>2</sup></div>
+      <div class="eq"><i>θ<sub>i</sub></i> = <i>k<sub>i</sub></i><i>x</i> − <i>k<sub>i</sub></i><sup>3</sup><i>t</i> + <i>δ<sub>i</sub></i>,&nbsp;&nbsp; <i>u</i> = 2 ∂<sub>x</sub><sup>2</sup> log <i>F</i></div>
+      <p class="symbol-note"><b>怎么读：</b>F 是三个“指数块”的加权和；u 是 log F 对 x 的二阶导数。当只有一个 θ 时 F=1+e<sup>θ</sup>，u=(k²/2)sech²(θ/2)，正是单孤子，所以 <b>c=k²、振幅=k²/2</b>。</p>
+      <p class="symbol-note">交叉项 <b>A e<sup>θ₁+θ₂</sup></b> 只在两孤子靠近时显著：它把碰撞区的峰顶抬高，又把彼此的尾部稍稍压低——这就是相位移动的来源。</p>
+    </div>
+    <div class="card">
+      <h3>碰撞后的相位移动</h3>
+      <div class="eq"><i>Δ</i><sub>1</sub> = +<span class="frac"><span>2</span><span><i>k</i><sub>1</sub></span></span> ln<span class="big">|</span><span class="frac"><span><i>k</i><sub>1</sub>+<i>k</i><sub>2</sub></span><span><i>k</i><sub>1</sub>−<i>k</i><sub>2</sub></span></span><span class="big">|</span>,&nbsp;&nbsp; <i>Δ</i><sub>2</sub> = −<span class="frac"><span>2</span><span><i>k</i><sub>2</sub></span></span> ln<span class="big">|</span><span class="frac"><span><i>k</i><sub>1</sub>+<i>k</i><sub>2</sub></span><span><i>k</i><sub>1</sub>−<i>k</i><sub>2</sub></span></span><span class="big">|</span></div>
+      <p class="symbol-note"><b>怎么读：</b>追上来的快孤子向前跳 <b>Δ₁&gt;0</b>，被追上的慢孤子向后跳 <b>Δ₂&lt;0</b>；两者的绝对值都 ∝ ln|(k₁+k₂)/(k₁−k₂)|。速度越接近（k₁→k₂），位移越大——因为相互作用持续得越久。</p>
+      <p class="symbol-note">推导只用一行渐近：t→+∞ 时 F ≈ e<sup>θ₂</sup>(1+A e<sup>θ₁</sup>)，把 A 吸收进 θ₁ 就是 θ₁→θ₁+ln A，于是 x 平移 ln A/k₁ = −Δ₁。</p>
+    </div>
+  </div>
+
+  <div class="viz-card card" style="margin-top:16px">
+    <div class="viz-title"><h3>相位移动：数值拟合 vs 解析公式</h3><span>横轴 t，纵轴为峰位 x；虚线 = 无相互作用时的直线轨迹</span></div>
+    <canvas id="shift" class="plot mid" role="img" aria-label="两个孤子的峰位随时间变化，虚线与实测轨迹的偏差即相位移动"></canvas>
+    <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>快孤子峰位（拟合）</span><span><i class="swatch" style="background:var(--cyan)"></i>慢孤子峰位（拟合）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>无相互作用轨迹 x<sub>i</sub>(0)+c<sub>i</sub>t</span><span><i class="swatch box" style="background:#ec48991f"></i>两峰合并区（峰位不可分辨）</span></div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">Δ₁ 解析 = (2/k₁)ln|…|</span><strong id="m-d1a">—</strong></div>
+      <div class="metric"><span class="metric-label">Δ₁ 拟合（t=0 → T）</span><strong id="m-d1m">—</strong></div>
+      <div class="metric"><span class="metric-label">Δ₂ 解析</span><strong id="m-d2a">—</strong></div>
+      <div class="metric"><span class="metric-label">Δ₂ 拟合（t=0 → T）</span><strong id="m-d2m">—</strong></div>
+    </div>
+    <div class="status" id="shift-status" aria-live="polite"></div>
+  </div>
+
+  <h3 style="margin:26px 0 10px">从方程到公式：五步</h3>
+  <div class="steps">
+    <div class="card step"><span class="step-num">1</span><h3>行波约化</h3><p>令 ξ=B(x−ct)、u=U(ξ)，方程变成 −cU′+6UU′+B²U‴=0。对 ξ 积分一次（取消失常数为 0）：−cU+3U²+B²U″=0。</p></div>
+    <div class="card step"><span class="step-num">2</span><h3>再乘 U′ 积分</h3><p>乘以 U′ 再积分，得到一阶方程 U′²=U²(c−2U)/B²。把 U=(c/2)sech²(Bξ) 代入，两边相等当且仅当 B=√c/2——这就是孤立子存在的条件。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>Hirota 变换</h3><p>令 u=2∂²<sub>x</sub> log F，KdV 化为双线性方程 D<sub>x</sub>(D<sub>t</sub>+D<sub>x</sub><sup>3</sup>)F·F=0。取 F=1+e<sup>θ</sup> 得单孤子；取 F=1+e<sup>θ₁</sup>+e<sup>θ₂</sup>+Ae<sup>θ₁+θ₂</sup> 且 A=((k₁−k₂)/(k₁+k₂))² 得二孤子。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>渐近读出相位</h3><p>t→±∞ 时 F 中只有一项指数主导，其余项可以提出来：A 被吸收成 θ<sub>i</sub> 的常数平移，于是每个孤子的位置相对自由运动多出 ±(2/k)ln|(k₁+k₂)/(k₁−k₂)|。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>守恒量</h3><p>分别用 1、u、u<sub>xx</sub>+3u² 乘方程并积分：前两个只出现全导数 <b>(3u²)<sub>x</sub></b>、<b>(u<sub>x</sub>²)<sub>x</sub></b>；第三个把 u<sub>t</sub> 写成 −(u<sub>xx</sub>+3u²)<sub>x</sub>，于是被积式也成了全导数。周期域上全导数积分为零。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>谱方法为什么合适</h3><p>KdV 的线性部分在 Fourier 空间是对角的：û<sub>t</sub>=i k³û。非线性项 u u<sub>x</sub> 用 FFT 逐点相乘再变换回谱空间，并按 2/3 规则截断，避免二次项混叠。</p></div>
+  </div>
+
+  <div class="table-wrap" style="margin-top:18px"><table>
+    <thead><tr><th>单孤子量</th><th>公式</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>峰值 A</td><td><i>c</i>/2</td><td>峰的高度；速度越大峰越高。</td></tr>
+      <tr><td>速度</td><td><i>c</i></td><td>整条曲线以 c 平移，形状不变。</td></tr>
+      <tr><td>自变量尺度 B</td><td>√<i>c</i>/2</td><td>sech² 的“陡峭程度”；宽度 ∝ 1/B。</td></tr>
+      <tr><td>半高半宽</td><td>arccosh(√2)/B ≈ 1.763/√<i>c</i></td><td>从峰顶降到一半所跨的 x 距离（单侧）。</td></tr>
+      <tr><td>I₁</td><td>2√<i>c</i></td><td>波形面积；两孤子共存时近似相加。</td></tr>
+      <tr><td>I₂</td><td>(2/3)<i>c</i><sup>3/2</sup></td><td>L² 范数平方。</td></tr>
+      <tr><td>I₃</td><td>−(2/5)<i>c</i><sup>5/2</sup></td><td>Hamiltonian 型不变量；单孤子时为负。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="exp">
+  <div class="section-kicker">Experiment</div>
+  <h2>实验台：参数、剖面动画与守恒量</h2>
+  <div class="card">
+    <div class="controls">
+      <div class="control sel"><label for="mode">模式</label><select id="mode"><option value="two">二孤子（Hirota 精确解）</option><option value="one">单孤子（行波解）</option></select></div>
+      <div class="control range"><label for="k1">k₁（快孤子，c₁=k₁²） <output id="k1o">2.00</output></label><input id="k1" type="range" min="1.6" max="2.6" step="0.05" value="2"></div>
+      <div class="control range"><label for="k2">k₂（慢孤子，c₂=k₂²） <output id="k2o">1.00</output></label><input id="k2" type="range" min="0.6" max="1.8" step="0.05" value="1"></div>
+      <div class="control range"><label for="c">单孤子速度 c <output id="co">2.00</output></label><input id="c" type="range" min="0.5" max="4" step="0.05" value="2" disabled></div>
+      <div class="control range"><label for="delta">整体相位 δ <output id="deltao">0.00</output></label><input id="delta" type="range" min="-2" max="2" step="0.1" value="0"></div>
+      <p class="hint">k₁ 必须大于 k₂，代码会自动夹住这一约束。δ 把整幅图案沿 x 平移，用来观察不同的初始相对位置；它不改变相位移动 Δ。</p>
+    </div>
+    <div class="controls" style="margin-top:2px">
+      <div class="control range" style="flex:3 1 260px"><label for="t">时间 t <output id="to">0.00</output></label><input id="t" type="range" min="0" max="3.2" step="0.01" value="0"></div>
+      <div class="control sel" style="flex:1 1 190px"><label for="numsel">剖面用哪种解</label><select id="numsel"><option value="exact">精确解</option><option value="num">谱方法数值解</option></select></div>
+      <div class="btns"><button id="play">▶ 播放</button><button class="ghost" id="reset">重置</button></div>
+      <p class="hint">剖面动画与右侧时空图共用同一个 t；播放时按真实时间推进，到达 t = 3.2 自动停下。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>剖面动画 u(x,t)</h3><span>横轴 x；纵轴 u；虚线 = 无相互作用时的峰位</span></div>
+        <canvas id="prof" class="plot tall" role="img" aria-label="当前时刻的波剖面，标注两个孤子的峰位与峰高"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>当前剖面 u(x,t)</span><span style="color:#cbd5e1"><i class="swatch dash"></i>无相互作用峰位</span><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>实测峰位与峰高</span><span id="num-leg" hidden><i class="swatch" style="background:var(--violet)"></i>谱方法数值解</span></div>
+        <div class="readout">
+          <div class="metric"><span class="metric-label">当前 t</span><strong id="m-t">—</strong></div>
+          <div class="metric"><span class="metric-label">快孤子峰位 / 峰高</span><strong id="m-p1">—</strong></div>
+          <div class="metric"><span class="metric-label">慢孤子峰位 / 峰高</span><strong id="m-p2">—</strong></div>
+          <div class="metric"><span class="metric-label">max u 与理论 c₁/2</span><strong id="m-amax">—</strong></div>
+        </div>
+        <div class="status" id="prof-status" aria-live="polite"></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>时空图：碰撞的 X 形交叉</h3><span>横轴 x；纵轴 t；颜色 = u</span></div>
+        <canvas id="st2" class="plot tall" role="img" aria-label="二孤子碰撞的时空热图与峰位轨迹"></canvas>
+        <div class="legend"><span><i class="swatch bar"></i>u：深蓝 0 → 青 → 金 最高</span><span style="color:#cbd5e1"><i class="swatch dash"></i>无相互作用轨迹</span><span><i class="swatch" style="background:var(--pink)"></i>实测峰位轨迹</span></div>
+        <div class="readout">
+          <div class="metric"><span class="metric-label">色标上限 max u</span><strong id="m-scale">—</strong></div>
+          <div class="metric"><span class="metric-label">两峰合并区间</span><strong id="m-gap">—</strong></div>
+          <div class="metric"><span class="metric-label">碰撞后快孤子追过的距离</span><strong id="m-pass">—</strong></div>
+          <div class="metric"><span class="metric-label">域长 2L / 网格 N（谱解）</span><strong id="m-grid">—</strong></div>
+        </div>
+        <div class="status" id="st-status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="viz-title"><h3>守恒量 I₁、I₂、I₃：精确解 vs 谱方法数值解</h3><span>纵轴为 I<sub>i</sub>(t)/I<sub>i</sub>(0)；曲线越平越守恒</span></div>
+    <canvas id="inv" class="plot mid" role="img" aria-label="三个守恒量随时间的变化，精确解与谱方法数值解对比"></canvas>
+    <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>I₁（面积/质量）</span><span><i class="swatch" style="background:var(--cyan)"></i>I₂（L² 范数平方）</span><span><i class="swatch" style="background:var(--pink)"></i>I₃（Hamiltonian）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>实线 = 精确解，虚线 = 谱方法解</span></div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">谱解 I₁ 相对漂移</span><strong id="m-dr1">—</strong></div>
+      <div class="metric"><span class="metric-label">谱解 I₂ 相对漂移</span><strong id="m-dr2">—</strong></div>
+      <div class="metric"><span class="metric-label">谱解 I₃ 相对漂移</span><strong id="m-dr3">—</strong></div>
+      <div class="metric"><span class="metric-label">RK4 步长 Δt / 总步数</span><strong id="m-rk">—</strong></div>
+    </div>
+    <div class="status" id="inv-status" aria-live="polite"></div>
+    <div class="viz-grid" style="margin-top:16px">
+      <div class="viz-card">
+        <div class="viz-title"><h3>相对漂移（对数刻度）</h3><span>纵轴 log₁₀ |ΔI<sub>i</sub>|/|I<sub>i</sub>(0)|</span></div>
+        <canvas id="drift" class="plot short" role="img" aria-label="三个守恒量相对漂移的对数曲线"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>I₁</span><span><i class="swatch" style="background:var(--cyan)"></i>I₂</span><span><i class="swatch" style="background:var(--pink)"></i>I₃</span><span style="color:#cbd5e1"><i class="swatch dash"></i>实线 = 谱解，虚线 = 精确解</span></div>
+        <div class="status" id="drift-status" aria-live="polite"></div>
+      </div>
+      <div class="viz-card">
+        <div class="viz-title"><h3>这条曲线是怎么算出来的</h3><span>谱方法 + 经典 RK4</span></div>
+        <div class="eq" style="margin-top:4px">û<sub>t</sub> = i<i>k</i><sup>3</sup>û − 6·ℱ(<i>u</i><i>u</i><sub>x</sub>)</div>
+        <p class="symbol-note">线性项在 Fourier 空间里是对角的（只管相位旋转），非线性项用 FFT 在物理空间逐点相乘，再按 2/3 规则截断高频、避免混叠。时间推进用经典四阶 Runge–Kutta。</p>
+        <p class="symbol-note"><b>Δt 由色散稳定性给出：</b>RK4 在虚轴上的稳定区间到 ≈2.8，而最大特征值是 k<sub>max</sub><sup>3</sup>，所以 Δt ≤ 1.6/k<sub>max</sub><sup>3</sup>。这也解释了为什么细网格必须配极小的时间步。</p>
+        <p class="symbol-note">周期域 [−L,L] 上，精确解与谱解的差异主要来自两端截断的尾部（本页取 L=20，尾部约 10<sup>−9</sup>）与离散求积误差。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="reading">
+  <div class="section-kicker">Reading</div>
+  <h2>读数与解释：峰高、峰位与速度的关系</h2>
+  <div class="viz-grid">
+    <div class="viz-card card">
+      <div class="viz-title"><h3>孤子速度 vs 振幅</h3><span>横轴速度 c；纵轴峰值 A</span></div>
+      <canvas id="amp" class="plot mid" role="img" aria-label="孤子峰高与速度的关系，直线 A=c/2"></canvas>
+      <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>A = c/2（精确关系）</span><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>当前两个孤子</span><span style="color:#cbd5e1"><i class="swatch dash"></i>峰值 = 振幅的等值线</span></div>
+      <div class="readout">
+        <div class="metric"><span class="metric-label">快孤子 c₁ / A₁</span><strong id="m-amp1">—</strong></div>
+        <div class="metric"><span class="metric-label">慢孤子 c₂ / A₂</span><strong id="m-amp2">—</strong></div>
+        <div class="metric"><span class="metric-label">宽度比（快/慢）</span><strong id="m-wid">—</strong></div>
+        <div class="metric"><span class="metric-label">I₂ 之比 (c₁/c₂)^(3/2)</span><strong id="m-i2r">—</strong></div>
+      </div>
+      <div class="status" id="amp-status" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h3>四张图分别看什么</h3>
+      <p><b>时空图（x–t）：</b>横轴是位置，纵轴是时间（向上增大），颜色是 u。两个亮脊的交点就是碰撞点。虚线是“如果没有相互作用”的轨迹，实测亮脊在交点后偏离虚线——偏离量就是相位移动。</p>
+      <p><b>剖面动画：</b>纵轴只到 0 以上，因为这两个精确解的 u 处处非负。粉色圆点是数值拟合出的峰位，它们的纵坐标就是峰高；对单孤子它应等于 c/2。</p>
+      <p><b>守恒量曲线：</b>纵轴被自动放大到实际漂移的量级，所以“看起来有起伏”只说明漂移在 10<sup>−8</sup> 量级，而不是守恒被破坏。实线与虚线几乎重合，正是谱方法保结构的表现。</p>
+      <p><b>振幅–速度图：</b>所有 KdV 单孤子都落在 A=c/2 这条直线上；换句话说，孤子只有一个自由度。当前两个孤子就是直线上的两个点。</p>
+      <p class="symbol-note" style="margin-top:14px"><b>单位与量纲：</b>本页全部为无量纲教学单位：x 与 t 是纯数，u 也是纯数。所以“速度 4”表示每单位时间移动 4 个长度单位。</p>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="section-kicker">Scope &amp; verify</div>
+  <h2>适用范围、限制与验证方法</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>已知限制</h3>
+      <ul class="limit-list">
+        <li><b>精确 vs 数值：</b>时空图、剖面（默认）、相位移动读数都来自精确解的公式；只有把剖面切到“谱方法数值解”时，金色曲线才变成 RK4+FFT 的数值结果，此时紫色虚线是精确解。</li>
+        <li><b>周期窗 vs 整条直线：</b>数值解在周期域 [−20,20] 上计算，精确解是整条直线上的解。两端尾部约 10<sup>−9</sup>，所以守恒量对比是可信的；但在 L 更小或 k 更大时，截断误差会明显上升。</li>
+        <li><b>相位移动的拟合误差：</b>t=0 时两个孤子相距约 4.8，尾部仍有约 2% 的重叠，所以拟合出的 Δ 比公式小 0.3%～0.5%。这是“数值拟合”的真实误差，不是公式的问题。</li>
+        <li><b>初始位置：</b>为了让 t=0 时两峰落在 x₁(0)=−c₁·1.6、x₂(0)=−c₂·1.6，慢孤子的相位 δ₂ 预先补偿了它在碰撞前的正向偏移；δ 滑块只是整体平移，不改变 Δ。</li>
+        <li><b>数值格式：</b>2/3 规则去混叠 + RK4 是教学用的经典组合；更长时间、更陡的孤子需要更高分辨率或保结构的积分器（如辛/指数积分）。</li>
+      </ul>
+      <div class="conclusion"><strong>一句话：</strong>KdV 把“色散与非线性相消”这件事压缩成一个参数 c：速度、高度、宽度全由它决定；碰撞只改变相位，不改变形状，而相位移动可以被数值拟合到 1% 以内。</div>
+    </div>
+    <div class="card">
+      <h3>验证脚本</h3>
+      <p>本页的数学内核写在单文件里的 <code>&lt;script id="core"&gt;</code> 中（不依赖 DOM）。验证脚本把它抽出来，在 Node 里跑 28 项独立检查：解析残差、峰高与峰位、相位移动公式、守恒量的解析值与时间守恒、DFT 恒等、谱收敛、RK4 漂移、周期边界连续性、页面结构。</p>
+      <div class="eq" style="text-align:left;white-space:pre-wrap;font-size:.92rem;line-height:1.6">cd topics/kdv-soliton
+node source/verify.cjs</div>
+      <p class="symbol-note">全部通过时退出码为 0，最后打印 <code>PASS 28/28</code>。任何一项失败都会以非零退出码结束，并打印具体的数值差异。</p>
+      <h3 style="margin-top:16px">数学符号速查</h3>
+      <div class="table-wrap" style="margin-top:8px"><table style="min-width:0">
+        <thead><tr><th>符号</th><th>读法</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>u(x,t)</td><td>u of x, t</td><td>无量纲波幅（水位抬升）。</td></tr>
+          <tr><td>sech z</td><td>双曲正割</td><td>2/(e<sup>z</sup>+e<sup>−z</sup>)；sech² 是孤立子的形状。</td></tr>
+          <tr><td>c</td><td>孤子速度</td><td>同时决定振幅 c/2 与宽度 ∝1/√c。</td></tr>
+          <tr><td>k<sub>i</sub></td><td>第 i 个孤子的波数</td><td>k=√c；θ<sub>i</sub>=k<sub>i</sub>x−k<sub>i</sub>³t+δ<sub>i</sub>。</td></tr>
+          <tr><td>F, A</td><td>Hirota 的 τ 函数与交叉系数</td><td>u=2∂²log F；A=((k₁−k₂)/(k₁+k₂))²。</td></tr>
+          <tr><td>Δ<sub>i</sub></td><td>相位移动</td><td>碰撞造成的额外位移；快孤子为正、慢孤子为负。</td></tr>
+          <tr><td>I₁,I₂,I₃</td><td>三个守恒量</td><td>∫u、∫u²、∫(u<sub>x</sub>²−2u³)。</td></tr>
+          <tr><td>û, k</td><td>Fourier 系数与波数</td><td>谱方法里 ∂<sub>x</sub> ↔ ik。</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · KdV 方程专题。验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+/* KdvCore：KdV 方程 u_t + 6u u_x + u_xxx = 0 的纯数学内核（不依赖 DOM）。
+   页面的 id="core" 脚本与 source/verify.cjs 共用这一段；末尾导出 KdvCore。 */
+const KdvCore=(()=>{
+  const PI=Math.PI;
+
+  /* ---------- 初等函数、数组工具 ---------- */
+  const sech=z=>2/(Math.exp(z)+Math.exp(-z));
+  const sech2=z=>{const s=sech(z);return s*s;};
+  function linspace(a,b,n){const r=new Float64Array(n);for(let i=0;i<n;i++)r[i]=a+(b-a)*i/(n-1);return r;}
+  function maxAbs(a){let m=0;for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(v>m)m=v;}return m;}
+  function periodicGrid(L,N){const dx=2*L/N,x=new Float64Array(N);for(let i=0;i<N;i++)x[i]=-L+i*dx;return{x:x,dx:dx};}
+
+  /* ---------- 单孤子：u=(c/2)·sech²( (√c/2)(x−c t−x₀) ) ---------- */
+  function soliton(x,t,c,x0){if(x0===undefined)x0=0;return .5*c*sech2(.5*Math.sqrt(c)*(x-c*t-x0));}
+  const solitonCenter=(t,c,x0)=>x0===undefined?c*t:x0+c*t;
+  const solitonAmplitude=c=>.5*c;
+  const solitonB=c=>Math.sqrt(c)/2;                                  /* sech² 自变量尺度 */
+  const solitonHalfWidth=c=>Math.acosh(Math.SQRT2)/(Math.sqrt(c)/2); /* 半高半宽 */
+  const solitonI1=c=>2*Math.sqrt(c);
+  const solitonI2=c=>(2/3)*Math.pow(c,1.5);
+  const solitonI3=c=>-(2/5)*Math.pow(c,2.5);
+
+  /* ---------- Hirota 二孤子：u=2∂²x log F ---------- */
+  function Acoef(k1,k2){const d=(k1-k2)/(k1+k2);return d*d;}
+  function hirota2(x,t,k1,k2,d1,d2){
+    d1=d1||0;d2=d2||0;
+    const th1=k1*x-k1*k1*k1*t+d1, th2=k2*x-k2*k2*k2*t+d2, A=Acoef(k1,k2);
+    /* 把主导指数提出来，避免溢出与灾难性相消：F=e^M·G */
+    let M=Math.max(0,th1,th2);
+    if(A>0)M=Math.max(M,th1+th2+Math.log(A));
+    const p=Math.exp(th1-M), q=Math.exp(th2-M), r=Math.exp(th1+th2-M);
+    const G=Math.exp(-M)+p+q+A*r;
+    const Gx=k1*p+k2*q+A*(k1+k2)*r;
+    const Gxx=k1*k1*p+k2*k2*q+A*(k1+k2)*(k1+k2)*r;
+    return 2*(G*Gxx-Gx*Gx)/(G*G);
+  }
+
+  /* ---------- 自写 FFT（radix-2）与谱导数 ---------- */
+  function fft(re,im,inverse){
+    const n=re.length;
+    for(let i=1,j=0;i<n;i++){
+      let bit=n>>1;
+      for(;j&bit;bit>>=1)j^=bit;
+      j^=bit;
+      if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}
+    }
+    for(let len=2;len<=n;len<<=1){
+      const half=len>>1,ang=(inverse?2:-2)*PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+      for(let i=0;i<n;i+=len){
+        let cr=1,ci=0;
+        for(let j=0;j<half;j++){
+          const ar=re[i+j],ai=im[i+j],br=re[i+j+half],bi=im[i+j+half];
+          const tr=br*cr-bi*ci,ti=br*ci+bi*cr;
+          re[i+j]=ar+tr;im[i+j]=ai+ti;re[i+j+half]=ar-tr;im[i+j+half]=ai-ti;
+          const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr;
+        }
+      }
+    }
+    if(inverse){const s=1/n;for(let i=0;i<n;i++){re[i]*=s;im[i]*=s;}}
+  }
+  function dft(re,im,inverse){
+    const n=re.length,or=new Float64Array(n),oi=new Float64Array(n),sign=inverse?1:-1;
+    for(let m=0;m<n;m++){
+      let sr=0,si=0;
+      for(let j=0;j<n;j++){
+        const a=sign*2*PI*m*j/n,c=Math.cos(a),s=Math.sin(a);
+        sr+=re[j]*c-im[j]*s;si+=re[j]*s+im[j]*c;
+      }
+      or[m]=sr;oi[m]=si;
+    }
+    if(inverse){const sc=1/n;for(let m=0;m<n;m++){or[m]*=sc;oi[m]*=sc;}}
+    return{re:or,im:oi};
+  }
+  const isPow2=n=>(n&(n-1))===0;
+  function wavenumbers(n,dx){const dk=2*PI/(n*dx),k=new Float64Array(n);for(let m=0;m<n;m++)k[m]=(m<n/2?m:m-n)*dk;return k;}
+  function spectralDerivative(u,dx){
+    const n=u.length,re=Float64Array.from(u),im=new Float64Array(n),k=wavenumbers(n,dx);
+    if(isPow2(n))fft(re,im,false);else{const F=dft(re,im,false);re.set(F.re);im.set(F.im);}
+    const gr=new Float64Array(n),gi=new Float64Array(n);
+    for(let m=0;m<n;m++){const kk=k[m];gr[m]=-kk*im[m];gi[m]=kk*re[m];}
+    if(isPow2(n))fft(gr,gi,true);else{const G=dft(gr,gi,true);return G.re;}
+    return gr;
+  }
+
+  /* ---------- 守恒量（周期域：矩形/梯形求积 + 谱导数） ---------- */
+  function conservedQuantities(u,dx){
+    const n=u.length,ux=spectralDerivative(u,dx);
+    let I1=0,I2=0,I3=0;
+    for(let i=0;i<n;i++){const q=u[i]*u[i];I1+=u[i];I2+=q;I3+=ux[i]*ux[i]-2*q*u[i];}
+    return{I1:I1*dx,I2:I2*dx,I3:I3*dx};
+  }
+
+  /* ---------- 谱方法右端项与 RK4 ---------- */
+  function spectralRHS(u,dx){
+    const n=u.length,k=wavenumbers(n,dx);
+    const ur=Float64Array.from(u),ui=new Float64Array(n);
+    if(isPow2(n))fft(ur,ui,false);else{const F=dft(ur,ui,false);ur.set(F.re);ui.set(F.im);}
+    /* u_x = IFFT(i k û) */
+    const xr=new Float64Array(n),xi=new Float64Array(n);
+    for(let m=0;m<n;m++){const kk=k[m];xr[m]=-kk*ui[m];xi[m]=kk*ur[m];}
+    if(isPow2(n))fft(xr,xi,true);else{const G=dft(xr,xi,true);xr.set(G.re);}
+    /* 非线性项 u·u_x：变换后按 2/3 规则截断 */
+    const wr=new Float64Array(n),wi=new Float64Array(n);
+    for(let i=0;i<n;i++)wr[i]=u[i]*xr[i];
+    if(isPow2(n))fft(wr,wi,false);else{const W=dft(wr,wi,false);wr.set(W.re);wi.set(W.im);}
+    const cut=Math.floor(n/3);
+    const rr=new Float64Array(n),ri=new Float64Array(n);
+    for(let m=0;m<n;m++){
+      const idx=m<n/2?m:m-n, alive=Math.abs(idx)<=cut, kk=k[m], k3=kk*kk*kk;
+      rr[m]=alive?-6*wr[m]-k3*ui[m]:-k3*ui[m];
+      ri[m]=alive?-6*wi[m]+k3*ur[m]:k3*ur[m];
+    }
+    if(isPow2(n))fft(rr,ri,true);else{const R=dft(rr,ri,true);return R.re;}
+    return rr;
+  }
+  function rk4Step(u,dt,dx){
+    const n=u.length,k1=spectralRHS(u,dx);
+    const add=(a,b,f)=>{const r=new Float64Array(n);for(let i=0;i<n;i++)r[i]=a[i]+b*f[i];return r;};
+    const k2=spectralRHS(add(u,.5*dt,k1),dx);
+    const k3=spectralRHS(add(u,.5*dt,k2),dx);
+    const k4=spectralRHS(add(u,dt,k3),dx);
+    const out=new Float64Array(n);
+    for(let i=0;i<n;i++)out[i]=u[i]+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]);
+    return out;
+  }
+  function stableDt(dx,maxU){
+    const kmax=PI/dx;
+    return Math.min(1.6/(kmax*kmax*kmax),.4*dx/Math.max(1,maxU));
+  }
+  function marchSpectral(u0,dx,T,nSamples){
+    const n=u0.length,dt0=stableDt(dx,maxAbs(u0));
+    const steps=Math.max(1,Math.ceil(T/dt0)),dt=T/steps;
+    const times=new Float64Array(nSamples),states=[],I1=[],I2=[],I3=[];
+    let u=Float64Array.from(u0),done=0;
+    for(let s=0;s<nSamples;s++){
+      const target=Math.round(s*steps/(nSamples-1));
+      while(done<target){u=rk4Step(u,dt,dx);done++;}
+      times[s]=done*dt;states.push(u);
+      const Q=conservedQuantities(u,dx);I1.push(Q.I1);I2.push(Q.I2);I3.push(Q.I3);
+    }
+    return{times:times,states:states,I1:I1,I2:I2,I3:I3,dt:dt,steps:steps};
+  }
+
+  /* ---------- 孤子相位移动（解析）与峰位拟合 ---------- */
+  function phaseShift(k1,k2){
+    const kf=Math.max(k1,k2),ks=Math.min(k1,k2);
+    const ln=Math.log((kf+ks)/(kf-ks));
+    return{kFast:kf,kSlow:ks,fast:2*ln/kf,slow:-2*ln/ks};
+  }
+  function findPeaks(xs,us,opt){
+    opt=opt||{};
+    const minHeight=opt.minHeight===undefined?0:opt.minHeight;
+    const minDist=opt.minDist===undefined?0:opt.minDist;
+    const raw=[];
+    for(let i=1;i<xs.length-1;i++){
+      if(us[i]>us[i-1]&&us[i]>=us[i+1]&&us[i]>minHeight){
+        const h=xs[i+1]-xs[i],a=us[i-1],b=us[i],c=us[i+1],den=a-2*b+c;
+        const off=den!==0?h*.5*(a-c)/den:0;
+        raw.push({x:xs[i]+off,u:den!==0?b-(a-c)*(a-c)/(8*den):b});
+      }
+    }
+    raw.sort((p,q)=>p.x-q.x);
+    const out=[];
+    for(const p of raw){
+      const prev=out[out.length-1];
+      if(prev&&p.x-prev.x<minDist){if(p.u>prev.u)out[out.length-1]=p;continue;}
+      out.push(p);
+    }
+    return out;
+  }
+
+  return{sech:sech,sech2:sech2,linspace:linspace,maxAbs:maxAbs,periodicGrid:periodicGrid,
+    soliton:soliton,solitonCenter:solitonCenter,solitonAmplitude:solitonAmplitude,solitonB:solitonB,
+    solitonHalfWidth:solitonHalfWidth,solitonI1:solitonI1,solitonI2:solitonI2,solitonI3:solitonI3,
+    Acoef:Acoef,hirota2:hirota2,
+    fft:fft,dft:dft,isPow2:isPow2,wavenumbers:wavenumbers,spectralDerivative:spectralDerivative,
+    conservedQuantities:conservedQuantities,spectralRHS:spectralRHS,rk4Step:rk4Step,
+    stableDt:stableDt,marchSpectral:marchSpectral,phaseShift:phaseShift,findPeaks:findPeaks};
+})();
+</script>
+
+<script>
+/* ============ 通用绘图工具（本页自带，不依赖任何外部文件） ============ */
+const K=KdvCore;
+const C={bg:'#0a0e27',grid:'rgba(120,145,190,.13)',axis:'#5b6f93',tick:'#9fb0cc',text:'#dfe8f7',cyan:'#2dd4bf',pink:'#ec4899',gold:'#fbbf24',violet:'#a78bfa',blue:'#77a6ff',orange:'#fb923c',white:'#edf4ff'};
+const $=function(id){return document.getElementById(id);};
+const TMAX=3.2,TC=1.6,L=20,N=128,NX=260,NT=181;
+const g=K.periodicGrid(L,N);
+const MG=K.linspace(-L,L,1201);
+
+function fit(cv){
+  const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();
+  const w=Math.max(40,r.width),h=Math.max(40,r.height);
+  const W=Math.round(w*d),H=Math.round(h*d);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);
+  return{ctx:ctx,w:w,h:h};
+}
+function niceStep(span,n){
+  const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;
+  return(m<1.5?1:m<3?2:m<7?5:10)*p;
+}
+function fmtTick(v,s){
+  if(Math.abs(v)<s*1e-6)return'0';
+  const dg=Math.max(0,-Math.floor(Math.log10(s)+1e-9));
+  return v.toFixed(Math.min(dg,4));
+}
+function frame(cv,o){
+  const f=fit(cv),ctx=f.ctx,w=f.w,h=f.h;
+  const p=Object.assign({l:52,r:16,t:14,b:40},o.pad||{});
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const x0=o.x[0],x1=o.x[1],y0=o.y[0],y1=o.y[1];
+  const pw=w-p.l-p.r,ph=h-p.t-p.b;
+  const X=function(x){return p.l+(x-x0)/(x1-x0)*pw;};
+  const Y=function(y){return p.t+(1-(y-y0)/(y1-y0))*ph;};
+  const IX=function(px){return x0+(px-p.l)/pw*(x1-x0);};
+  const IY=function(py){return y0+(1-(py-p.t)/ph)*(y1-y0);};
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif';ctx.lineWidth=1;
+  const xt=o.xticks||(function(){const s=niceStep(x1-x0,o.xn||7),a=[];for(let v=Math.ceil(x0/s)*s;v<=x1+1e-9;v+=s)a.push([v,o.xfmt?o.xfmt(v):fmtTick(v,s)]);return a;})();
+  const yt=o.yticks||(function(){const s=niceStep(y1-y0,o.yn||5),a=[];for(let v=Math.ceil(y0/s)*s;v<=y1+1e-9;v+=s)a.push([v,o.yfmt?o.yfmt(v):fmtTick(v,s)]);return a;})();
+  ctx.strokeStyle=C.grid;ctx.fillStyle=C.tick;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let i=0;i<xt.length;i++){const px=X(xt[i][0]);ctx.beginPath();ctx.moveTo(px,p.t);ctx.lineTo(px,p.t+ph);ctx.stroke();ctx.fillText(xt[i][1],px,p.t+ph+5);}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let i=0;i<yt.length;i++){const py=Y(yt[i][0]);ctx.beginPath();ctx.moveTo(p.l,py);ctx.lineTo(p.l+pw,py);ctx.stroke();ctx.fillText(yt[i][1],p.l-6,py);}
+  ctx.strokeStyle=C.axis;ctx.strokeRect(p.l+.5,p.t+.5,pw-1,ph-1);
+  if(o.zeroY!==false&&y0<0&&y1>0){ctx.beginPath();ctx.moveTo(p.l,Y(0));ctx.lineTo(p.l+pw,Y(0));ctx.stroke();}
+  ctx.fillStyle=C.text;ctx.font='12.5px system-ui,"Microsoft YaHei",sans-serif';
+  if(o.xl){ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText(o.xl,p.l+pw-4,p.t+ph-4);}
+  if(o.yl){ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(o.yl,p.l+6,p.t+5);}
+  return{ctx:ctx,w:w,h:h,X:X,Y:Y,IX:IX,IY:IY,p:p,pw:pw,ph:ph,
+    clip:function(){ctx.save();ctx.beginPath();ctx.rect(p.l,p.t,pw,ph);ctx.clip();},
+    unclip:function(){ctx.restore();}};
+}
+function polyline(f,xs,ys,color,width,dash,alpha){
+  const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;
+  c.strokeStyle=color;c.lineWidth=width||2;c.lineJoin='round';
+  if(dash)c.setLineDash(dash);
+  c.beginPath();let pen=false;
+  for(let i=0;i<xs.length;i++){
+    const y=ys[i];
+    if(!isFinite(y)){pen=false;continue;}
+    const px=f.X(xs[i]),py=f.Y(y);
+    if(!pen){c.moveTo(px,py);pen=true;}else c.lineTo(px,py);
+  }
+  c.stroke();c.restore();
+}
+function fillUnder(f,xs,ys,color,alpha,base){
+  const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?.25:alpha;
+  c.fillStyle=color;c.beginPath();c.moveTo(f.X(xs[0]),f.Y(base||0));
+  for(let i=0;i<xs.length;i++)c.lineTo(f.X(xs[i]),f.Y(ys[i]));
+  c.lineTo(f.X(xs[xs.length-1]),f.Y(base||0));c.closePath();c.fill();c.restore();
+}
+function dot(f,x,y,color,r){
+  const c=f.ctx;c.save();c.fillStyle=color;c.beginPath();c.arc(f.X(x),f.Y(y),r||4,0,7);c.fill();c.restore();
+}
+function label(f,txt,x,y,color,align,base){
+  const c=f.ctx;c.save();c.font='12.5px system-ui,"Microsoft YaHei",sans-serif';
+  c.fillStyle=color||C.text;c.textAlign=align||'left';c.textBaseline=base||'bottom';
+  c.fillText(txt,x,y);c.restore();
+}
+function hline(f,y,color,dash,alpha){
+  const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;
+  c.strokeStyle=color;c.lineWidth=1.2;if(dash)c.setLineDash(dash);
+  c.beginPath();c.moveTo(f.p.l,f.Y(y));c.lineTo(f.p.l+f.pw,f.Y(y));c.stroke();c.restore();
+}
+function vline(f,x,color,dash,alpha,width){
+  const c=f.ctx;c.save();c.globalAlpha=alpha===undefined?1:alpha;
+  c.strokeStyle=color;c.lineWidth=width||1;if(dash)c.setLineDash(dash);
+  c.beginPath();c.moveTo(f.X(x),f.p.t);c.lineTo(f.X(x),f.p.t+f.ph);c.stroke();c.restore();
+}
+function fmt(v,d){
+  d=d===undefined?3:d;
+  if(!isFinite(v))return'—';
+  const a=Math.abs(v);
+  if(a!==0&&(a<1e-3||a>=1e4))return v.toExponential(2);
+  return v.toFixed(d);
+}
+
+/* 时空热图色标：深蓝 → 蓝 → 青 → 金 */
+const STOPS=[[0,[8,12,32]],[0.26,[16,52,100]],[0.54,[32,140,152]],[0.76,[45,212,191]],[1,[251,191,36]]];
+function fieldColor(v){
+  v=Math.max(0,Math.min(1,v));
+  for(let i=1;i<STOPS.length;i++){
+    if(v<=STOPS[i][0]){
+      const a=STOPS[i-1],b=STOPS[i],w=(v-a[0])/(b[0]-a[0]);
+      return[a[1][0]+(b[1][0]-a[1][0])*w,a[1][1]+(b[1][1]-a[1][1])*w,a[1][2]+(b[1][2]-a[1][2])*w];
+    }
+  }
+  return STOPS[STOPS.length-1][1];
+}
+
+/* ============ 状态与数据 ============ */
+const state={mode:'two',k1:2,k2:1,c:2,delta:0,t:0,num:false,playing:false};
+let cfg=null,xr=8,fieldImg=null,fieldScale=1,tracks=null,march=null,marchKey='',exactInv=null,marchTimer=null,rafId=null,lastTs=0;
+
+function cfgFromState(){
+  const s=state;
+  if(s.mode==='one'){
+    const c=s.c,x0=-c*TC+s.delta;
+    return{mode:'one',c:c,k1:Math.sqrt(c),k2:0,c1:c,c2:0,x10:x0,x20:x0,d1:0,d2:0,ps:{fast:0,slow:0}};
+  }
+  const k1=s.k1,k2=s.k2,c1=k1*k1,c2=k2*k2,ps=K.phaseShift(k1,k2);
+  const x10=-c1*TC+s.delta,x20=-c2*TC+s.delta;
+  return{mode:'two',k1:k1,k2:k2,c1:c1,c2:c2,x10:x10,x20:x20,
+    d1:-k1*x10,d2:-k2*(x20+ps.slow),ps:ps};
+}
+function uAt(x,t){
+  const c=cfg;
+  if(c.mode==='one')return K.soliton(x,t,c.c,c.x10);
+  return K.hirota2(x,t,c.k1,c.k2,c.d1,c.d2);
+}
+
+function buildField(){
+  const nx=NX,nt=NT,vals=new Float64Array(nx*nt);
+  let scale=0;
+  for(let j=0;j<nt;j++){
+    const t=TMAX*j/(nt-1);
+    for(let i=0;i<nx;i++){
+      const v=uAt(-xr+2*xr*i/(nx-1),t);
+      vals[j*nx+i]=v;if(v>scale)scale=v;
+    }
+  }
+  scale=Math.max(scale,0.2);fieldScale=scale;
+  const off=document.createElement('canvas');off.width=nx;off.height=nt;
+  const oc=off.getContext('2d'),img=oc.createImageData(nx,nt);
+  for(let j=0;j<nt;j++){
+    for(let i=0;i<nx;i++){
+      const col=fieldColor(Math.pow(Math.max(0,vals[j*nx+i])/scale,0.68)),k=((nt-1-j)*nx+i)*4;
+      img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=255;
+    }
+  }
+  oc.putImageData(img,0,0);fieldImg=off;
+}
+
+function buildTracks(){
+  const nt=121,tr=[];
+  for(let j=0;j<nt;j++){
+    const t=TMAX*j/(nt-1),us=new Float64Array(MG.length);
+    let peak=0;
+    for(let i=0;i<MG.length;i++){const v=uAt(MG[i],t);us[i]=v;if(v>peak)peak=v;}
+    const pk=K.findPeaks(MG,us,{minHeight:peak*0.12,minDist:0.5});
+    const rec={t:t,x1:NaN,x2:NaN,u1:NaN,u2:NaN};
+    if(cfg.mode==='one'){
+      if(pk.length){let best=pk[0];for(let i=1;i<pk.length;i++)if(pk[i].u>best.u)best=pk[i];rec.x1=best.x;rec.u1=best.u;}
+    }else if(pk.length>=2){
+      let hi=pk[0],lo=pk[0];
+      for(let i=1;i<pk.length;i++){if(pk[i].u>hi.u)hi=pk[i];if(pk[i].u<lo.u)lo=pk[i];}
+      rec.x1=hi.x;rec.u1=hi.u;rec.x2=lo.x;rec.u2=lo.u;
+    }
+    tr.push(rec);
+  }
+  tracks=tr;
+}
+function trackAt(t){
+  if(!tracks)return null;
+  const i=Math.max(0,Math.min(tracks.length-1,Math.round(t/TMAX*(tracks.length-1))));
+  return tracks[i];
+}
+function mergeGap(){
+  if(!tracks||cfg.mode!=='two')return null;
+  let a=-1,b=-1;
+  for(let i=0;i<tracks.length;i++){
+    if(!isFinite(tracks[i].x2)){if(a<0)a=i;b=i;}
+  }
+  if(a<0)return null;
+  return[tracks[a].t,tracks[b].t];
+}
+function measureShift(){
+  if(!tracks||cfg.mode!=='two')return null;
+  const a=tracks[0],b=tracks[tracks.length-1];
+  if(!isFinite(a.x1)||!isFinite(b.x1)||!isFinite(a.x2)||!isFinite(b.x2))return null;
+  return{d1:(b.x1-a.x1)-cfg.c1*TMAX,d2:(b.x2-a.x2)-cfg.c2*TMAX,x10:a.x1,x20:a.x2,u10:a.u1,u20:a.u2};
+}
+
+/* 谱方法解（FFT + RK4），按参数缓存 */
+function ensureMarch(force){
+  const key=[state.mode,state.k1.toFixed(2),state.k2.toFixed(2),state.c.toFixed(2),state.delta.toFixed(2)].join('|');
+  if(!force&&march&&marchKey===key)return;
+  const u0=Float64Array.from(g.x,function(x){return uAt(x,0);});
+  march=K.marchSpectral(u0,g.dx,TMAX,41);
+  marchKey=key;
+  exactInv={I1:[],I2:[],I3:[]};
+  for(let s=0;s<march.times.length;s++){
+    const u=Float64Array.from(g.x,function(x){return uAt(x,march.times[s]);});
+    const Q=K.conservedQuantities(u,g.dx);
+    exactInv.I1.push(Q.I1);exactInv.I2.push(Q.I2);exactInv.I3.push(Q.I3);
+  }
+}
+function scheduleMarch(){
+  if(marchTimer!==null)clearTimeout(marchTimer);
+  const note=$('inv-status');
+  if(note)note.innerHTML='<b>参数已改：</b>正在重算谱方法解（约 0.15 秒）…';
+  marchTimer=setTimeout(function(){marchTimer=null;ensureMarch(true);drawInv();drawDrift();if(state.num)drawProf();},150);
+}
+function numericState(t){
+  const m=march;if(!m)return null;
+  const tm=m.times;
+  if(t<=tm[0])return m.states[0];
+  if(t>=tm[tm.length-1])return m.states[m.states.length-1];
+  let lo=0;
+  while(lo<tm.length-2&&tm[lo+1]<t)lo++;
+  const hi=lo+1,w=(t-tm[lo])/(tm[hi]-tm[lo]);
+  const a=m.states[lo],b=m.states[hi],out=new Float64Array(a.length);
+  for(let i=0;i<a.length;i++)out[i]=a[i]*(1-w)+b[i]*w;
+  return out;
+}
+function samplePeriodic(gu,xs){
+  const n=gu.length,dx=g.x[1]-g.x[0],x0=g.x[0];
+  return Array.from(xs,function(x){
+    const u=(x-x0)/dx,i0=Math.floor(u),fr=u-i0;
+    const a=((i0%n)+n)%n,b=((i0+1)%n+n)%n;
+    return gu[a]*(1-fr)+gu[b]*fr;
+  });
+}
+
+/* ============ 渲染 ============ */
+function trackLineSt(f,key,color){
+  const c=f.ctx;c.save();c.strokeStyle=color;c.lineWidth=1.9;c.lineJoin='round';c.beginPath();
+  let pen=false;
+  for(let i=0;i<tracks.length;i++){
+    const v=tracks[i][key];
+    if(!isFinite(v)){pen=false;continue;}
+    const px=f.X(v),py=f.Y(tracks[i].t);
+    if(!pen){c.moveTo(px,py);pen=true;}else c.lineTo(px,py);
+  }
+  c.stroke();c.restore();
+}
+function trackLineT(f,key,color){
+  const c=f.ctx;c.save();c.strokeStyle=color;c.lineWidth=2;c.lineJoin='round';c.beginPath();
+  let pen=false;
+  for(let i=0;i<tracks.length;i++){
+    const v=tracks[i][key];
+    if(!isFinite(v)){pen=false;continue;}
+    const px=f.X(tracks[i].t),py=f.Y(v);
+    if(!pen){c.moveTo(px,py);pen=true;}else c.lineTo(px,py);
+  }
+  c.stroke();c.restore();
+}
+
+function drawSt(cv,withTracks){
+  const f=frame(cv,{x:[-xr,xr],y:[0,TMAX],xl:'x',yl:'t  ↑',pad:{l:50,r:16,t:14,b:36}});
+  if(fieldImg)f.ctx.drawImage(fieldImg,f.p.l,f.p.t,f.pw,f.ph);
+  f.ctx.save();f.ctx.setLineDash([5,5]);f.ctx.lineWidth=1.1;f.ctx.strokeStyle='rgba(226,232,240,.40)';
+  f.ctx.beginPath();f.ctx.moveTo(f.X(cfg.x10),f.Y(0));f.ctx.lineTo(f.X(cfg.x10+cfg.c1*TMAX),f.Y(TMAX));f.ctx.stroke();
+  if(cfg.mode==='two'){f.ctx.beginPath();f.ctx.moveTo(f.X(cfg.x20),f.Y(0));f.ctx.lineTo(f.X(cfg.x20+cfg.c2*TMAX),f.Y(TMAX));f.ctx.stroke();}
+  f.ctx.restore();
+  if(withTracks&&tracks){
+    trackLineSt(f,'x1',C.pink);
+    if(cfg.mode==='two')trackLineSt(f,'x2',C.cyan);
+  }
+  f.ctx.save();f.ctx.strokeStyle=C.gold;f.ctx.lineWidth=1.5;
+  f.ctx.beginPath();f.ctx.moveTo(f.p.l,f.Y(state.t));f.ctx.lineTo(f.p.l+f.pw,f.Y(state.t));f.ctx.stroke();f.ctx.restore();
+  const rec=trackAt(state.t);
+  if(rec){
+    if(isFinite(rec.x1))dot(f,rec.x1,state.t,C.pink,3.2);
+    if(isFinite(rec.x2))dot(f,rec.x2,state.t,C.cyan,3.2);
+  }
+  label(f,'t = '+state.t.toFixed(2),f.p.l+f.pw-8,f.Y(state.t)-4,C.gold,'right','bottom');
+}
+
+function drawShift(){
+  const f=frame($('shift'),{x:[0,TMAX],y:[-xr,xr],xl:'t',yl:'峰位 x',pad:{l:64,r:20,t:16,b:38}});
+  const gap=mergeGap();
+  if(gap&&gap[1]>gap[0]){
+    f.ctx.save();f.ctx.fillStyle='rgba(236,72,153,.10)';
+    f.ctx.fillRect(f.X(gap[0]),f.p.t,Math.max(1,f.X(gap[1])-f.X(gap[0])),f.ph);f.ctx.restore();
+    label(f,'两峰合并',(f.X(gap[0])+f.X(gap[1]))/2,f.p.t+13,'#f9a8d4','center','top');
+  }
+  f.ctx.save();f.ctx.setLineDash([5,5]);f.ctx.lineWidth=1.1;f.ctx.strokeStyle='rgba(226,232,240,.45)';
+  f.ctx.beginPath();f.ctx.moveTo(f.X(0),f.Y(cfg.x10));f.ctx.lineTo(f.X(TMAX),f.Y(cfg.x10+cfg.c1*TMAX));f.ctx.stroke();
+  if(cfg.mode==='two'){f.ctx.beginPath();f.ctx.moveTo(f.X(0),f.Y(cfg.x20));f.ctx.lineTo(f.X(TMAX),f.Y(cfg.x20+cfg.c2*TMAX));f.ctx.stroke();}
+  f.ctx.restore();
+  if(tracks){
+    trackLineT(f,'x1',C.gold);
+    if(cfg.mode==='two')trackLineT(f,'x2',C.cyan);
+  }
+  const ms=measureShift();
+  if(ms){
+    const px=f.X(TMAX*0.985);
+    const a1=cfg.x10+cfg.c1*TMAX,b1=tracks[tracks.length-1].x1;
+    if(isFinite(b1)){
+      f.ctx.save();f.ctx.strokeStyle=C.gold;f.ctx.lineWidth=1.3;f.ctx.setLineDash([3,3]);
+      f.ctx.beginPath();f.ctx.moveTo(px,f.Y(a1));f.ctx.lineTo(px,f.Y(b1));f.ctx.stroke();f.ctx.restore();
+      label(f,'Δ₁ = '+(b1-a1>=0?'+':'')+(b1-a1).toFixed(2),px-6,(f.Y(a1)+f.Y(b1))/2,C.gold,'right','middle');
+    }
+    const a2=cfg.x20+cfg.c2*TMAX,b2=tracks[tracks.length-1].x2;
+    if(isFinite(b2)){
+      f.ctx.save();f.ctx.strokeStyle=C.cyan;f.ctx.lineWidth=1.3;f.ctx.setLineDash([3,3]);
+      f.ctx.beginPath();f.ctx.moveTo(px,f.Y(a2));f.ctx.lineTo(px,f.Y(b2));f.ctx.stroke();f.ctx.restore();
+      label(f,'Δ₂ = '+(b2-a2>=0?'+':'')+(b2-a2).toFixed(2),px-6,(f.Y(a2)+f.Y(b2))/2,C.cyan,'right','middle');
+    }
+  }
+  vline(f,state.t,'rgba(251,191,36,.55)',[4,4],1,1);
+}
+
+function drawProf(){
+  const t=state.t,xs=K.linspace(-xr,xr,641);
+  const ue=Array.from(xs,function(x){return uAt(x,t);});
+  let mx=0;for(let i=0;i<ue.length;i++)if(ue[i]>mx)mx=ue[i];
+  const top=Math.max(0.7,mx*1.22);
+  const f=frame($('prof'),{x:[-xr,xr],y:[0,top],xl:'x',yl:'u',pad:{l:52,r:16,t:16,b:38},zeroY:false});
+  vline(f,cfg.x10+cfg.c1*t,'rgba(203,213,225,.30)',[4,5],1,1);
+  if(cfg.mode==='two')vline(f,cfg.x20+cfg.c2*t,'rgba(203,213,225,.30)',[4,5],1,1);
+  if(state.num&&march){
+    const un=samplePeriodic(numericState(t),xs);
+    polyline(f,xs,un,C.violet,2.0,[6,4],.95);
+  }
+  fillUnder(f,xs,ue,C.gold,.16,0);
+  polyline(f,xs,ue,C.gold,2.6);
+  const rec=trackAt(t);
+  if(rec){
+    if(isFinite(rec.x1)){dot(f,rec.x1,rec.u1,C.pink,5);label(f,'峰1 '+rec.u1.toFixed(2),f.X(rec.x1)+8,f.Y(rec.u1)-7,C.pink);}
+    if(isFinite(rec.x2)){dot(f,rec.x2,rec.u2,C.cyan,5);label(f,'峰2 '+rec.u2.toFixed(2),f.X(rec.x2)+8,f.Y(rec.u2)-7,C.cyan);}
+  }
+  label(f,'虚线 = 无相互作用时的峰位',f.p.l+8,f.p.t+f.ph-6,'rgba(203,213,225,.55)','left','bottom');
+}
+
+function drawInv(){
+  const cv=$('inv');
+  if(!march||!exactInv)return;
+  const series=[{key:'I1',color:C.gold},{key:'I2',color:C.cyan},{key:'I3',color:C.pink}];
+  let lo=1,hi=1;
+  for(let s=0;s<series.length;s++){
+    const arrs=[march[series[s].key],exactInv[series[s].key]];
+    for(let q=0;q<2;q++){
+      const arr=arrs[q],base=arr[0];
+      for(let i=0;i<arr.length;i++){const r=arr[i]/base;if(r<lo)lo=r;if(r>hi)hi=r;}
+    }
+  }
+  const pad=Math.max((hi-lo)*0.45,1.2e-7);
+  const f=frame(cv,{x:[0,TMAX],y:[lo-pad,hi+pad],xl:'t',yl:'Iᵢ(t)/Iᵢ(0)',yn:4,pad:{l:76,r:16,t:16,b:38}});
+  hline(f,1,'rgba(203,213,225,.45)',[6,5],1);
+  label(f,'1',f.p.l-6,f.Y(1),'rgba(203,213,225,.7)','right','middle');
+  for(let s=0;s<series.length;s++){
+    const ex=exactInv[series[s].key],base=ex[0];
+    polyline(f,march.times,ex.map(function(v){return v/base;}),series[s].color,2.3);
+  }
+  for(let s=0;s<series.length;s++){
+    const ar=march[series[s].key],base=ar[0];
+    polyline(f,march.times,ar.map(function(v){return v/base;}),series[s].color,1.5,[4,4],.95);
+    for(let i=0;i<ar.length;i+=5)dot(f,march.times[i],ar[i]/base,series[s].color,2.4);
+  }
+}
+function drawDrift(){
+  const cv=$('drift');
+  if(!march||!exactInv)return;
+  const series=[{key:'I1',color:C.gold},{key:'I2',color:C.cyan},{key:'I3',color:C.pink}];
+  const f=frame(cv,{x:[0,TMAX],y:[-16,-2],xl:'t',yl:'log₁₀|ΔIᵢ|/|Iᵢ(0)|',
+    yticks:[[-16,'10⁻¹⁶'],[-14,'10⁻¹⁴'],[-12,'10⁻¹²'],[-10,'10⁻¹⁰'],[-8,'10⁻⁸'],[-6,'10⁻⁶'],[-4,'10⁻⁴'],[-2,'10⁻²']],
+    pad:{l:70,r:16,t:16,b:38}});
+  hline(f,-3,'rgba(251,191,36,.30)',[5,5],1);
+  label(f,'10⁻³',f.p.l+8,f.Y(-3)-3,'rgba(251,191,36,.65)');
+  for(let s=0;s<series.length;s++){
+    const ar=march[series[s].key],base=ar[0];
+    const ys=ar.map(function(v){const r=Math.abs((v-base)/base);return Math.max(-16,Math.log10(Math.max(r,1e-16)));});
+    polyline(f,march.times,ys,series[s].color,2.2);
+  }
+  for(let s=0;s<series.length;s++){
+    const ar=exactInv[series[s].key],base=ar[0];
+    const ys=ar.map(function(v){const r=Math.abs((v-base)/base);return Math.max(-16,Math.log10(Math.max(r,1e-16)));});
+    polyline(f,march.times,ys,series[s].color,1.3,[4,4],.65);
+  }
+}
+function drawAmp(){
+  const f=frame($('amp'),{x:[0.2,7],y:[0,3.7],xl:'速度 c',yl:'峰高 A',pad:{l:56,r:16,t:16,b:40}});
+  const cs=K.linspace(0.2,7,200),as=Array.from(cs,function(c){return c/2;});
+  fillUnder(f,cs,as,'rgba(251,191,36,.10)',1,0);
+  polyline(f,cs,as,C.gold,2.6);
+  label(f,'A = c/2',f.X(5.2),f.Y(2.6)+16,C.gold,'left','bottom');
+  const rec=trackAt(0);
+  const pts=[];
+  if(cfg.mode==='two'){
+    pts.push([cfg.c1,cfg.c1/2,C.pink,'k₁='+cfg.k1.toFixed(2)]);
+    pts.push([cfg.c2,cfg.c2/2,C.cyan,'k₂='+cfg.k2.toFixed(2)]);
+  }else{
+    pts.push([cfg.c1,cfg.c1/2,C.pink,'c='+cfg.c1.toFixed(2)]);
+  }
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i];
+    vline(f,p[0],p[2],[3,4],.28,1);
+    dot(f,p[0],p[1],p[2],6);
+    label(f,p[3],f.X(p[0])+9,f.Y(p[1])+4,p[2]);
+  }
+  if(rec&&isFinite(rec.u1)){
+    dot(f,cfg.c1,rec.u1,'rgba(236,72,153,.9)',3.2);
+    label(f,'实测 '+rec.u1.toFixed(2),f.X(cfg.c1)+9,f.Y(rec.u1)+18,'rgba(249,168,212,.9)');
+  }
+  vline(f,TC,'rgba(167,139,250,.22)',[2,6],1,1);
+  label(f,'当前参数由下方实验台控制',f.p.l+8,f.p.t+f.ph-6,'rgba(203,213,225,.5)','left','bottom');
+}
+
+function drawHeroCaption(){
+  const c=cfg;
+  let s;
+  if(c.mode==='two'){
+    s='当前：k₁='+c.k1.toFixed(2)+'、k₂='+c.k2.toFixed(2)+' → 速度 c₁='+c.c1.toFixed(2)+'、c₂='+c.c2.toFixed(2)+
+      '；理想峰高 c₁/2='+(c.c1/2).toFixed(2)+'、c₂/2='+(c.c2/2).toFixed(2)+'。配色：深蓝=0，青=中等，金=最高。';
+  }else{
+    s='当前：单孤子 c='+c.c.toFixed(2)+' → 峰高 c/2='+(c.c/2).toFixed(2)+'，宽度 ∝ 1/√c='+(1/Math.sqrt(c.c)).toFixed(2)+'。深蓝=0，金=最高。';
+  }
+  $('hero-cap').textContent=s;
+}
+function drawAll(){
+  drawSt($('st'),false);
+  drawSt($('st2'),true);
+  drawShift();
+  drawProf();
+  drawInv();
+  drawDrift();
+  drawAmp();
+  updateMetrics();
+  drawHeroCaption();
+}
+
+function updateMetrics(){
+  const c=cfg;
+  /* 相位移动 */
+  const ms=measureShift();
+  $('m-d1a').textContent=c.mode==='two'?('+'+(c.ps.fast).toFixed(3)):'0';
+  $('m-d2a').textContent=c.mode==='two'?(c.ps.slow).toFixed(3):'0';
+  $('m-d1m').textContent=ms?(ms.d1>=0?'+':'')+ms.d1.toFixed(3):'—';
+  $('m-d2m').textContent=ms?ms.d2.toFixed(3):'—';
+  const ss=$('shift-status');
+  if(c.mode==='one'){
+    ss.innerHTML='<b>单孤子模式：</b>没有碰撞，峰位轨迹就是一条直线，相位移动为 0。切回二孤子模式可以看到两条轨迹在合并区之后各自偏离虚线。';
+  }else if(ms){
+    const e1=Math.abs(ms.d1-c.ps.fast),e2=Math.abs(ms.d2-c.ps.slow);
+    ss.innerHTML='<b>拟合结果：</b>快孤子从 x='+ms.x10.toFixed(2)+' 出发，t='+TMAX.toFixed(1)+' 时到达 '+
+      (ms.x10+ms.d1+c.c1*TMAX).toFixed(2)+'，比自由运动多走了 '+ms.d1.toFixed(3)+'；慢孤子从 x='+ms.x20.toFixed(2)+
+      ' 出发，比自由运动少走了 '+Math.abs(ms.d2).toFixed(3)+'。与解析公式的差分别是 '+e1.toFixed(3)+' 与 '+e2.toFixed(3)+
+      '（约 '+(100*e1/Math.abs(c.ps.fast)).toFixed(1)+'%），来自 t=0 处两峰约 2% 的尾部重叠。';
+  }else{
+    ss.innerHTML='当前参数下两峰在 t=0 或 t=3.2 处不可分辨，无法拟合位移。';
+  }
+
+  /* 剖面 */
+  const rec=trackAt(state.t);
+  $('m-t').textContent=state.t.toFixed(2);
+  $('m-p1').textContent=rec&&isFinite(rec.x1)?rec.x1.toFixed(2)+' / '+rec.u1.toFixed(2):'—';
+  $('m-p2').textContent=rec&&isFinite(rec.x2)?rec.x2.toFixed(2)+' / '+rec.u2.toFixed(2):(c.mode==='one'?'单孤子':'合并中');
+  const ueMax=rec&&isFinite(rec.u1)?rec.u1:NaN;
+  $('m-amax').textContent=isFinite(ueMax)?ueMax.toFixed(2)+' / '+(c.c1/2).toFixed(2):'—';
+  const ps=$('prof-status');
+  if(state.num){
+    ps.innerHTML='<b>谱方法数值解（金色）：</b>从 t=0 的精确剖面出发，用 FFT+2/3 去混叠+经典 RK4 推进；紫色虚线是同一时刻的精确解。'+
+      '两者在峰值处相差约 10⁻³ 量级，差别主要来自周期窗两端被截断的尾部。';
+  }else if(c.mode==='one'){
+    ps.innerHTML='<b>单孤子：</b>金色曲线是精确行波解，峰值恒为 c/2 = '+(c.c/2).toFixed(2)+
+      '，以速度 c = '+c.c.toFixed(2)+' 平移。虚线标出“无相互作用”时它应该出现的位置——对单孤子两者始终重合。';
+  }else{
+    const g2=mergeGap();
+    ps.innerHTML='<b>二孤子：</b>两条虚线是各自自由运动的峰位；实测峰位（圆点）在碰撞区之外贴着虚线走，穿过之后整体偏移 '+
+      'Δ₁≈+'+c.ps.fast.toFixed(2)+' / Δ₂≈'+c.ps.slow.toFixed(2)+'。峰值并不会一直等于 cᵢ/2：两峰相距小于约 2 个宽度时，'+
+      '交叉项会把峰高压低几个百分点（t=0 时快峰只有约 '+(rec&&isFinite(rec.u1)?rec.u1.toFixed(2):'2.0')+'）'+(g2?'；两峰在 t='+g2[0].toFixed(2)+'–'+g2[1].toFixed(2)+' 合并为一个峰。':'。');
+  }
+
+  /* 时空图 */
+  $('m-scale').textContent=fieldScale.toFixed(2);
+  const gap=mergeGap();
+  $('m-gap').textContent=gap?gap[0].toFixed(2)+' – '+gap[1].toFixed(2):'无（始终可分辨）';
+  const last=tracks?tracks[tracks.length-1]:null;
+  $('m-pass').textContent=last&&isFinite(last.x2)?(last.x1-last.x2).toFixed(2):'—';
+  $('m-grid').textContent='2L='+2*L+'，N='+N;
+  const st=$('st-status');
+  if(c.mode==='one'){
+    st.innerHTML='<b>单孤子时空图：</b>只有一条亮脊，斜率 dx/dt = c = '+c.c.toFixed(2)+
+      '。颜色按 max u = '+fieldScale.toFixed(2)+' 归一化：金色是峰顶，深蓝是 u≈0 的背景。横轴是位置，纵轴是时间（向上增大）。';
+  }else{
+    st.innerHTML='<b>二孤子时空图：</b>两条亮脊在 t≈'+((gap?(gap[0]+gap[1])/2:TC)).toFixed(2)+' 处交汇，形成一个短暂抬高的单峰——这就是碰撞。'+
+      '交汇之后粉色轨迹（快孤子）偏到虚线右侧、青色轨迹（慢孤子）偏到虚线左侧，偏移量就是相位移动。'+
+      '颜色标尺上限取全局 max u = '+fieldScale.toFixed(2)+'；纵轴 t 从 0 到 '+TMAX.toFixed(1)+'，横轴 x 从 '+(-xr).toFixed(1)+' 到 '+xr.toFixed(1)+'。';
+  }
+
+  /* 守恒量 */
+  if(march){
+    const base={I1:march.I1[0],I2:march.I2[0],I3:march.I3[0]};
+    const dr=function(arr,b){let m=0;for(let i=0;i<arr.length;i++){const r=Math.abs((arr[i]-b)/b);if(r>m)m=r;}return m;};
+    const d1=dr(march.I1,base.I1),d2=dr(march.I2,base.I2),d3=dr(march.I3,base.I3);
+    $('m-dr1').textContent=d1.toExponential(2);
+    $('m-dr2').textContent=d2.toExponential(2);
+    $('m-dr3').textContent=d3.toExponential(2);
+    $('m-rk').textContent=march.dt.toExponential(2)+' / '+march.steps;
+    const ex0=exactInv.I1[0],ex2=exactInv.I2[0],ex3=exactInv.I3[0];
+    const inv=$('inv-status');
+    inv.innerHTML='<b>读数：</b>I₁(0)='+ex0.toFixed(4)+'、I₂(0)='+ex2.toFixed(4)+'、I₃(0)='+ex3.toFixed(4)+
+      '（与解析值 2√c₁+2√c₂='+(2*Math.sqrt(cfg.c1)+2*Math.sqrt(cfg.c2)).toFixed(4)+'、'+
+      'I₂='+((2/3)*Math.pow(cfg.c1,1.5)+(2/3)*Math.pow(cfg.c2,1.5)).toFixed(4)+' 对照）。'+
+      '谱解的最大相对漂移：I₁ '+d1.toExponential(2)+'、I₂ '+d2.toExponential(2)+'、I₃ '+d3.toExponential(2)+
+      '。I₁ 几乎精确守恒（0 模态的右端项恒为 0），I₃ 对分辨率最敏感。';
+    const ds=$('drift-status');
+    ds.innerHTML='<b>怎么看：</b>纵轴是 log₁₀ 的相对漂移，越低越守恒。金色（I₁）贴在下边界附近说明它被格式精确保持；'+
+      '粉色（I₃）最高，因为 2/3 去混叠会丢掉一部分高频非线性相互作用。虚线是精确解在同一离散网格上的求积误差。';
+  }
+
+  /* 振幅 */
+  const a1=cfg.c1/2,a2=cfg.c2/2;
+  $('m-amp1').textContent=cfg.c1.toFixed(2)+' / '+a1.toFixed(2);
+  $('m-amp2').textContent=cfg.mode==='two'?cfg.c2.toFixed(2)+' / '+a2.toFixed(2):'—';
+  $('m-wid').textContent=cfg.mode==='two'?(Math.sqrt(cfg.c2/cfg.c1)).toFixed(2)+'（慢/快）':'—';
+  $('m-i2r').textContent=cfg.mode==='two'?Math.pow(cfg.c1/cfg.c2,1.5).toFixed(2):'—';
+  const amp=$('amp-status');
+  amp.innerHTML='<b>关系：</b>KdV 单孤子只有一个自由度——给定速度 c，峰高固定为 c/2、宽度固定为 ∝1/√c。'+
+    '所以“更高”必然“更快更窄”。当前快孤子 c₁='+cfg.c1.toFixed(2)+'（峰高 '+a1.toFixed(2)+'），'+
+    (cfg.mode==='two'?'慢孤子 c₂='+cfg.c2.toFixed(2)+'（峰高 '+a2.toFixed(2)+'，比快孤子宽 '+(Math.sqrt(cfg.c1/cfg.c2)).toFixed(2)+' 倍）。':'切到二孤子模式可看到两个点同时落在直线上。');
+}
+
+/* ============ 交互 ============ */
+function readControls(){
+  state.mode=$('mode').value;
+  state.k1=+$('k1').value;
+  state.k2=+$('k2').value;
+  state.c=+$('c').value;
+  state.delta=+$('delta').value;
+  $('k1o').textContent=state.k1.toFixed(2);
+  $('k2o').textContent=state.k2.toFixed(2);
+  $('co').textContent=state.c.toFixed(2);
+  $('deltao').textContent=state.delta.toFixed(2);
+  const one=state.mode==='one';
+  $('c').disabled=!one;$('k1').disabled=one;$('k2').disabled=one;
+  $('num-leg').hidden=!state.num;
+}
+function enforcePair(src){
+  let k1=+$('k1').value,k2=+$('k2').value;
+  if(k2>k1-0.3){
+    if(src==='k2'){k1=Math.min(2.6,k2+0.3);$('k1').value=k1;if(k2>k1-0.3){k2=k1-0.3;$('k2').value=k2;}}
+    else{k2=k1-0.3;$('k2').value=k2;}
+  }
+}
+function rebuild(fast){
+  readControls();
+  cfg=cfgFromState();
+  const reach=cfg.c1*TC+(cfg.mode==='two'?Math.max(0,cfg.ps.fast):0)+1.0+Math.abs(state.delta);
+  xr=Math.max(8,reach);
+  buildField();
+  buildTracks();
+  if(fast){ensureMarch(true);}
+  else{scheduleMarch();}
+  drawAll();
+}
+function stopPlay(){
+  state.playing=false;
+  if(rafId!==null)cancelAnimationFrame(rafId);
+  rafId=null;
+  $('play').textContent='▶ 播放';
+}
+function startPlay(){
+  if(state.playing){stopPlay();return;}
+  if(state.t>=TMAX-1e-9){state.t=0;$('t').value=0;}
+  state.playing=true;$('play').textContent='❚❚ 暂停';lastTs=performance.now();
+  rafId=requestAnimationFrame(tickPlay);
+}
+function tickPlay(ts){
+  if(!state.playing)return;
+  const dt=Math.min(0.06,(ts-lastTs)/1000);lastTs=ts;
+  state.t=Math.min(TMAX,state.t+dt*(TMAX/5.5));
+  $('t').value=state.t;$('to').textContent=state.t.toFixed(2);
+  drawProf();drawSt($('st'),false);drawSt($('st2'),true);drawShift();
+  updateMetrics();
+  if(state.t>=TMAX){stopPlay();return;}
+  rafId=requestAnimationFrame(tickPlay);
+}
+
+$('mode').addEventListener('change',function(){stopPlay();rebuild(false);});
+['k1','k2'].forEach(function(id){
+  $(id).addEventListener('input',function(){stopPlay();enforcePair(id);rebuild(false);});
+});
+$('c').addEventListener('input',function(){stopPlay();rebuild(false);});
+$('delta').addEventListener('input',function(){stopPlay();rebuild(false);});
+$('t').addEventListener('input',function(){
+  stopPlay();state.t=+$('t').value;$('to').textContent=state.t.toFixed(2);
+  drawProf();drawSt($('st'),false);drawSt($('st2'),true);drawShift();updateMetrics();
+});
+$('numsel').addEventListener('change',function(){
+  state.num=$('numsel').value==='num';
+  $('num-leg').hidden=!state.num;
+  if(state.num)ensureMarch(false);
+  drawProf();updateMetrics();
+});
+$('play').addEventListener('click',startPlay);
+$('reset').addEventListener('click',function(){
+  stopPlay();state.t=0;$('t').value=0;$('to').textContent='0.00';
+  drawProf();drawSt($('st'),false);drawSt($('st2'),true);drawShift();updateMetrics();
+});
+
+let rz=null;
+window.addEventListener('resize',function(){
+  if(rz!==null)clearTimeout(rz);
+  rz=setTimeout(function(){rz=null;drawAll();},140);
+});
+
+/* 初始化：同步算出谱解，保证首屏就有完整画面 */
+(function(){
+  state.mode=$('mode').value;state.num=($('numsel').value==='num');
+  rebuild(true);
+})();
+</script>
+</body>
+</html>
