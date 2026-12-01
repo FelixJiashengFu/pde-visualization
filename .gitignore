@@ -1,3 +1,7 @@
 __pycache__/
 *.py[cod]
 **/tests/_chk.js
+
+# macOS 外置盘（exFAT）自动生成的 AppleDouble 伴生文件
+._*
+.DS_Store

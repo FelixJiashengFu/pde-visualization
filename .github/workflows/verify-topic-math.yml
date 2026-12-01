@@ -1,0 +1,40 @@
+name: verify-topic-math
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 逐个专题运行数值验证
+        shell: bash
+        run: |
+          set -u
+          shopt -s nullglob
+          files=(topics/*/source/verify.cjs)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "没有找到任何验证脚本"
+            exit 1
+          fi
+          fail=0
+          for f in "${files[@]}"; do
+            echo "::group::$f"
+            if node "$f"; then
+              echo "PASS $f"
+            else
+              echo "FAIL $f"
+              fail=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $fail
