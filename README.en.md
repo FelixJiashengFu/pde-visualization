@@ -13,11 +13,12 @@ Single-file interactive lessons · 20 topics in 6 categories · Simulations, pro
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-2f6fb0)](https://felixjiashengfu.github.io/pde-visualization/)
 [![Topics](https://img.shields.io/badge/topics-20-2f6fb0)](#topic-index)
 [![Categories](https://img.shields.io/badge/categories-6-2f6fb0)](#topic-index)
+[![License](https://img.shields.io/badge/license-MIT-2f6fb0)](LICENSE)
 [![verify-topic-math](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml/badge.svg)](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml)
 ![Offline](https://img.shields.io/badge/offline-18%20%2F%2020-2f9d7f)
 ![Runtime](https://img.shields.io/badge/runtime-any%20modern%20browser-2f9d7f)
 
-[Live Catalog](https://felixjiashengfu.github.io/pde-visualization/) · [Gallery](#gallery) · [Topic Index](#topic-index) · [Quick Start](#quick-start) · [How It Works](#how-it-works) · [Verification](#verification) · [Adding a Topic](#adding-a-topic)
+[Live Catalog](https://felixjiashengfu.github.io/pde-visualization/) · [Gallery](#gallery) · [Topic Index](#topic-index) · [Quick Start](#quick-start) · [How It Works](#how-it-works) · [Verification](#verification) · [Adding a Topic](#adding-a-topic) · [License](#license)
 
 <img src="docs/assets/hero-preview.svg" width="880" alt="PDE Visualization showcase: a single-file offline topic page (Fourier partial sums and the Gibbs overshoot) on the left; the 6-category catalog, per-topic numerical verification and a KdV soliton on the right">
 
@@ -250,6 +251,7 @@ The damped string, Maxwell–Euler and harmonic functions (boundary to interior)
 pde-visualization/
 ├── index.html                          catalog of all topics (6 categories, 20 topics)
 ├── README.md / README.en.md            Chinese and English readme
+├── LICENSE                             MIT license
 ├── docs/assets/                        logo.svg and the hero-preview.svg showcase
 ├── .github/workflows/
 │   └── verify-topic-math.yml           runs source/verify.cjs for each topic
@@ -261,3 +263,19 @@ pde-visualization/
 ```
 
 </details>
+
+---
+
+## License
+
+The topic pages, numerical kernels, verification scripts, documentation and figures in this repository are released under the [MIT License](LICENSE).
+
+Third-party libraries bundled with some topics keep their own licenses and are not covered by the MIT grant above:
+
+| Library | Topic | License |
+| --- | --- | --- |
+| [MathJax](https://github.com/mathjax/MathJax) | `damped-wave`, `maxwell-euler` (`source/mathjax/`, inlined into `index.html`) | [Apache-2.0](https://github.com/mathjax/MathJax/blob/master/LICENSE) |
+| [KaTeX](https://github.com/KaTeX/KaTeX) | `hopf-maximum-principle` (`source/vendor/`) | MIT, see [`KATEX-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/KATEX-LICENSE.txt) |
+| [Three.js](https://github.com/mrdoob/three.js) | `hopf-maximum-principle` (`source/vendor/`) | MIT, see [`THREE-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/THREE-LICENSE.txt) |
+
+The two 🌐 topics load Three.js, MathJax and web fonts from CDNs at run time; those files are not distributed with this repository.

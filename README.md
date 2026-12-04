@@ -13,11 +13,12 @@
 [![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-2f6fb0)](https://felixjiashengfu.github.io/pde-visualization/)
 [![Topics](https://img.shields.io/badge/%E4%B8%93%E9%A2%98-20-2f6fb0)](#专题总表)
 [![Categories](https://img.shields.io/badge/%E5%88%86%E7%B1%BB-6-2f6fb0)](#专题总表)
+[![License](https://img.shields.io/badge/license-MIT-2f6fb0)](LICENSE)
 [![verify-topic-math](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml/badge.svg)](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml)
 ![Offline](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E5%8F%AF%E7%94%A8-18%20%2F%2020-2f9d7f)
 ![Runtime](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C-%E6%B5%8F%E8%A7%88%E5%99%A8%E5%8D%B3%E5%8F%AF-2f9d7f)
 
-[在线阅读](https://felixjiashengfu.github.io/pde-visualization/) · [专题图库](#专题图库) · [专题总表](#专题总表) · [快速开始](#快速开始) · [工作原理](#工作原理) · [验证](#验证) · [新增专题规则](#新增专题规则)
+[在线阅读](https://felixjiashengfu.github.io/pde-visualization/) · [专题图库](#专题图库) · [专题总表](#专题总表) · [快速开始](#快速开始) · [工作原理](#工作原理) · [验证](#验证) · [新增专题规则](#新增专题规则) · [许可证](#许可证)
 
 <img src="docs/assets/hero-preview.svg" width="880" alt="PDE Visualization 界面示意：左侧是单文件离线专题页（傅里叶部分和与 Gibbs 超调），右侧是 6 类 20 个专题的目录、逐专题数值验证与 KdV 孤立子">
 
@@ -250,6 +251,7 @@ flowchart LR
 pde-visualization/
 ├── index.html                          全部专题的分类入口（6 类 20 个专题）
 ├── README.md / README.en.md            中英双语说明
+├── LICENSE                             MIT 许可证
 ├── docs/assets/                        logo.svg 与首屏展示图 hero-preview.svg
 ├── .github/workflows/
 │   └── verify-topic-math.yml           逐专题运行 source/verify.cjs
@@ -263,3 +265,19 @@ pde-visualization/
 当前 20 个专题目录：`damped-wave` · `maxwell-euler` · `wave-dalembert` · `circle-drum` · `first-order-characteristics` · `wave-huygens` · `heat-equation` · `fisher-kpp` · `laplace-rectangles-cuboids` · `harmonic-functions` · `hopf-maximum-principle` · `poisson-green` · `weak-solutions-sobolev` · `burgers-equation` · `kdv-soliton` · `turing-patterns` · `power-series-radius` · `fourier-series` · `numerical-schemes` · `laplace-iterative`
 
 </details>
+
+---
+
+## 许可证
+
+本库的专题页面、数值内核、验证脚本、文档与图示按 [MIT 许可证](LICENSE) 开源。
+
+随部分专题打包的第三方库保留各自的许可证，不在上述 MIT 授权范围内：
+
+| 第三方库 | 所在专题 | 许可证 |
+| --- | --- | --- |
+| [MathJax](https://github.com/mathjax/MathJax) | `damped-wave`、`maxwell-euler`（`source/mathjax/` 并内嵌进 `index.html`） | [Apache-2.0](https://github.com/mathjax/MathJax/blob/master/LICENSE) |
+| [KaTeX](https://github.com/KaTeX/KaTeX) | `hopf-maximum-principle`（`source/vendor/`） | MIT，见 [`KATEX-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/KATEX-LICENSE.txt) |
+| [Three.js](https://github.com/mrdoob/three.js) | `hopf-maximum-principle`（`source/vendor/`） | MIT，见 [`THREE-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/THREE-LICENSE.txt) |
+
+标 🌐 的两个专题在运行时从 CDN 加载 Three.js、MathJax 与网页字体，这些资源不随本库分发。
