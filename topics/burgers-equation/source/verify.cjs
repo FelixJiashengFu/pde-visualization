@@ -151,12 +151,16 @@ check('专题已接入根目录与总 README', () => {
   const readme = fs.readFileSync(path.resolve(topicDir, '../..', 'README.md'), 'utf8');
   assert(root.includes('topics/burgers-equation/index.html'));
   assert(root.includes('id="nonlinear"'));
-  assert(readme.includes('topics/burgers-equation/index.html'));
-  // 不写死专题总数：只要求 README 声明的收录数与专题表格行数一致，且不少于 10
-  const declared = Number((readme.match(/目前收录 (\d+) 个专题/) || [])[1]);
-  const tableRows = (readme.match(/^\| (?:双曲型|抛物型|椭圆型|非线性与耦合|分析工具|数值方法)/gm) || []).length;
+  assert(readme.includes('topics/burgers-equation/README.md'), 'README 未链接本专题说明');
+  // 不写死专题总数，也不依赖表格排版：README 声明的收录数、专题总表中链接到的专题说明数、
+  // topics/ 下的专题目录数与根目录卡片数四者一致，且不少于 10
+  const declared = Number((readme.match(/收录\s*\**\s*(\d+)\s*个专题/) || [])[1]);
+  const linked = new Set([...readme.matchAll(/^\|.*\]\(topics\/([a-z0-9-]+)\/README\.md\)/gm)].map((m) => m[1])).size;
+  const topicsRoot = path.resolve(topicDir, '..');
+  const dirs = fs.readdirSync(topicsRoot).filter((d) => fs.existsSync(path.join(topicsRoot, d, 'index.html'))).length;
   assert(declared >= 10, 'README 未声明收录数');
-  assert.equal(declared, tableRows, 'README 声明的收录数与表格行数不一致');
+  assert.equal(linked, declared, 'README 声明的收录数与专题总表行数不一致');
+  assert.equal(dirs, declared, 'topics/ 专题目录数与 README 收录数不一致');
   const cards = (root.match(/<article class="card"/g) || []).length;
   assert.equal(cards, declared, '根目录卡片数与 README 收录数不一致');
 });
