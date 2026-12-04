@@ -274,7 +274,7 @@ Third-party libraries bundled with some topics keep their own licenses and are n
 
 | Library | Topic | License |
 | --- | --- | --- |
-| [MathJax](https://github.com/mathjax/MathJax) | `damped-wave`, `maxwell-euler` (`source/mathjax/`, inlined into `index.html`) | [Apache-2.0](https://github.com/mathjax/MathJax/blob/master/LICENSE) |
+| [MathJax](https://github.com/mathjax/MathJax) | `damped-wave`, `maxwell-euler` (`source/mathjax/`, inlined into `index.html`) | Apache-2.0, see `source/mathjax/LICENSE` in [`damped-wave`](topics/damped-wave/source/mathjax/LICENSE) · [`maxwell-euler`](topics/maxwell-euler/source/mathjax/LICENSE) |
 | [KaTeX](https://github.com/KaTeX/KaTeX) | `hopf-maximum-principle` (`source/vendor/`) | MIT, see [`KATEX-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/KATEX-LICENSE.txt) |
 | [Three.js](https://github.com/mrdoob/three.js) | `hopf-maximum-principle` (`source/vendor/`) | MIT, see [`THREE-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/THREE-LICENSE.txt) |
 

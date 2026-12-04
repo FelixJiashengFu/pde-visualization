@@ -276,7 +276,7 @@ pde-visualization/
 
 | 第三方库 | 所在专题 | 许可证 |
 | --- | --- | --- |
-| [MathJax](https://github.com/mathjax/MathJax) | `damped-wave`、`maxwell-euler`（`source/mathjax/` 并内嵌进 `index.html`） | [Apache-2.0](https://github.com/mathjax/MathJax/blob/master/LICENSE) |
+| [MathJax](https://github.com/mathjax/MathJax) | `damped-wave`、`maxwell-euler`（`source/mathjax/` 并内嵌进 `index.html`） | Apache-2.0，见 [`damped-wave`](topics/damped-wave/source/mathjax/LICENSE) · [`maxwell-euler`](topics/maxwell-euler/source/mathjax/LICENSE) 下的 `source/mathjax/LICENSE` |
 | [KaTeX](https://github.com/KaTeX/KaTeX) | `hopf-maximum-principle`（`source/vendor/`） | MIT，见 [`KATEX-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/KATEX-LICENSE.txt) |
 | [Three.js](https://github.com/mrdoob/three.js) | `hopf-maximum-principle`（`source/vendor/`） | MIT，见 [`THREE-LICENSE.txt`](topics/hopf-maximum-principle/source/vendor/THREE-LICENSE.txt) |
 
