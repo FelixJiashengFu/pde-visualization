@@ -1,169 +1,265 @@
-# PDE Visualization
+<div align="center">
 
-交互式偏微分方程可视化专题库。与 [NMR-Graph](https://github.com/FelixJiashengFu/NMR-Graph) 一样，根目录的 [专题目录](index.html)负责分类和导航；每个专题放在 `topics/<slug>/` 下。专题的 `index.html` 是可独立打开的单文件网页，`source/` 保存验证材料。多数专题可离线使用；Strauss 6.1–6.2 专题首次打开需联网加载 Three.js 和 MathJax。
+<img src="docs/assets/logo.svg" width="96" alt="PDE Visualization">
 
-在线阅读：<https://felixjiashengfu.github.io/pde-visualization/>
+# PDE Visualization · 偏微分方程可视化
 
-## 专题
+**每一张动图背后，都有一份能重跑的数值核对**
 
-| 分类 | 专题 | 方程与内容 | 入口 |
+单文件交互专题页 · 6 类 20 个专题 · 模拟、证明思路与数值验证同页 · 逐专题 CI 复算
+
+**简体中文** · [English](README.en.md)
+
+[![Live Site](https://img.shields.io/badge/online-GitHub%20Pages-2f6fb0)](https://felixjiashengfu.github.io/pde-visualization/)
+[![Topics](https://img.shields.io/badge/%E4%B8%93%E9%A2%98-20-2f6fb0)](#专题总表)
+[![Categories](https://img.shields.io/badge/%E5%88%86%E7%B1%BB-6-2f6fb0)](#专题总表)
+[![verify-topic-math](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml/badge.svg)](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml)
+![Offline](https://img.shields.io/badge/%E7%A6%BB%E7%BA%BF%E5%8F%AF%E7%94%A8-18%20%2F%2020-2f9d7f)
+![Runtime](https://img.shields.io/badge/%E8%BF%90%E8%A1%8C-%E6%B5%8F%E8%A7%88%E5%99%A8%E5%8D%B3%E5%8F%AF-2f9d7f)
+
+[在线阅读](https://felixjiashengfu.github.io/pde-visualization/) · [专题图库](#专题图库) · [专题总表](#专题总表) · [快速开始](#快速开始) · [工作原理](#工作原理) · [验证](#验证) · [新增专题规则](#新增专题规则)
+
+<img src="docs/assets/hero-preview.svg" width="880" alt="PDE Visualization 界面示意：左侧是单文件离线专题页（傅里叶部分和与 Gibbs 超调），右侧是 6 类 20 个专题的目录、逐专题数值验证与 KdV 孤立子">
+
+<sub>左侧为单文件专题页（拖动项数 N，看 Gibbs 超调与系数衰减随之更新），右侧为分类目录、CI 逐专题验证与 KdV 孤立子；示意图中的曲线均按公式计算生成。</sub>
+
+</div>
+
+---
+
+## 这是什么
+
+**PDE Visualization** 把偏微分方程课程里的核心内容做成**可以直接打开的单文件交互网页**：方程、初边值条件、动态模拟、证明思路与数值近似放在同一页，参数一动，图像和文字说明一起更新。与 [NMR-Graph](https://github.com/FelixJiashengFu/NMR-Graph) 一样，根目录的 [专题目录](index.html)负责分类与导航，每个专题自成一个 `topics/<slug>/` 目录。
+
+| 你想怎么用 | 入口 | 需要什么 |
+| --- | --- | --- |
+| **直接看专题** | [在线专题目录](https://felixjiashengfu.github.io/pde-visualization/)（[本地索引](index.html)） | 现代浏览器即可；单个 `index.html` 下载后多数可离线打开 |
+| **查方程、条件与适用范围** | 各专题的 `README.md`（见[专题总表](#专题总表)的“说明”列） | 写明方程、区域、初边值条件、交互参数、数值方法与验证方式 |
+| **重跑数值核对** | `topics/<slug>/source/` | Node ≥ 18；个别专题另有 Python / Deno 脚本，见其源码说明 |
+
+三条不会让步的原则：
+
+- **单文件可独立打开**：每个专题页是一个自包含的 `index.html`，不依赖其他专题的文件；需要联网的专题在目录卡片与说明里明确标出。
+- **结论可以复算**：解析解、收敛阶、稳定界、守恒量等关键结论由 `source/` 里的脚本独立重算，CI 在每次推送时逐专题重跑。
+- **分层标注清楚**：区分严格证明、精确解、数值近似与教学示意，不把示意图写成定量结果（例如 Turing 专题的 `(F,k)` 相图明确标为教学示意）。
+
+---
+
+## 专题图库
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/pde-visualization/topics/circle-drum/">
+        <img src="topics/circle-drum/preview.png" alt="圆形鼓面 Bessel 模态与节线专题截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/pde-visualization/topics/circle-drum/">圆形鼓面：Bessel 模态与节线</a></b> · 验证 22/22</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/pde-visualization/topics/turing-patterns/">
+        <img src="topics/turing-patterns/preview.png" alt="Turing 斑图 Gray–Scott 反应扩散专题截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/pde-visualization/topics/turing-patterns/">Turing 斑图：Gray–Scott</a></b> · 验证 37/37</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/pde-visualization/topics/kdv-soliton/">
+        <img src="topics/kdv-soliton/preview.png" alt="KdV 孤立子与二孤子碰撞专题截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/pde-visualization/topics/kdv-soliton/">KdV 孤立子与二孤子碰撞</a></b> · 验证 28/28</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/pde-visualization/topics/laplace-rectangles-cuboids/">
+        <img src="topics/laplace-rectangles-cuboids/preview.png" alt="调和函数矩形与长方体专题截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/pde-visualization/topics/laplace-rectangles-cuboids/">调和函数：矩形与长方体</a></b> · Strauss 6.1–6.2</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/pde-visualization/topics/hopf-maximum-principle/">
+        <img src="topics/hopf-maximum-principle/preview.png" alt="Hopf 最大值原理专题截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/pde-visualization/topics/hopf-maximum-principle/">Hopf 最大值原理</a></b> · 3D 边界点引理</sub>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://felixjiashengfu.github.io/pde-visualization/topics/wave-huygens/">
+        <img src="topics/wave-huygens/preview.png" alt="二维与三维波动 Huygens 原理专题截图">
+      </a>
+      <br>
+      <sub><b><a href="https://felixjiashengfu.github.io/pde-visualization/topics/wave-huygens/">Huygens 原理与柱面波的尾巴</a></b> · 验证 28/28</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 专题总表
+
+当前共收录 **20 个专题**，按主要教学主题分为 6 类（跨类性质在各专题说明中标出）。“验证”列为该专题源码脚本的检查项数；🌐 表示首次打开需要联网加载外部库或字体。
+
+### 双曲型 · 波动与振动（6）
+
+| 专题 | 方程与内容 | 验证 | 入口 |
 | --- | --- | --- | --- |
-| 双曲型 · 波动与振动 | 受摩擦阻尼的弦 | `u_tt = a²u_xx − cu_t + f`；弦振动、能量递减、唯一性与稳定性 | [打开交互页](topics/damped-wave/index.html) · [说明](topics/damped-wave/README.md) |
-| 双曲型 · 波动与振动 | Maxwell 与 Euler 方程组 | 电磁波、声波与非线性守恒律；FDTD 介质板、HLL 激波管及 17 个交互实验 | [打开交互页](topics/maxwell-euler/index.html) · [说明](topics/maxwell-euler/README.md) |
-| 双曲型 · 波动与振动 | 波动方程：d'Alembert 与特征线 | `u_tt = c²u_xx`；行波分解、特征线与依赖域、有限弦镜像反射与能量守恒 | [打开交互页](topics/wave-dalembert/index.html) · [说明](topics/wave-dalembert/README.md) |
-| 双曲型 · 波动与振动 | 圆形鼓面：Bessel 模态与节线 | `uₜₜ=c²Δu`；单位圆盘、`J_m` 零点、节圆与节径、圆膜频率比 | [打开交互页](topics/circle-drum/index.html) · [说明](topics/circle-drum/README.md) |
-| 双曲型 · 波动与振动 | 一阶方程与特征线：输运、源项与冲击 | `uₜ+c uₓ=f`；特征线、变系数、冲击时刻 `t*`、Rankine–Hugoniot 速度与 Lax 熵条件 | [打开交互页](topics/first-order-characteristics/index.html) · [说明](topics/first-order-characteristics/README.md) |
-| 双曲型 · 波动与振动 | 二维与三维波动：Huygens 原理与柱面波的尾巴 | `u=f(r−ct)/r`；二维拖尾、三维干净通过、CFL 稳定界与能量 | [打开交互页](topics/wave-huygens/index.html) · [说明](topics/wave-huygens/README.md) |
-| 抛物型 · 热与扩散 | 热方程：分离变量、热核与差分稳定性 | `u_t = k u_xx`；模态衰减、热核卷积与无穷传播速度、显式差分 `r ≤ ½` | [打开交互页](topics/heat-equation/index.html) · [说明](topics/heat-equation/README.md) |
-| 抛物型 · 热与扩散 | Fisher–KPP 反应扩散：行波前沿与最小波速 | `uₜ=Duₓₓ+ru(1−u)`；行波、`c*=2√(Dr)`、显式差分测速与最大值原理 | [打开交互页](topics/fisher-kpp/index.html) · [说明](topics/fisher-kpp/README.md) |
-| 椭圆型 · 势场与平衡 | 调和函数：矩形与长方体 | `Δu=0`；Strauss 6.1–6.2、分离变量、边界模态衰减和最大值原理；需联网加载 3D 与公式库 | [打开交互页](topics/laplace-rectangles-cuboids/index.html) · [说明](topics/laplace-rectangles-cuboids/README.md) |
-| 椭圆型 · 势场与平衡 | 调和函数：从边界到内部 | `Δu=0`；Poisson 公式、平均值性质、强最大值原理、Green 恒等式与能量 | [打开交互页](topics/harmonic-functions/index.html) · [说明](topics/harmonic-functions/README.md) |
-| 椭圆型 · 势场与平衡 | Hopf 最大值原理 | `Δu ≥ 0`；边界点引理、障碍函数与外法向导数 | [打开交互页](topics/hopf-maximum-principle/index.html) · [说明](topics/hopf-maximum-principle/README.md) |
-| 椭圆型 · 势场与平衡 | Poisson 方程：基本解、格林函数与镜像法 | `Δu=f`；基本解、半平面／圆盘／球镜像、矩形级数格林函数、五点差分 `O(h²)` | [打开交互页](topics/poisson-green/index.html) · [说明](topics/poisson-green/README.md) |
-| 椭圆型 · 势场与平衡 | 弱解与 Sobolev 空间：变分法与存在性 | `−u''=f`；弱导数、弱形式、Lax–Milgram 定理、Galerkin 有限元收敛阶 `O(h)`/`O(h²)`、Poincaré 常数与离散特征值 | [打开交互页](topics/weak-solutions-sobolev/index.html) · [说明](topics/weak-solutions-sobolev/README.md) |
-| 非线性与耦合 | Burgers 方程：激波形成与粘性平滑 | `uₜ+uuₓ=νuₓₓ`；特征线交叠、Cole–Hopf 激波、有限体积网格收敛 | [打开交互页](topics/burgers-equation/index.html) · [说明](topics/burgers-equation/README.md) |
-| 非线性与耦合 | KdV 方程：孤立子、二孤子碰撞与守恒量 | `uₜ+6uuₓ+uₓₓₓ=0`；单孤子、Hirota 二孤子、碰撞相移与守恒量 | [打开交互页](topics/kdv-soliton/index.html) · [说明](topics/kdv-soliton/README.md) |
-| 非线性与耦合 | Turing 斑图：Gray–Scott 反应扩散与图灵失稳 | Gray–Scott；两物种线性失稳、色散关系、`(F,k)` 参数相图与二维斑图（相图为教学示意） | [打开交互页](topics/turing-patterns/index.html) · [说明](topics/turing-patterns/README.md) |
-| 分析工具 · 级数与收敛 | 幂级数同径图解 | `Σaₙzⁿ` 与其逐项积分、逐项求导的收敛半径相同；比值判别法、水墨风格交互图；需联网加载公式库与字体 | [打开交互页](topics/power-series-radius/index.html) · [说明](topics/power-series-radius/README.md) |
-| 分析工具 · 级数与收敛 | 傅里叶级数：部分和与 Gibbs 现象 | 正弦／余弦／完整级数与延拓；Gibbs 超调、Fejér 平均、系数衰减与光滑性、Parseval | [打开交互页](topics/fourier-series/index.html) · [说明](topics/fourier-series/README.md) |
-| 数值方法 · 稳定性与求解 | 数值稳定性与色散：von Neumann 判据、CFL 与相位误差 | `|G(θ)|≤1`；FTCS、迎风、中心、Lax–Wendroff、Crank–Nicolson、波动格式与数值相速度 | [打开交互页](topics/numerical-schemes/index.html) · [说明](topics/numerical-schemes/README.md) |
-| 数值方法 · 稳定性与求解 | Laplace 方程的迭代解法：Jacobi、Gauss–Seidel、SOR 与谱半径 | 五点差分；`ρ_J=cos πh`、`ρ_GS=ρ_J²`、SOR 最优 `ω`，收敛曲线与网格依赖 | [打开交互页](topics/laplace-iterative/index.html) · [说明](topics/laplace-iterative/README.md) |
+| **受摩擦阻尼的弦** | `u_tt = a²u_xx − cu_t + f`；弦振动、能量递减、唯一性与稳定性 | 18/18 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/damped-wave/) · [说明](topics/damped-wave/README.md) |
+| **Maxwell 与 Euler 方程组** | 电磁波、声波与非线性守恒律；FDTD 介质板、HLL 激波管及 17 个交互实验 | 47/47 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/maxwell-euler/) · [说明](topics/maxwell-euler/README.md) |
+| **波动方程：d'Alembert 与特征线** | `u_tt = c²u_xx`；行波分解、特征线与依赖域、有限弦镜像反射与能量守恒 | 12/12 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/wave-dalembert/) · [说明](topics/wave-dalembert/README.md) |
+| **圆形鼓面：Bessel 模态与节线** | `uₜₜ = c²Δu`；单位圆盘、`J_m` 零点、节圆与节径、圆膜频率比 | 22/22 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/circle-drum/) · [说明](topics/circle-drum/README.md) |
+| **一阶方程与特征线** | `uₜ + c uₓ = f`；特征线、变系数、冲击时刻 `t*`、Rankine–Hugoniot 速度与 Lax 熵条件 | 20/20 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/first-order-characteristics/) · [说明](topics/first-order-characteristics/README.md) |
+| **二维与三维波动：Huygens 原理** | `u = f(r − ct)/r`；二维拖尾、三维干净通过、CFL 稳定界与能量 | 28/28 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/wave-huygens/) · [说明](topics/wave-huygens/README.md) |
 
-目前收录 20 个专题。分类方向：**双曲型（波动与振动）**、**抛物型（热传导与扩散）**、**椭圆型（势场与平衡）**、**非线性与耦合方程**、**分析工具（级数与收敛）**、**数值方法（稳定性与求解）**；分类表示专题的主要教学主题，必要时可在说明中标出跨类性质。
+### 抛物型 · 热与扩散（2）
 
-## 仓库结构
+| 专题 | 方程与内容 | 验证 | 入口 |
+| --- | --- | --- | --- |
+| **热方程：分离变量、热核与差分稳定性** | `u_t = k u_xx`；模态衰减、热核卷积与无穷传播速度、显式差分 `r ≤ ½` | 15/15 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/heat-equation/) · [说明](topics/heat-equation/README.md) |
+| **Fisher–KPP 反应扩散** | `uₜ = Duₓₓ + ru(1−u)`；行波、`c* = 2√(Dr)`、显式差分测速与最大值原理 | 28/28 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/fisher-kpp/) · [说明](topics/fisher-kpp/README.md) |
+
+### 椭圆型 · 势场与平衡（5）
+
+| 专题 | 方程与内容 | 验证 | 入口 |
+| --- | --- | --- | --- |
+| **调和函数：矩形与长方体** 🌐 | `Δu = 0`；Strauss 6.1–6.2、分离变量、边界模态衰减和最大值原理；需联网加载 Three.js 与 MathJax | 边界条件、四阶差分残差与结构检查 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/laplace-rectangles-cuboids/) · [说明](topics/laplace-rectangles-cuboids/README.md) |
+| **调和函数：从边界到内部** | `Δu = 0`；Poisson 公式、平均值性质、强最大值原理、Green 恒等式与能量 | 12/12 + 离线浏览器检查 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/harmonic-functions/) · [说明](topics/harmonic-functions/README.md) |
+| **Hopf 最大值原理** | `Δu ≥ 0`；边界点引理、障碍函数与外法向导数 | — | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/hopf-maximum-principle/) · [说明](topics/hopf-maximum-principle/README.md) |
+| **Poisson 方程：基本解、格林函数与镜像法** | `Δu = f`；半平面／圆盘／球镜像、矩形级数格林函数、五点差分 `O(h²)` | 36/36 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/poisson-green/) · [说明](topics/poisson-green/README.md) |
+| **弱解与 Sobolev 空间** | `−u'' = f`；弱导数、弱形式、Lax–Milgram、Galerkin 有限元收敛阶 `O(h)`/`O(h²)`、Poincaré 常数 | 15/15 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/weak-solutions-sobolev/) · [说明](topics/weak-solutions-sobolev/README.md) |
+
+### 非线性与耦合（3）
+
+| 专题 | 方程与内容 | 验证 | 入口 |
+| --- | --- | --- | --- |
+| **Burgers 方程：激波形成与粘性平滑** | `uₜ + uuₓ = νuₓₓ`；特征线交叠、Cole–Hopf 激波、有限体积网格收敛 | 22/22 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/burgers-equation/) · [说明](topics/burgers-equation/README.md) |
+| **KdV 方程：孤立子与二孤子碰撞** | `uₜ + 6uuₓ + uₓₓₓ = 0`；单孤子、Hirota 二孤子、碰撞相移与守恒量 | 28/28 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/kdv-soliton/) · [说明](topics/kdv-soliton/README.md) |
+| **Turing 斑图：Gray–Scott 反应扩散** | 两物种线性失稳、色散关系、`(F,k)` 参数相图（教学示意）与二维斑图 | 37/37 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/turing-patterns/) · [说明](topics/turing-patterns/README.md) |
+
+### 分析工具 · 级数与收敛（2）
+
+| 专题 | 方程与内容 | 验证 | 入口 |
+| --- | --- | --- | --- |
+| **幂级数同径图解** 🌐 | `Σaₙzⁿ` 与其逐项积分、逐项求导收敛半径相同；比值判别法；水墨风格，需联网加载 MathJax 与字体 | 27/27 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/power-series-radius/) · [说明](topics/power-series-radius/README.md) |
+| **傅里叶级数：部分和与 Gibbs 现象** | 正弦／余弦／完整级数与延拓；Gibbs 超调、Fejér 平均、系数衰减与光滑性、Parseval | 13/13 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/fourier-series/) · [说明](topics/fourier-series/README.md) |
+
+### 数值方法 · 稳定性与求解（2）
+
+| 专题 | 方程与内容 | 验证 | 入口 |
+| --- | --- | --- | --- |
+| **数值稳定性与色散** | `\|G(θ)\| ≤ 1`；FTCS、迎风、中心、Lax–Wendroff、Crank–Nicolson、波动格式与数值相速度 | 33/33 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/numerical-schemes/) · [说明](topics/numerical-schemes/README.md) |
+| **Laplace 方程的迭代解法** | 五点差分；`ρ_J = cos πh`、`ρ_GS = ρ_J²`、SOR 最优 `ω`，收敛曲线与网格依赖 | 27/27 | [交互页](https://felixjiashengfu.github.io/pde-visualization/topics/laplace-iterative/) · [说明](topics/laplace-iterative/README.md) |
+
+---
+
+## 快速开始
+
+### 方式一：在线阅读（零安装）
+
+打开 **[felixjiashengfu.github.io/pde-visualization](https://felixjiashengfu.github.io/pde-visualization/)**，按分类进入专题。每页的关键说明直接可见：数学符号附中文注解与读法，交互图说明点线颜色、坐标轴与单位，并随参数实时更新当前状态。
+
+### 方式二：离线使用
+
+```bash
+git clone https://github.com/FelixJiashengFu/pde-visualization.git
+cd pde-visualization
+# 双击 index.html，或直接打开任一 topics/<slug>/index.html
+```
+
+单个专题也可以只下载它的 `index.html` 发给同学，双击即开（标 🌐 的两个专题除外）。
+
+### 方式三：重跑数值验证
+
+```bash
+node topics/heat-equation/source/verify.cjs        # 单个专题
+for f in topics/*/source/verify.cjs; do node "$f" || echo "FAIL $f"; done   # 与 CI 相同的全量检查
+```
+
+---
+
+## 工作原理
+
+```mermaid
+flowchart LR
+    T["<b>专题内容</b><br/>方程 · 区域 · 初边值条件<br/>定理与证明思路"] --> K["<b>数值内核</b><br/>纯数学函数<br/>不触碰 DOM"]
+    K --> V{"<b>source/ 验证脚本</b><br/>解析解 · 收敛阶 · 稳定界<br/>守恒量 · 单文件结构"}
+    V -- "通过" --> P["<b>单文件 index.html</b><br/>交互模拟 + 中文注解<br/>离线可开"]
+    V -- "每次推送" --> C["<b>GitHub Actions</b><br/>verify-topic-math<br/>逐专题重跑"]
+    P --> I["<b>根目录 index.html</b><br/>6 类专题目录"]
+```
+
+---
+
+## 验证
+
+每个专题的 `source/` 都放着可以独立重跑的检查脚本，结论从页面实际使用的数值内核重新算出，而不是从页面文字里抄。[`verify-topic-math`](.github/workflows/verify-topic-math.yml) 工作流在每次推送和 PR 时逐个运行 `topics/*/source/verify.cjs`，任何一项失败都会让 CI 变红。
+
+| 检查对象 | 典型内容 | 例子 |
+| --- | --- | --- |
+| **解析解与恒等式** | 精确解代回方程的残差、级数系数、特殊函数零点 | Bessel `J_m` 零点与圆膜频率比、Hirota 二孤子、Poisson 公式 |
+| **收敛阶与稳定界** | 网格加密后的误差斜率、放大因子 `\|G(θ)\|`、CFL 与 `r ≤ ½` | Galerkin `O(h)`/`O(h²)`、五点差分 `O(h²)`、SOR 最优 `ω` |
+| **守恒量与单调性** | 能量、质量、动量随时间的变化，最大值原理 | 阻尼弦能量递减、KdV 守恒量、Fisher–KPP 测速 |
+| **单文件结构** | 页面无外部资源、实验画布与状态说明齐全、数值内核不触碰 DOM | 绝大多数 `verify.cjs` 的最后几项 |
+
+<details>
+<summary><b>各专题的验证脚本与检查项数</b></summary>
+
+| 专题 | 检查 | 脚本 |
+| --- | --- | --- |
+| 受摩擦阻尼的弦 | 18/18 | [`source/README.md`](topics/damped-wave/source/README.md) |
+| Maxwell 与 Euler 方程组 | 47/47 | [`source/README.md`](topics/maxwell-euler/source/README.md) |
+| 波动方程 d'Alembert | 12/12 | [`verify.cjs`](topics/wave-dalembert/source/verify.cjs) |
+| 圆形鼓面 | 22/22 | [`source/README.md`](topics/circle-drum/source/README.md) |
+| 一阶方程与特征线 | 20/20 | [`source/README.md`](topics/first-order-characteristics/source/README.md) |
+| 二维与三维波动 Huygens | 28/28 | [`source/README.md`](topics/wave-huygens/source/README.md) |
+| 热方程 | 15/15 | [`verify.cjs`](topics/heat-equation/source/verify.cjs) |
+| Fisher–KPP | 28/28 | [`source/README.md`](topics/fisher-kpp/source/README.md) |
+| 调和函数：矩形与长方体 | 语法、边界条件、四阶差分残差、页面结构 | [`verify.cjs`](topics/laplace-rectangles-cuboids/source/verify.cjs) |
+| 调和函数：从边界到内部 | 12/12 + 离线浏览器检查 | [`source/README.md`](topics/harmonic-functions/source/README.md) |
+| Poisson 方程与格林函数 | 36/36 | [`source/README.md`](topics/poisson-green/source/README.md) |
+| 弱解与 Sobolev 空间 | 15/15 | [`source/README.md`](topics/weak-solutions-sobolev/source/README.md) |
+| Burgers 方程 | 22/22 | [`verify.cjs`](topics/burgers-equation/source/verify.cjs) |
+| KdV 孤立子 | 28/28 | [`source/README.md`](topics/kdv-soliton/source/README.md) |
+| Turing 斑图 | 37/37 | [`source/README.md`](topics/turing-patterns/source/README.md) |
+| 幂级数同径 | 27/27 | [`verify.cjs`](topics/power-series-radius/source/verify.cjs) |
+| 傅里叶级数 | 13/13 | [`verify.cjs`](topics/fourier-series/source/verify.cjs) |
+| 数值稳定性与色散 | 33/33 | [`source/README.md`](topics/numerical-schemes/source/README.md) |
+| Laplace 迭代解法 | 27/27 | [`source/README.md`](topics/laplace-iterative/source/README.md) |
+
+阻尼弦、Maxwell–Euler 与调和函数（从边界到内部）三个专题的检查脚本放在各自的 `source/tests/`，不在 CI 的 `verify.cjs` 通配范围内，需按其源码说明单独运行。Hopf 最大值原理专题目前没有数值检查脚本。
+
+</details>
+
+---
+
+## 新增专题规则
+
+1. **目录**：在 `topics/` 下建立简短、稳定、全小写的目录，例如 `topics/heat-equation/`。
+2. **单文件**：可独立打开的网页放在该目录的 `index.html`；源码、图片和数据放在本专题的 `source/`，不依赖其他专题的文件。若需联网加载外部库，在目录卡片和说明中明确标注。
+3. **专题说明**：在专题 `README.md` 写明方程、区域、初边值条件、交互参数、数值方法、适用范围和验证方式，区分精确结论、数值近似与教学示意。
+4. **验证脚本**：在 `source/verify.cjs` 写可重跑的数学与结构检查，让 CI 自动接管。
+5. **登记**：在根目录 `index.html` 的相应分类加入专题卡片，同时更新本 README 的专题总表、图库（如合适）与数量。
+6. **页面写法**：数学符号提供中文注解、公式读法与成立条件；交互图解释点线颜色、坐标轴和单位，并随参数更新当前状态说明；关键说明直接可见。
+
+<details>
+<summary><b>仓库目录结构</b></summary>
 
 ```text
 pde-visualization/
-├── index.html                         # 全部专题的分类入口
-├── README.md                          # 专题索引与新增规则
-└── topics/
-    ├── burgers-equation/
-    │   ├── index.html                 # Burgers 方程单文件交互页（离线）
-    │   ├── preview.png
-    │   ├── README.md
-    │   └── source/                    # 数学与结构验证脚本
-    ├── circle-drum/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # Bessel 内核与验证脚本
-    ├── damped-wave/
-    │   ├── index.html                 # 可离线打开的单文件交互页
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题范围与使用说明
-    │   └── source/                    # 可编辑网页、数值内核、图像和验证脚本
-    ├── first-order-characteristics/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # 特征线内核与验证脚本
-    ├── fisher-kpp/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # 行波与测速验证脚本
-    ├── fourier-series/
-    │   ├── index.html                 # 傅里叶级数单文件交互页（离线）
-    │   ├── preview.png
-    │   ├── README.md
-    │   └── source/                    # 数值验证脚本
-    ├── harmonic-functions/
-    │   ├── index.html                 # 带符号与图形注解的离线动态教材
-    │   ├── preview.png
-    │   ├── README.md
-    │   └── source/                    # 网页源码、构建与数学／浏览器验证
-    ├── heat-equation/
-    │   ├── index.html                 # 热方程单文件交互页（离线）
-    │   ├── preview.png
-    │   ├── README.md
-    │   └── source/                    # 数值验证脚本
-    ├── hopf-maximum-principle/
-    │   ├── index.html                 # 内嵌脚本与字体的离线单文件页
-    │   ├── preview.png                # 专题示意预览图
-    │   ├── README.md                  # 定理、交互参数与适用范围
-    │   └── source/                    # 可编辑网页、构建脚本与依赖许可证
-    ├── kdv-soliton/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # 孤子与守恒量验证脚本
-    ├── laplace-iterative/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # 谱半径与收敛验证脚本
-    ├── laplace-rectangles-cuboids/
-    │   ├── index.html                 # Strauss 6.1–6.2 单文件交互页；需联网加载库
-    │   ├── preview.png
-    │   ├── README.md
-    │   └── source/                    # 数学／结构验证与预览图生成脚本
-    ├── maxwell-euler/
-    │   ├── index.html                 # 内嵌 MathJax 的离线单文件页
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 方程、条件、数值方法与适用范围
-    │   └── source/                    # 可编辑项目、图像与验证脚本
-    ├── numerical-schemes/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # 放大因子与收敛验证脚本
-    ├── poisson-green/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # 格林函数与差分验证脚本
-    ├── power-series-radius/
-    │   ├── index.html                 # 水墨风格单文件页；需联网加载 MathJax 与字体
-    │   ├── preview.png
-    │   ├── README.md                  # 命题、证明思路、读图说明与适用范围
-    │   └── source/                    # 数值核对脚本
-    ├── turing-patterns/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # 色散关系与斑图验证脚本
-    ├── wave-dalembert/
-    │   ├── index.html                 # 波动方程 d'Alembert 单文件交互页（离线）
-    │   ├── preview.png
-    │   ├── README.md
-    │   └── source/                    # 数值验证脚本
-    ├── wave-huygens/
-    │   ├── index.html                 # 单文件交互页（离线）
-    │   ├── preview.png                # 专题预览图
-    │   ├── README.md                  # 专题说明
-    │   └── source/                    # Huygens 数值验证脚本
-    └── weak-solutions-sobolev/
-        ├── index.html                 # 单文件交互页（离线）
-        ├── preview.png                # 专题预览图
-        ├── README.md                  # 专题说明
-        └── source/                    # 有限元收敛与弱导数残差验证脚本
+├── index.html                          全部专题的分类入口（6 类 20 个专题）
+├── README.md / README.en.md            中英双语说明
+├── docs/assets/                        logo.svg 与首屏展示图 hero-preview.svg
+├── .github/workflows/
+│   └── verify-topic-math.yml           逐专题运行 source/verify.cjs
+└── topics/<slug>/                      每个专题一个目录，结构相同：
+    ├── index.html                      单文件交互页
+    ├── preview.png                     专题预览图
+    ├── README.md                       方程、条件、参数、方法与适用范围
+    └── source/                         数值内核、构建脚本与验证脚本
 ```
 
-## 今后新增专题
+当前 20 个专题目录：`damped-wave` · `maxwell-euler` · `wave-dalembert` · `circle-drum` · `first-order-characteristics` · `wave-huygens` · `heat-equation` · `fisher-kpp` · `laplace-rectangles-cuboids` · `harmonic-functions` · `hopf-maximum-principle` · `poisson-green` · `weak-solutions-sobolev` · `burgers-equation` · `kdv-soliton` · `turing-patterns` · `power-series-radius` · `fourier-series` · `numerical-schemes` · `laplace-iterative`
 
-1. 在 `topics/` 下建立简短、稳定、全小写的目录，例如 `topics/heat-equation/`。
-2. 将可独立打开的单文件网页放在该目录的 `index.html`；源码、图片和数据放在本专题的 `source/`，避免依赖其他专题的文件。若需联网加载外部库，在专题目录卡片和说明中明确标注。
-3. 在专题 `README.md` 写明方程、区域、初边值条件、交互参数、数值方法、适用范围和验证方式。区分精确结论、数值近似与教学示意。
-4. 在根目录 `index.html` 的相应分类加入专题卡片，同时更新上面的专题表和数量。
-5. 教学网页提供数学符号的中文注解、公式读法与成立条件；交互图解释点线颜色、坐标轴和单位，并随参数更新当前状态说明。关键说明直接可见，区分教学示意、数值近似与严格证明。
-
-阻尼波动方程专题已通过 18 项数值检查。重跑与重建命令见其 [源码说明](topics/damped-wave/source/README.md)。
-调和函数专题已通过 12 项独立数学检查与离线浏览器检查，见其 [源码说明](topics/harmonic-functions/source/README.md)。
-Strauss 6.1–6.2 专题已通过脚本语法、边界条件、四阶差分残差与页面结构检查，见其 [验证脚本](topics/laplace-rectangles-cuboids/source/verify.cjs)。
-Maxwell 与 Euler 专题已通过 47 项数值检查、重建及单文件结构检查，见其 [源码说明](topics/maxwell-euler/source/README.md)。
-幂级数同径专题已通过 27 项数值检查，见其 [验证脚本](topics/power-series-radius/source/verify.cjs)。
-热方程专题已通过 15 项数值检查，见其 [验证脚本](topics/heat-equation/source/verify.cjs)。
-波动方程 d'Alembert 专题已通过 12 项数值检查，见其 [验证脚本](topics/wave-dalembert/source/verify.cjs)。
-傅里叶级数专题已通过 13 项数值检查，见其 [验证脚本](topics/fourier-series/source/verify.cjs)。
-Burgers 方程专题已通过 22 项数学与结构检查，见其 [验证脚本](topics/burgers-equation/source/verify.cjs)。
-圆形鼓面专题已通过 22 项数学与结构检查，见其 [源码说明](topics/circle-drum/source/README.md)。
-一阶方程与特征线专题已通过 20 项数学与结构检查，见其 [源码说明](topics/first-order-characteristics/source/README.md)。
-Fisher–KPP专题已通过 28 项数学与结构检查，见其 [源码说明](topics/fisher-kpp/source/README.md)。
-Poisson 方程与格林函数专题已通过 36 项数学与结构检查，见其 [源码说明](topics/poisson-green/source/README.md)。
-数值稳定性与色散专题已通过 33 项数学与结构检查，见其 [源码说明](topics/numerical-schemes/source/README.md)。
-KdV 孤立子专题已通过 28 项数学与结构检查，见其 [源码说明](topics/kdv-soliton/source/README.md)。
-Turing 斑图专题已通过 37 项数学与结构检查，见其 [源码说明](topics/turing-patterns/source/README.md)。
-Laplace 迭代解法专题已通过 27 项数学与结构检查，见其 [源码说明](topics/laplace-iterative/source/README.md)。
-二维与三维波动 Huygens专题已通过 28 项数学与结构检查，见其 [源码说明](topics/wave-huygens/source/README.md)。
-弱解与 Sobolev 空间专题已通过 15 项数学与结构检查，见其 [源码说明](topics/weak-solutions-sobolev/source/README.md)。
+</details>

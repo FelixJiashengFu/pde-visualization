@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" role="img" aria-label="PDE Visualization：左侧是单文件离线专题页（傅里叶部分和与 Gibbs 超调），右侧是 6 类 20 个专题的目录、逐专题数值验证与 KdV 孤立子">
+  <title>PDE Visualization Hero Showcase</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14223a"/>
+      <stop offset="60%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#070c16"/>
+    </linearGradient>
+    <radialGradient id="glow-blue" cx="0.22" cy="0.14" r="0.6">
+      <stop offset="0%" stop-color="#67b7ff" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#67b7ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-mint" cx="0.88" cy="0.86" r="0.55">
+      <stop offset="0%" stop-color="#73e0c4" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#73e0c4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="canvas"><rect width="1160" height="660" rx="24"/></clipPath>
+    <clipPath id="left"><rect x="34" y="38" width="676" height="584" rx="16"/></clipPath>
+    <clipPath id="plot"><rect x="70" y="196" width="600" height="250"/></clipPath>
+    <filter id="shadow" x="-0.1" y="-0.1" width="1.2" height="1.3">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#02050b" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#canvas)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif">
+    <rect width="1160" height="660" fill="url(#bg)"/>
+    <rect width="1160" height="660" fill="url(#glow-blue)"/>
+    <rect width="1160" height="660" fill="url(#glow-mint)"/>
+
+    <!-- LEFT: single-file topic page -->
+    <g filter="url(#shadow)"><rect x="34" y="38" width="676" height="584" rx="16" fill="#121d2e"/></g>
+    <g clip-path="url(#left)">
+      <rect x="34" y="38" width="676" height="44" fill="#0f1828"/>
+      <line x1="34" y1="82" x2="710" y2="82" stroke="#2a3b52"/>
+      <circle cx="58" cy="60" r="5.5" fill="#d86858"/>
+      <circle cx="76" cy="60" r="5.5" fill="#dfb15b"/>
+      <circle cx="94" cy="60" r="5.5" fill="#69af7b"/>
+      <text x="116" y="64" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#a1b2c5">topics/fourier-series/index.html</text>
+      <rect x="532" y="48" width="160" height="24" rx="12" fill="#73e0c4" fill-opacity="0.12" stroke="#73e0c4" stroke-opacity="0.5"/>
+      <text x="612" y="64" text-anchor="middle" font-size="11.5" font-weight="600" fill="#73e0c4">离线单文件 · 验证 13/13 ✓</text>
+
+      <text x="58" y="114" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#67b7ff">分析工具 · 级数与收敛</text>
+      <text x="58" y="146" font-size="22" font-weight="700" fill="#eaf2fb">傅里叶级数：部分和与 Gibbs 现象</text>
+      <text x="58" y="174" font-size="13" fill="#a1b2c5">方波 sgn(sin x) 的正弦级数，取前 N = 12 个奇次项；间断点两侧的超调不随 N 消失</text>
+
+      <!-- plot -->
+      <rect x="70" y="196" width="600" height="250" fill="#0b1220" stroke="#2a3b52"/>
+      <g stroke="#1c2a40">
+        <line x1="70" y1="228.4" x2="670" y2="228.4"/>
+        <line x1="70" y1="413.6" x2="670" y2="413.6"/>
+        <line x1="370" y1="196" x2="370" y2="446"/>
+      </g>
+      <line x1="70" y1="321" x2="670" y2="321" stroke="#2a3b52"/>
+      <g clip-path="url(#plot)">
+        <path d="M70 413.6 L370 413.6 L370 228.4 L670 228.4" fill="none" stroke="#a1b2c5" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="6 5"/>
+        <path d="M70 321 L71 335.8 L72 350.2 L73 364.1 L74 377 L75 388.9 L76 399.4 L77 408.5 L78 415.9 L79 421.8 L80 426.1 L81 428.8 L82 430.1 L83 430.1 L84 429 L85 427 L86 424.4 L87 421.4 L88 418.2 L89 415 L90 412 L91 409.4 L92 407.3 L93 405.7 L94 404.8 L95 404.5 L96 404.8 L97 405.6 L98 406.9 L99 408.5 L100 410.3 L101 412.2 L102 414.1 L103 415.9 L104 417.4 L105 418.6 L106 419.4 L107 419.8 L108 419.8 L109 419.4 L110 418.7 L111 417.7 L112 416.4 L113 415.1 L114 413.7 L115 412.3 L116 411.1 L117 410.1 L118 409.4 L119 408.9 L120 408.7 L121 408.9 L122 409.3 L123 410 L124 410.9 L125 411.9 L126 413 L127 414.1 L128 415.2 L129 416.1 L130 416.8 L131 417.3 L132 417.6 L133 417.6 L134 417.3 L135 416.8 L136 416.2 L137 415.4 L138 414.5 L139 413.5 L140 412.6 L141 411.8 L142 411.1 L143 410.6 L144 410.2 L145 410.1 L146 410.2 L147 410.6 L148 411.1 L149 411.7 L150 412.5 L151 413.3 L152 414.1 L153 414.9 L154 415.5 L155 416.1 L156 416.5 L157 416.7 L158 416.7 L159 416.5 L160 416.1 L161 415.6 L162 414.9 L163 414.2 L164 413.5 L165 412.8 L166 412.1 L167 411.5 L168 411.1 L169 410.9 L170 410.8 L171 410.9 L172 411.1 L173 411.5 L174 412.1 L175 412.7 L176 413.4 L177 414 L178 414.7 L179 415.3 L180 415.7 L181 416.1 L182 416.2 L183 416.2 L184 416.1 L185 415.7 L186 415.3 L187 414.7 L188 414.1 L189 413.5 L190 412.8 L191 412.2 L192 411.7 L193 411.4 L194 411.1 L195 411.1 L196 411.1 L197 411.4 L198 411.7 L199 412.2 L200 412.8 L201 413.4 L202 414 L203 414.6 L204 415.2 L205 415.6 L206 415.9 L207 416 L208 416 L209 415.9 L210 415.6 L211 415.2 L212 414.6 L213 414.1 L214 413.4 L215 412.8 L216 412.3 L217 411.8 L218 411.4 L219 411.2 L220 411.1 L221 411.2 L222 411.4 L223 411.8 L224 412.3 L225 412.8 L226 413.4 L227 414.1 L228 414.6 L229 415.2 L230 415.6 L231 415.9 L232 416 L233 416 L234 415.9 L235 415.6 L236 415.2 L237 414.6 L238 414 L239 413.4 L240 412.8 L241 412.2 L242 411.7 L243 411.4 L244 411.1 L245 411.1 L246 411.1 L247 411.4 L248 411.7 L249 412.2 L250 412.8 L251 413.5 L252 414.1 L253 414.7 L254 415.3 L255 415.7 L256 416.1 L257 416.2 L258 416.2 L259 416.1 L260 415.7 L261 415.3 L262 414.7 L263 414 L264 413.4 L265 412.7 L266 412.1 L267 411.5 L268 411.1 L269 410.9 L270 410.8 L271 410.9 L272 411.1 L273 411.5 L274 412.1 L275 412.8 L276 413.5 L277 414.2 L278 414.9 L279 415.6 L280 416.1 L281 416.5 L282 416.7 L283 416.7 L284 416.5 L285 416.1 L286 415.5 L287 414.9 L288 414.1 L289 413.3 L290 412.5 L291 411.7 L292 411.1 L293 410.6 L294 410.2 L295 410.1 L296 410.2 L297 410.6 L298 411.1 L299 411.8 L300 412.6 L301 413.5 L302 414.5 L303 415.4 L304 416.2 L305 416.8 L306 417.3 L307 417.6 L308 417.6 L309 417.3 L310 416.8 L311 416.1 L312 415.2 L313 414.1 L314 413 L315 411.9 L316 410.9 L317 410 L318 409.3 L319 408.9 L320 408.7 L321 408.9 L322 409.4 L323 410.1 L324 411.1 L325 412.3 L326 413.7 L327 415.1 L328 416.4 L329 417.7 L330 418.7 L331 419.4 L332 419.8 L333 419.8 L334 419.4 L335 418.6 L336 417.4 L337 415.9 L338 414.1 L339 412.2 L340 410.3 L341 408.5 L342 406.9 L343 405.6 L344 404.8 L345 404.5 L346 404.8 L347 405.7 L348 407.3 L349 409.4 L350 412 L351 415 L352 418.2 L353 421.4 L354 424.4 L355 427 L356 429 L357 430.1 L358 430.1 L359 428.8 L360 426.1 L361 421.8 L362 415.9 L363 408.5 L364 399.4 L365 388.9 L366 377 L367 364.1 L368 350.2 L369 335.8 L370 321 L371 306.2 L372 291.8 L373 277.9 L374 265 L375 253.1 L376 242.6 L377 233.5 L378 226.1 L379 220.2 L380 215.9 L381 213.2 L382 211.9 L383 211.9 L384 213 L385 215 L386 217.6 L387 220.6 L388 223.8 L389 227 L390 230 L391 232.6 L392 234.7 L393 236.3 L394 237.2 L395 237.5 L396 237.2 L397 236.4 L398 235.1 L399 233.5 L400 231.7 L401 229.8 L402 227.9 L403 226.1 L404 224.6 L405 223.4 L406 222.6 L407 222.2 L408 222.2 L409 222.6 L410 223.3 L411 224.3 L412 225.6 L413 226.9 L414 228.3 L415 229.7 L416 230.9 L417 231.9 L418 232.6 L419 233.1 L420 233.3 L421 233.1 L422 232.7 L423 232 L424 231.1 L425 230.1 L426 229 L427 227.9 L428 226.8 L429 225.9 L430 225.2 L431 224.7 L432 224.4 L433 224.4 L434 224.7 L435 225.2 L436 225.8 L437 226.6 L438 227.5 L439 228.5 L440 229.4 L441 230.2 L442 230.9 L443 231.4 L444 231.8 L445 231.9 L446 231.8 L447 231.4 L448 230.9 L449 230.3 L450 229.5 L451 228.7 L452 227.9 L453 227.1 L454 226.5 L455 225.9 L456 225.5 L457 225.3 L458 225.3 L459 225.5 L460 225.9 L461 226.4 L462 227.1 L463 227.8 L464 228.5 L465 229.2 L466 229.9 L467 230.5 L468 230.9 L469 231.1 L470 231.2 L471 231.1 L472 230.9 L473 230.5 L474 229.9 L475 229.3 L476 228.6 L477 228 L478 227.3 L479 226.7 L480 226.3 L481 225.9 L482 225.8 L483 225.8 L484 225.9 L485 226.3 L486 226.7 L487 227.3 L488 227.9 L489 228.5 L490 229.2 L491 229.8 L492 230.3 L493 230.6 L494 230.9 L495 230.9 L496 230.9 L497 230.6 L498 230.3 L499 229.8 L500 229.2 L501 228.6 L502 228 L503 227.4 L504 226.8 L505 226.4 L506 226.1 L507 226 L508 226 L509 226.1 L510 226.4 L511 226.8 L512 227.4 L513 227.9 L514 228.6 L515 229.2 L516 229.7 L517 230.2 L518 230.6 L519 230.8 L520 230.9 L521 230.8 L522 230.6 L523 230.2 L524 229.7 L525 229.2 L526 228.6 L527 227.9 L528 227.4 L529 226.8 L530 226.4 L531 226.1 L532 226 L533 226 L534 226.1 L535 226.4 L536 226.8 L537 227.4 L538 228 L539 228.6 L540 229.2 L541 229.8 L542 230.3 L543 230.6 L544 230.9 L545 230.9 L546 230.9 L547 230.6 L548 230.3 L549 229.8 L550 229.2 L551 228.5 L552 227.9 L553 227.3 L554 226.7 L555 226.3 L556 225.9 L557 225.8 L558 225.8 L559 225.9 L560 226.3 L561 226.7 L562 227.3 L563 228 L564 228.6 L565 229.3 L566 229.9 L567 230.5 L568 230.9 L569 231.1 L570 231.2 L571 231.1 L572 230.9 L573 230.5 L574 229.9 L575 229.2 L576 228.5 L577 227.8 L578 227.1 L579 226.4 L580 225.9 L581 225.5 L582 225.3 L583 225.3 L584 225.5 L585 225.9 L586 226.5 L587 227.1 L588 227.9 L589 228.7 L590 229.5 L591 230.3 L592 230.9 L593 231.4 L594 231.8 L595 231.9 L596 231.8 L597 231.4 L598 230.9 L599 230.2 L600 229.4 L601 228.5 L602 227.5 L603 226.6 L604 225.8 L605 225.2 L606 224.7 L607 224.4 L608 224.4 L609 224.7 L610 225.2 L611 225.9 L612 226.8 L613 227.9 L614 229 L615 230.1 L616 231.1 L617 232 L618 232.7 L619 233.1 L620 233.3 L621 233.1 L622 232.6 L623 231.9 L624 230.9 L625 229.7 L626 228.3 L627 226.9 L628 225.6 L629 224.3 L630 223.3 L631 222.6 L632 222.2 L633 222.2 L634 222.6 L635 223.4 L636 224.6 L637 226.1 L638 227.9 L639 229.8 L640 231.7 L641 233.5 L642 235.1 L643 236.4 L644 237.2 L645 237.5 L646 237.2 L647 236.3 L648 234.7 L649 232.6 L650 230 L651 227 L652 223.8 L653 220.6 L654 217.6 L655 215 L656 213 L657 211.9 L658 211.9 L659 213.2 L660 215.9 L661 220.2 L662 226.1 L663 233.5 L664 242.6 L665 253.1 L666 265 L667 277.9 L668 291.8 L669 306.2 L670 321" fill="none" stroke="#f2c14e" stroke-width="2.6" stroke-linejoin="round"/>
+      </g>
+      <circle cx="382.5" cy="211.8" r="5" fill="#f28b5b"/>
+      <line x1="387.5" y1="216.8" x2="426.5" y2="255.8" stroke="#f28b5b" stroke-width="1.4"/>
+      <text x="430.5" y="261.8" font-size="12.5" font-weight="700" fill="#f28b5b">超调 ≈ 跳跃的 8.98%</text>
+      <text x="78" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#a1b2c5">S_N(x)  · 区间 [−π, π]</text>
+
+      <!-- coefficients -->
+      <text x="70" y="484" font-size="13" font-weight="700" fill="#eaf2fb">系数衰减 |bₙ| = 4/(πn)</text>
+      <text x="70" y="502" font-size="11.5" fill="#a1b2c5">偶数项为 0；1/n 衰减对应间断</text>
+      <rect x="82" y="525.4" width="9" height="58.6" rx="2" fill="#f2c14e"/>
+      <rect x="97" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="112" y="564.5" width="9" height="19.5" rx="2" fill="#f2c14e"/>
+      <rect x="127" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="142" y="572.3" width="9" height="11.7" rx="2" fill="#f2c14e"/>
+      <rect x="157" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="172" y="575.6" width="9" height="8.4" rx="2" fill="#f2c14e"/>
+      <rect x="187" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="202" y="577.5" width="9" height="6.5" rx="2" fill="#f2c14e"/>
+      <rect x="217" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="232" y="578.7" width="9" height="5.3" rx="2" fill="#f2c14e"/>
+      <rect x="247" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="262" y="579.5" width="9" height="4.5" rx="2" fill="#f2c14e"/>
+      <rect x="277" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="292" y="580.1" width="9" height="3.9" rx="2" fill="#f2c14e"/>
+      <rect x="307" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="322" y="580.6" width="9" height="3.4" rx="2" fill="#f2c14e"/>
+      <rect x="337" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="352" y="580.9" width="9" height="3.1" rx="2" fill="#f2c14e"/>
+      <rect x="367" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="382" y="581.2" width="9" height="2.8" rx="2" fill="#f2c14e"/>
+      <rect x="397" y="584" width="9" height="1.5" rx="2" fill="#2a3b52"/>
+      <rect x="412" y="581.5" width="9" height="2.5" rx="2" fill="#f2c14e"/>
+
+      <!-- slider + status -->
+      <text x="452" y="484" font-size="13" font-weight="700" fill="#eaf2fb">项数 N</text>
+      <rect x="452" y="500" width="218" height="6" rx="3" fill="#2a3b52"/>
+      <rect x="452" y="500" width="65.4" height="6" rx="3" fill="#67b7ff"/>
+      <circle cx="517.4" cy="503" r="9" fill="#eaf2fb" stroke="#67b7ff" stroke-width="3"/>
+      <text x="670" y="530" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#67b7ff">N = 12 / 40</text>
+      <rect x="452" y="542" width="218" height="54" rx="10" fill="#162338" stroke="#2a3b52"/>
+      <text x="464" y="563" font-size="11.5" fill="#cfdbe8">峰值 S_N = 1.1796 位于 x ≈ 0.131</text>
+      <text x="464" y="583" font-size="11.5" fill="#a1b2c5">N→∞ 时超调趋于 ≈ 8.95%</text>
+    </g>
+
+    <!-- RIGHT 1: catalog -->
+    <g filter="url(#shadow)"><rect x="750" y="38" width="376" height="276" rx="16" fill="#121d2e"/></g>
+    <text x="772" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#67b7ff">专题目录 · index.html</text>
+    <text x="772" y="102" font-size="20" font-weight="700" fill="#eaf2fb">20 个专题 · 6 个分类</text>
+    <line x1="772" y1="120" x2="1104" y2="120" stroke="#2a3b52"/>
+    <text x="772" y="150" font-size="12.5" fill="#cfdbe8">双曲型 · 波动与振动</text>
+      <rect x="944" y="139" width="132" height="14" rx="7" fill="#67b7ff" fill-opacity="0.85"/>
+      <text x="1084" y="150" font-size="12" font-weight="700" fill="#eaf2fb">6</text>
+      <text x="772" y="178" font-size="12.5" fill="#cfdbe8">抛物型 · 热与扩散</text>
+      <rect x="944" y="167" width="44" height="14" rx="7" fill="#f28b5b" fill-opacity="0.85"/>
+      <text x="996" y="178" font-size="12" font-weight="700" fill="#eaf2fb">2</text>
+      <text x="772" y="206" font-size="12.5" fill="#cfdbe8">椭圆型 · 势场与平衡</text>
+      <rect x="944" y="195" width="110" height="14" rx="7" fill="#73e0c4" fill-opacity="0.85"/>
+      <text x="1062" y="206" font-size="12" font-weight="700" fill="#eaf2fb">5</text>
+      <text x="772" y="234" font-size="12.5" fill="#cfdbe8">非线性与耦合</text>
+      <rect x="944" y="223" width="66" height="14" rx="7" fill="#c79bff" fill-opacity="0.85"/>
+      <text x="1018" y="234" font-size="12" font-weight="700" fill="#eaf2fb">3</text>
+      <text x="772" y="262" font-size="12.5" fill="#cfdbe8">分析工具 · 级数与收敛</text>
+      <rect x="944" y="251" width="44" height="14" rx="7" fill="#f2c14e" fill-opacity="0.85"/>
+      <text x="996" y="262" font-size="12" font-weight="700" fill="#eaf2fb">2</text>
+      <text x="772" y="290" font-size="12.5" fill="#cfdbe8">数值方法 · 稳定性与求解</text>
+      <rect x="944" y="279" width="44" height="14" rx="7" fill="#8fa8c4" fill-opacity="0.85"/>
+      <text x="996" y="290" font-size="12" font-weight="700" fill="#eaf2fb">2</text>
+
+    <!-- RIGHT 2: CI -->
+    <g filter="url(#shadow)"><rect x="750" y="334" width="376" height="150" rx="16" fill="#121d2e"/></g>
+    <text x="772" y="364" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#73e0c4">CI · verify-topic-math</text>
+    <text x="1104" y="364" text-anchor="end" font-size="11.5" font-weight="600" fill="#73e0c4">16 个脚本全部通过 ✓</text>
+    <text x="772" y="392" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#73e0c4">PASS</text>
+      <text x="812" y="392" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1b2c5">circle-drum</text>
+      <text x="1112" y="392" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#eaf2fb">22/22</text>
+      <text x="772" y="414" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#73e0c4">PASS</text>
+      <text x="812" y="414" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1b2c5">poisson-green</text>
+      <text x="1112" y="414" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#eaf2fb">36/36</text>
+      <text x="772" y="436" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#73e0c4">PASS</text>
+      <text x="812" y="436" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1b2c5">turing-patterns</text>
+      <text x="1112" y="436" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#eaf2fb">37/37</text>
+      <text x="772" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#73e0c4">PASS</text>
+      <text x="812" y="458" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1b2c5">weak-solutions-sobolev</text>
+      <text x="1112" y="458" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#eaf2fb">15/15</text>
+
+    <!-- RIGHT 3: KdV -->
+    <g filter="url(#shadow)"><rect x="750" y="504" width="376" height="118" rx="16" fill="#121d2e"/></g>
+    <text x="772" y="532" font-size="13" font-weight="700" fill="#eaf2fb">KdV 孤立子 u = (c/2) sech²(√c (x−ct)/2)</text>
+    <line x1="772" y1="604" x2="1104" y2="604" stroke="#2a3b52"/>
+    <path d="M772 603.9 L773.7 603.8 L775.3 603.8 L777 603.8 L778.6 603.8 L780.3 603.7 L782 603.7 L783.6 603.7 L785.3 603.6 L786.9 603.6 L788.6 603.6 L790.3 603.5 L791.9 603.5 L793.6 603.4 L795.2 603.3 L796.9 603.3 L798.6 603.2 L800.2 603.1 L801.9 603 L803.5 602.9 L805.2 602.7 L806.9 602.6 L808.5 602.4 L810.2 602.3 L811.8 602.1 L813.5 601.9 L815.2 601.7 L816.8 601.4 L818.5 601.1 L820.1 600.8 L821.8 600.5 L823.5 600.2 L825.1 599.8 L826.8 599.4 L828.4 598.9 L830.1 598.5 L831.8 598 L833.4 597.4 L835.1 596.9 L836.7 596.3 L838.4 595.7 L840.1 595.1 L841.7 594.4 L843.4 593.8 L845 593.2 L846.7 592.5 L848.4 591.9 L850 591.3 L851.7 590.8 L853.3 590.3 L855 589.8 L856.7 589.4 L858.3 589.1 L860 588.9 L861.6 588.8 L863.3 588.7 L865 588.8 L866.6 588.9 L868.3 589.1 L869.9 589.4 L871.6 589.8 L873.3 590.3 L874.9 590.8 L876.6 591.3 L878.2 591.9 L879.9 592.5 L881.6 593.2 L883.2 593.8 L884.9 594.4 L886.5 595.1 L888.2 595.7 L889.9 596.3 L891.5 596.9 L893.2 597.4 L894.8 598 L896.5 598.5 L898.2 598.9 L899.8 599.4 L901.5 599.8 L903.1 600.2 L904.8 600.5 L906.5 600.8 L908.1 601.1 L909.8 601.4 L911.4 601.7 L913.1 601.9 L914.8 602.1 L916.4 602.3 L918.1 602.4 L919.7 602.6 L921.4 602.7 L923.1 602.9 L924.7 603 L926.4 603.1 L928 603.2 L929.7 603.3 L931.4 603.3 L933 603.4 L934.7 603.5 L936.3 603.5 L938 603.6 L939.7 603.6 L941.3 603.6 L943 603.7 L944.6 603.7 L946.3 603.7 L948 603.8 L949.6 603.8 L951.3 603.8 L952.9 603.8 L954.6 603.9 L956.3 603.9 L957.9 603.9 L959.6 603.9 L961.2 603.9 L962.9 603.9 L964.6 603.9 L966.2 603.9 L967.9 603.9 L969.5 603.9 L971.2 604 L972.9 604 L974.5 604 L976.2 604 L977.8 604 L979.5 604 L981.2 604 L982.8 604 L984.5 604 L986.1 604 L987.8 604 L989.5 604 L991.1 604 L992.8 604 L994.4 604 L996.1 604 L997.8 604 L999.4 604 L1001.1 604 L1002.7 604 L1004.4 604 L1006.1 604 L1007.7 604 L1009.4 604 L1011 604 L1012.7 604 L1014.4 604 L1016 604 L1017.7 604 L1019.3 604 L1021 604 L1022.7 604 L1024.3 604 L1026 604 L1027.6 604 L1029.3 604 L1031 604 L1032.6 604 L1034.3 604 L1035.9 604 L1037.6 604 L1039.3 604 L1040.9 604 L1042.6 604 L1044.2 604 L1045.9 604 L1047.6 604 L1049.2 604 L1050.9 604 L1052.5 604 L1054.2 604 L1055.9 604 L1057.5 604 L1059.2 604 L1060.8 604 L1062.5 604 L1064.2 604 L1065.8 604 L1067.5 604 L1069.1 604 L1070.8 604 L1072.5 604 L1074.1 604 L1075.8 604 L1077.4 604 L1079.1 604 L1080.8 604 L1082.4 604 L1084.1 604 L1085.7 604 L1087.4 604 L1089.1 604 L1090.7 604 L1092.4 604 L1094 604 L1095.7 604 L1097.4 604 L1099 604 L1100.7 604 L1102.3 604 L1104 604" fill="none" stroke="#c79bff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M772 604 L773.7 604 L775.3 604 L777 604 L778.6 604 L780.3 604 L782 604 L783.6 604 L785.3 604 L786.9 604 L788.6 604 L790.3 604 L791.9 604 L793.6 604 L795.2 604 L796.9 604 L798.6 604 L800.2 604 L801.9 604 L803.5 604 L805.2 604 L806.9 604 L808.5 604 L810.2 604 L811.8 604 L813.5 604 L815.2 604 L816.8 604 L818.5 604 L820.1 604 L821.8 604 L823.5 604 L825.1 604 L826.8 604 L828.4 604 L830.1 604 L831.8 604 L833.4 604 L835.1 604 L836.7 604 L838.4 604 L840.1 604 L841.7 604 L843.4 604 L845 604 L846.7 604 L848.4 604 L850 604 L851.7 604 L853.3 604 L855 604 L856.7 604 L858.3 604 L860 604 L861.6 604 L863.3 604 L865 604 L866.6 604 L868.3 604 L869.9 604 L871.6 604 L873.3 604 L874.9 604 L876.6 604 L878.2 604 L879.9 604 L881.6 604 L883.2 604 L884.9 604 L886.5 604 L888.2 604 L889.9 604 L891.5 604 L893.2 604 L894.8 604 L896.5 604 L898.2 604 L899.8 604 L901.5 604 L903.1 604 L904.8 604 L906.5 604 L908.1 604 L909.8 604 L911.4 604 L913.1 604 L914.8 604 L916.4 604 L918.1 604 L919.7 604 L921.4 604 L923.1 604 L924.7 603.9 L926.4 603.9 L928 603.9 L929.7 603.9 L931.4 603.9 L933 603.9 L934.7 603.8 L936.3 603.8 L938 603.8 L939.7 603.7 L941.3 603.7 L943 603.6 L944.6 603.5 L946.3 603.4 L948 603.3 L949.6 603.1 L951.3 602.9 L952.9 602.7 L954.6 602.4 L956.3 602.1 L957.9 601.7 L959.6 601.3 L961.2 600.7 L962.9 600.1 L964.6 599.3 L966.2 598.4 L967.9 597.3 L969.5 596 L971.2 594.5 L972.9 592.8 L974.5 590.8 L976.2 588.5 L977.8 586 L979.5 583.2 L981.2 580.2 L982.8 577 L984.5 573.7 L986.1 570.3 L987.8 567.1 L989.5 564.2 L991.1 561.7 L992.8 559.8 L994.4 558.6 L996.1 558.2 L997.8 558.6 L999.4 559.8 L1001.1 561.7 L1002.7 564.2 L1004.4 567.1 L1006.1 570.3 L1007.7 573.7 L1009.4 577 L1011 580.2 L1012.7 583.2 L1014.4 586 L1016 588.5 L1017.7 590.8 L1019.3 592.8 L1021 594.5 L1022.7 596 L1024.3 597.3 L1026 598.4 L1027.6 599.3 L1029.3 600.1 L1031 600.7 L1032.6 601.3 L1034.3 601.7 L1035.9 602.1 L1037.6 602.4 L1039.3 602.7 L1040.9 602.9 L1042.6 603.1 L1044.2 603.3 L1045.9 603.4 L1047.6 603.5 L1049.2 603.6 L1050.9 603.7 L1052.5 603.7 L1054.2 603.8 L1055.9 603.8 L1057.5 603.8 L1059.2 603.9 L1060.8 603.9 L1062.5 603.9 L1064.2 603.9 L1065.8 603.9 L1067.5 603.9 L1069.1 604 L1070.8 604 L1072.5 604 L1074.1 604 L1075.8 604 L1077.4 604 L1079.1 604 L1080.8 604 L1082.4 604 L1084.1 604 L1085.7 604 L1087.4 604 L1089.1 604 L1090.7 604 L1092.4 604 L1094 604 L1095.7 604 L1097.4 604 L1099 604 L1100.7 604 L1102.3 604 L1104 604" fill="none" stroke="#c79bff" stroke-width="2.6"/>
+    <text x="1104" y="548" text-anchor="end" font-size="11" fill="#a1b2c5">越高越快、越窄</text>
+  </g>
+</svg>
