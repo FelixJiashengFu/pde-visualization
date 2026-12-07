@@ -101,7 +101,11 @@ writeFileSync(R('index.html'), page(localScript));
 const tex = rd('mathjax/tex-svg.js');
 const nClose = (tex.match(/<\/script/gi) || []).length;
 const safeTex = tex.replace(/<\/script/gi, '<\\/script');
-writeFileSync(R('../index.html'), page('<script id="MathJax-script">' + safeTex + '<\/script>'));
+// Apache-2.0 第 4 条要求随分发附上许可证副本：单文件页会被单独发送，所以把许可证全文写进内嵌脚本前的注释
+const mjNotice = '/*! MathJax 3.2.2 (es5/tex-svg.js), (c) The MathJax Consortium — bundled third-party library,\n' +
+  "    licensed under the Apache License, Version 2.0 (not covered by this repository's MIT license). Full license text:\n\n" +
+  rd('mathjax/LICENSE').replace(/\*\//g, '* /').trim() + '\n*/\n';
+writeFileSync(R('../index.html'), page('<script id="MathJax-script">' + mjNotice + safeTex + '<\/script>'));
 
 const kb = (p) => (statSync(R(p)).size / 1024).toFixed(0) + ' KB';
 console.log('body files : ' + BODY_FILES.length + '   js files: ' + JS_FILES.length + '   script-tag escapes in MathJax bundle: ' + nClose);

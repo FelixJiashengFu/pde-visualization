@@ -1164,9 +1164,13 @@ function updateStatus(){
     el.className = 'status';
     el.innerHTML = '✓ 条件满足：r* = ' + rs.toFixed(3) + ' &lt; ρ = ' + RHO +
       '，故 Δv &gt; 0 在整个环域 A 上成立（临界值 α &gt; ' + need.toFixed(1) + '）。';
+  }else if(Math.abs(rs - RHO) < 1e-12){
+    el.className = 'status';
+    el.innerHTML = '临界情形：r* = ρ = ' + RHO + '。Δv 只在内球面 r=ρ 上等于 0，在开环域 A 内仍为正；证明通常取 α &gt; ' +
+      need.toFixed(1) + '，让 Δv 在包含内球面的闭环域上也严格为正。';
   }else{
     el.className = 'status bad';
-    el.innerHTML = '✗ 条件不满足：r* = ' + rs.toFixed(3) + ' ≥ ρ = ' + RHO +
+    el.innerHTML = '✗ 条件不满足：r* = ' + rs.toFixed(3) + ' &gt; ρ = ' + RHO +
       '，环域靠近内边界的部分 Δv ≤ 0，需增大 α 至超过 ' + need.toFixed(1) + '。';
   }
 }

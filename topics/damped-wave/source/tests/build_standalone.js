@@ -19,7 +19,11 @@ html = html.replace(engTag, function () { return "<script>\n" + esc(engine) + "\
 // 2) MathJax 内联（只匹配那一个 script 标签，非贪婪到第一个 </script>）
 const mjRe = /<script src="mathjax\/tex-svg\.js"[\s\S]*?<\/script>/;
 if (!mjRe.test(html)) throw new Error("找不到 MathJax 标签");
-html = html.replace(mjRe, function () { return "<script>\n" + esc(mj) + "\n</script>"; });
+// Apache-2.0 第 4 条要求随分发附上许可证副本：单文件页会被单独发送，所以把许可证全文写进内嵌脚本前的注释
+const mjNotice = "/*! MathJax 3.2.2 (es5/tex-svg.js), (c) The MathJax Consortium — bundled third-party library,\n" +
+  "    licensed under the Apache License, Version 2.0 (not covered by this repository's MIT license). Full license text:\n\n" +
+  read("mathjax/LICENSE").replace(/\*\//g, "* /").trim() + "\n*/\n";
+html = html.replace(mjRe, function () { return "<script>\n" + mjNotice + esc(mj) + "\n</script>"; });
 
 // 3) 两张图内联为 data URI
 for (const f of ["figures/fig1_decay.png", "figures/fig2_stability.png"]) {

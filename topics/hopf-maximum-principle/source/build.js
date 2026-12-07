@@ -22,9 +22,15 @@ function replaceOne(before, after) {
 }
 
 replaceOne('<link rel="stylesheet" href="vendor/katex.min.css">', `<style>\n${css}\n</style>`);
+// MIT 许可证要求在"所有副本"中保留版权与许可声明；单文件页会被单独分发，所以把许可证全文写进内嵌脚本前的注释。
+const notice = (title, file) => `/*! ${title}\n${read(file).replace(/\*\//g, '* /').trim()}\n*/\n`;
+const notices = {
+  'three.min.js': notice('three.js r128 — bundled third-party library, MIT License (vendor/THREE-LICENSE.txt):', 'vendor/THREE-LICENSE.txt'),
+  'katex.min.js': notice('KaTeX 0.16.9 (katex.min.js, auto-render.min.js, katex.min.css and fonts) — bundled third-party library, MIT License (vendor/KATEX-LICENSE.txt):', 'vendor/KATEX-LICENSE.txt'),
+};
 for (const name of ['three.min.js', 'katex.min.js', 'auto-render.min.js']) {
   const js = read(`vendor/${name}`).replace(/<\/script/gi, '<\\/script');
-  replaceOne(`<script src="vendor/${name}"></script>`, `<script>\n${js}\n</script>`);
+  replaceOne(`<script src="vendor/${name}"></script>`, `<script>\n${notices[name] || ''}${js}\n</script>`);
 }
 
 const unresolved = html.match(/\b(?:src|href)="vendor\/|url\(fonts\//i);
