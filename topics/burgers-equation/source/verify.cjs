@@ -164,6 +164,45 @@ check('专题已接入根目录与总 README', () => {
   const cards = (root.match(/<article class="card"/g) || []).length;
   assert.equal(cards, declared, '根目录卡片数与 README 收录数不一致');
 });
+check('README（中英）、根目录与首屏图里写死的专题数、分类数和离线数彼此一致', () => {
+  const repo = path.resolve(topicDir, '../..');
+  const read = (p) => fs.readFileSync(path.join(repo, p), 'utf8');
+  const root = read('index.html'), zh = read('README.md'), en = read('README.en.md'), hero = read('docs/assets/hero-preview.svg');
+  const n = (root.match(/<article class="card"/g) || []).length;
+  const all = (text, re) => [...text.matchAll(re)].map((m) => Number(m[1]));
+  // 1) 总数：所有 "N 个专题" / "N topics" / 徽章数字 / 首页静态计数
+  const totals = [
+    ...all(zh, /(\d+)\s*\**\s*个专题/g), ...all(en, /(\d+)\s*\**\s*topics\b/g), ...all(hero, /(\d+)\s*个专题/g),
+    ...all(zh, /badge\/%E4%B8%93%E9%A2%98-(\d+)-/g), ...all(en, /badge\/topics-(\d+)-/g),
+    ...all(root, /id="topic-count">(\d+)</g),
+  ];
+  assert(totals.length >= 12, '找到的总数声明太少：' + totals.length);
+  totals.forEach((v) => assert.equal(v, n, '某处写的专题总数为 ' + v + '，实际卡片数 ' + n));
+  // 2) 分类：根目录 6 个分类的卡片数 = README 分类小标题里的数字 = 该小节表格行数 = 首页静态分组计数
+  const ids = ['hyperbolic', 'parabolic', 'elliptic', 'nonlinear', 'analysis', 'numerical'];
+  const bounds = ids.map((id) => root.indexOf(`id="${id}"`)).concat(root.indexOf('id="no-results"'));
+  const perCat = ids.map((_, i) => (root.slice(bounds[i], bounds[i + 1]).match(/<article class="card"/g) || []).length);
+  const staticCat = ids.map((_, i) => Number((root.slice(bounds[i], bounds[i + 1]).match(/class="group-count">(\d+) 个专题/) || [])[1]));
+  assert.deepEqual(staticCat, perCat, '首页静态分组计数与卡片数不一致');
+  for (const [text, re] of [[zh, /^### .*（(\d+)）\s*$/gm], [en, /^### .*\((\d+)\)\s*$/gm]]) {
+    const heads = [...text.matchAll(re)];
+    assert.deepEqual(heads.map((m) => Number(m[1])), perCat, 'README 分类小标题的数字与首页分类卡片数不一致');
+    heads.forEach((m, i) => {
+      const end = i + 1 < heads.length ? heads[i + 1].index : text.indexOf('\n---', m.index);
+      const rows = (text.slice(m.index, end).match(/^\|.*\]\(topics\/[a-z0-9-]+\/README\.md\)/gm) || []).length;
+      assert.equal(rows, perCat[i], '"' + m[0].trim() + '" 小节的表格行数为 ' + rows);
+    });
+  }
+  const svgCats = all(hero, /<text[^>]*font-weight="700"[^>]*>(\d+)<\/text>/g);
+  assert.deepEqual(svgCats, perCat, '首屏图里各分类的数字与首页不一致');
+  // 3) 离线数：徽章 "离线可用 a / b" 中 b = 总数，a = 总数 − 总表里标 🌐 的专题数
+  const online = (zh.match(/^\|.*🌐.*\]\(topics\//gm) || []).length;
+  for (const [text, re] of [[zh, /%E7%A6%BB%E7%BA%BF%E5%8F%AF%E7%94%A8-(\d+)%20%2F%20(\d+)-/], [en, /badge\/offline-(\d+)%20%2F%20(\d+)-/]]) {
+    const m = text.match(re);
+    assert(m, '缺少离线徽章');
+    assert.deepEqual([Number(m[1]), Number(m[2])], [n - online, n], '离线徽章与 🌐 标注不一致');
+  }
+});
 
 const failed = results.length - passed;
 console.log(`\n${passed} 项通过，${failed} 项失败`);

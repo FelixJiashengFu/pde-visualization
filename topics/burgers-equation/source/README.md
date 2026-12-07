@@ -3,7 +3,7 @@
 `../index.html` 本身就是可编辑源码（单文件，无构建步骤）。其中 `<script id="core">` 是不依赖 DOM 的数学内核 `BurgersCore`，页面交互代码在其后的 `<script>` 中。
 
 ```bash
-node source/verify.cjs   # 从 index.html 抽取 BurgersCore，运行 22 项数学与结构检查
+node source/verify.cjs   # 从 index.html 抽取 BurgersCore，运行 23 项数学、结构与全库目录一致性检查
 ```
 
 本地浏览器检查可用任意静态服务器，例如：
