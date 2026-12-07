@@ -192,3 +192,5 @@ const sampleOnGrid = (sim) => { const u = new Float64Array(grid.length); for (le
 
 console.log("\n" + out.filter((o) => !o.pass).length + " 项失败 / 共 " + out.length + " 项");
 fs.writeFileSync(path.join(__dirname, "report.json"), JSON.stringify(out, null, 2));
+// 有任何一项失败都以非零退出码结束，供 ../verify.cjs 与 CI 判定
+process.exitCode = out.some((o) => !o.pass) ? 1 : 0;

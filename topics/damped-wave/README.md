@@ -8,4 +8,4 @@
 - [查看可编辑源码与数学说明](source/README.md)：包含 `engine.js`、原始网页、图片、Python 作图和数值验证。
 - [返回 PDE 专题目录](../../index.html)。
 
-数值内核提供模态解析传播子和二阶显式有限差分两种方法；`node tests/check.js` 在 `source/` 目录下完成 18 项检查。页面注明了源项求积、差分插值与古典解假设的限制。
+数值内核提供模态解析传播子和二阶显式有限差分两种方法；`node tests/check.js` 在 `source/` 目录下完成 18 项检查；CI 运行的 `node source/verify.cjs` 在此基础上再检查单文件结构、内嵌 MathJax 的许可证全文与目录登记，共 23 项。页面注明了源项求积、差分插值与古典解假设的限制。

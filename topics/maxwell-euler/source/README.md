@@ -78,3 +78,7 @@
 * 单位制：**SI**（常数取 CODATA-2018）；页内同时给出高斯单位制的对照表
 * Sod 参考值：E. F. Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics
 * 方程编号 (M1)–(M4)、(13.6)–(13.11) 为本篇自编，便于引用；教材编号请以原书为准
+
+## CI 入口
+
+`node verify.cjs` 直接调用 `physics.js` 的 `runChecks()`（与页面"数值自检"表格同一套 47 项检查，不改写 `tests/report.json`），再运行 `tests/standalone_check.js` 检查单文件构建，并确认内嵌 MathJax 前附有 Apache-2.0 许可证全文、根目录已登记，共 51 项。`build.mjs` 重新打包时会自动写入许可证全文。

@@ -20,4 +20,4 @@ Euler 部分讨论质量、动量和能量守恒及理想气体状态方程，�
 
 ## 重建与验证
 
-在 `source/` 执行 `node build.mjs` 可重建源码页与上层离线单文件入口。执行 `node tests/check.js` 进行 47 项数值检验，`node tests/standalone_check.js` 检查离线入口的脚本和 17 个实验结构。本次收录时，这些命令均通过；未运行原项目的无头浏览器渲染检查。
+在 `source/` 执行 `node build.mjs` 可重建源码页与上层离线单文件入口。执行 `node tests/check.js` 进行 47 项数值检验，`node tests/standalone_check.js` 检查离线入口的脚本和 17 个实验结构。本次收录时，这些命令均通过；未运行原项目的无头浏览器渲染检查。CI 运行的 `node source/verify.cjs` 把这两项与内嵌 MathJax 的许可证全文、目录登记合在一起，共 51 项。

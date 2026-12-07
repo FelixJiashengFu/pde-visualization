@@ -32,3 +32,7 @@ node tests/browser.cjs
 ## 参考
 
 教材参考 Walter A. Strauss，*Partial Differential Equations: An Introduction*，第二版，6.3 与 7.1；网页末尾保留了教材与大学课程讲义链接。所有中文讲解、图形和交互代码为本专题的重新编写。
+
+## CI 入口
+
+`node verify.cjs` 运行 `tests/math.cjs` 的 12 项数学检查，再检查单文件页面没有外部资源、根目录已登记，共 15 项。`tests/browser.cjs` 需要 Playwright 与浏览器，CI 不运行，结果保存在 `tests/browser-results.json`。
