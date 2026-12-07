@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<meta name="description" content="半直线与带源的热方程交互可视化：用奇延拓、偶延拓解 Dirichlet 与 Neumann 端点问题，用 Duhamel 原理把热源切成薄片叠加，并与 Crank–Nicolson 差分解逐点对拍。">
+<title>半直线与带源的扩散｜反射法 · Duhamel 原理</title>
+<style>
+:root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 15% -12%,#25365b 0,transparent 34%),radial-gradient(circle at 90% 4%,#1b1741 0,transparent 28%),var(--bg);color:var(--text);font:16px/1.62 system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));margin:auto}.hero{padding:34px 0 22px}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;font-size:.76rem;text-transform:uppercase}.hero h1{font-size:clamp(1.8rem,3.8vw,2.75rem);line-height:1.14;letter-spacing:-.035em;margin:9px 0}.hero p{max-width:880px;color:var(--soft);font-size:1.03rem;margin:0}.hero .sub{margin-top:9px;color:var(--muted);font-size:.9rem}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.nav a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#121c34;color:var(--soft);font-size:.85rem}.nav a:hover{border-color:var(--cyan)}
+main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}h3{font-size:1.1rem}.section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}.card h3{margin:0 0 10px}.card p{margin:8px 0;color:var(--soft)}.tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}.conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
+.eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}.eq .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px}.eq .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}.eq .frac>span{font-size:.88em;line-height:1.25}.eq .big{font-size:1.5em;vertical-align:-.12em}.symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 230px}.control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}.control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}.control input:focus-visible,.control select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.control input:disabled{opacity:.45;cursor:not-allowed}.control.range{flex:2 1 180px}.control.range input{padding:0;border:0;background:transparent;height:42px;accent-color:var(--violet)}button{font:inherit;min-height:42px;border:1px solid #cc9b27;background:#dcae3d;color:#101526;border-radius:9px;padding:7px 15px;font-weight:800;cursor:pointer}button:hover{background:#f2c757}button.ghost{background:#111b34;color:var(--soft);border-color:#52647f}button.ghost:hover{border-color:var(--gold);background:#16223f}.btns{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:.8rem;color:var(--muted);width:100%;margin:-2px 0 0}
+.viz-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.viz-card{padding:15px 15px 12px;min-width:0}.viz-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 10px;flex-wrap:wrap}.viz-title h3{margin:0;font-size:1rem}.viz-title span{font-size:.8rem;color:var(--muted)}canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);border-radius:12px;border:1px solid #263958;touch-action:none}canvas.plot.tall{height:408px}canvas.plot.mini{height:196px}canvas.plot.short{height:294px}.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 3px 2px;color:var(--soft);font-size:.82rem}.swatch{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px}.swatch.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}.swatch.box{height:11px;width:11px;vertical-align:-1px}.swatch.ring{height:11px;width:11px;vertical-align:-1px;background:transparent!important;border:1.5px dashed currentColor;border-radius:50%}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}.metric{background:#101a31;border:1px solid #263955;padding:10px 13px;border-radius:12px;min-width:0}.metric .metric-label{display:block;color:var(--muted);font-size:.76rem}.metric strong{display:block;font-size:1.02rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}.status.warn{border-color:#8b3a55;background:#2a1224}.caption{font-size:.86rem;color:var(--muted);margin:12px 3px 0}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.step{padding:19px}.step-num{display:inline-flex;justify-content:center;align-items:center;width:28px;height:28px;border-radius:50%;background:#2b2350;color:#d2c2ff;font-size:.83rem;font-weight:800;margin-right:8px}.step h3{display:inline;font-size:1.03rem}.step p{color:var(--soft);margin:8px 0 0}.table-wrap{overflow-x:auto;border:1px solid rgba(131,155,197,.25);border-radius:13px;background:#121c34}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:10px 13px;border-bottom:1px solid #2b3b58;vertical-align:top}th{font-size:.83rem;color:#b9ceef;background:#17253e}td{font-size:.88rem;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child{font-family:"Cambria Math","Times New Roman",serif;font-size:1rem;color:var(--text);white-space:nowrap}.limit-list{padding-left:20px;color:var(--soft)}.limit-list li{margin:7px 0}.footer{color:var(--muted);font-size:.82rem;border-top:1px solid #2a3852;padding:24px 0 40px}.footer p{margin:5px 0}
+.grid2>*,.grid3>*,.steps>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
+.barplot{display:block;width:100%;height:230px;background:var(--canvas);border-radius:12px;border:1px solid #263958}
+@media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.tall{height:330px}canvas.plot.mini{height:190px}canvas.plot.short{height:250px}.hero{padding:34px 0 20px}}
+.map-wrap{position:relative}.bc-note{font-size:.8rem;color:var(--muted)}select:disabled{opacity:.45;cursor:not-allowed}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <div class="eyebrow">Half-line &amp; sources · 抛物型 · 热与扩散</div>
+  <h1>半直线与带源的扩散：<br>镜子里的热源，一片片叠起来的热</h1>
+  <p>热核 S(x,t) 只会解"整条直线、没有热源"的热方程。可实际问题常常有一个端点（杆的一端接冰水，或者包着绝热层），还有一直在加热的热源。本页用两个经典技巧把这两种情形都还原成热核：<b>反射法</b>在端点外面放一个"镜像"初温，让端点条件自动成立；<b>Duhamel 原理</b>把持续的热源切成一片片薄片，每一片都当作新的初值交给热核，再把结果叠起来。</p>
+  <p class="sub">全部图形在浏览器内实时计算；本页不依赖外部库，可离线打开。取扩散系数 k=1（一般的 k 只需把 t 换成 kt）。内容对应 Strauss《Partial Differential Equations: An Introduction》3.1 与 3.3 节。</p>
+  <nav class="nav" aria-label="页内导航">
+    <a href="#reflection">思路一 · 反射法</a><a href="#exp1">实验一 · 端点处的镜子</a><a href="#duhamel">思路二 · Duhamel 原理</a><a href="#exp2">实验二 · 把热源切成薄片</a><a href="#exp3">实验三 · 与差分解对拍</a><a href="#symbols">符号表</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
+  </nav>
+</header>
+<main class="wrap">
+
+<section id="reflection">
+  <div class="section-kicker">Method of reflection</div>
+  <h2>思路一：在端点外面放一面镜子</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Dirichlet 端点：奇延拓</h3>
+      <p>问题是 x&gt;0 上的 u<sub>t</sub>=ku<sub>xx</sub>，端点温度固定 u(0,t)=0，初温 φ(x)。把 φ 按<b>奇函数</b>延拓到 x&lt;0：φ<sub>odd</sub>(−x)=−φ(x)。整条直线上的解还是奇函数（方程和热核都关于 x↦−x 对称），奇函数在 0 处必为 0，端点条件就自动满足了。</p>
+      <div class="eq"><i>u</i>(<i>x,t</i>) = ∫<sub>0</sub><sup>∞</sup> [<i>S</i>(<i>x</i>−<i>y,t</i>) − <i>S</i>(<i>x</i>+<i>y,t</i>)] <i>φ</i>(<i>y</i>) d<i>y</i></div>
+      <p class="symbol-note"><b>读法：</b>S(x−y,t) 是 y 处那份热直接传到 x 的权重；S(x+y,t) 是它在镜子里的像（位于 −y，符号相反）传到 x 的权重。两项之差就是"真热源 + 负的像源"。</p>
+    </div>
+    <div class="card">
+      <h3>Neumann 端点：偶延拓</h3>
+      <p>若端点绝热，条件是 u<sub>x</sub>(0,t)=0（没有热流穿过端点）。这时把 φ 按<b>偶函数</b>延拓：φ<sub>even</sub>(−x)=φ(x)。偶函数的导数是奇函数，在 0 处为 0，绝热条件同样自动成立；像源与真热源同号，热量被"反射"回来，一点也不会流失。</p>
+      <div class="eq"><i>u</i>(<i>x,t</i>) = ∫<sub>0</sub><sup>∞</sup> [<i>S</i>(<i>x</i>−<i>y,t</i>) + <i>S</i>(<i>x</i>+<i>y,t</i>)] <i>φ</i>(<i>y</i>) d<i>y</i></div>
+      <p class="symbol-note"><b>热核：</b>S(z,t)=e<sup>−z²/(4kt)</sup>/√(4πkt)，即方差 2kt 的高斯分布密度。初温取方块 φ=1<sub>[a,b]</sub> 时，积分有误差函数闭式 ½[erf((x−a)/√(4kt)) − erf((x−b)/√(4kt))]。</p>
+    </div>
+  </div>
+  <div class="conclusion"><strong>一句话：</strong>端点条件 = 对称性。要 u(0,t)=0 就让初值关于 0 反对称，要 u<sub>x</sub>(0,t)=0 就让它对称；热方程保持对称性，所以端点条件在所有时刻都成立。</div>
+</section>
+
+<section id="exp1">
+  <div class="section-kicker">Experiment 1</div>
+  <h2>实验一：端点处的镜子</h2>
+  <div class="card">
+    <p>左半边（x&lt;0）是"镜子里的世界"，只为了写出公式而存在；物理上只有 x&gt;0 这一段杆。粉色虚线是镜像初温：Dirichlet 时与真初温反号，Neumann 时同号。金色实线是延拓后整条直线上的热核解，它在 x&gt;0 上就是半直线问题的解；蓝色细线是"假如没有端点"的对照解。</p>
+    <div class="controls">
+      <div class="control sel"><label for="r-bc">端点条件</label>
+        <select id="r-bc"><option value="dirichlet">Dirichlet：u(0,t)=0（接冰水）</option><option value="neumann">Neumann：uₓ(0,t)=0（绝热）</option></select>
+      </div>
+      <div class="control sel"><label for="r-kind">初始温度 φ</label>
+        <select id="r-kind"><option value="box">方块：φ=1 在 [d, d+1]</option><option value="gauss">高斯：中心 d+0.5，σ=0.25</option></select>
+      </div>
+      <div class="control range"><label for="r-d">离端点的距离 d <output id="r-d-out">0.50</output></label>
+        <input id="r-d" type="range" min="0" max="3" step="0.05" value="0.5">
+      </div>
+      <div class="control range"><label for="r-t">时间 t <output id="r-t-out">0.250</output></label>
+        <input id="r-t" type="range" min="0" max="1" step="0.005" value="0.25">
+      </div>
+      <p class="hint">时间滑块是平方刻度：t = 4s²，s 为滑块位置，便于同时看清早期和后期。</p>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>温度剖面 u(x,t)</h3><span>横轴 x（−6 到 8，无量纲长度），纵轴温度</span></div>
+        <canvas id="r-prof" class="plot tall" role="img" aria-label="半直线热方程的温度剖面，左半边为镜像世界"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:#fbbf24"></i>延拓问题的解（x&gt;0 部分即所求）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>真初温 φ</span><span style="color:#ec4899"><i class="swatch dash"></i>镜像初温</span><span><i class="swatch" style="background:#77a6ff"></i>没有端点时的对照解</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>杆里剩下的热量 Q(t)/Q(0)</h3><span>横轴 log₁₀ t，Q(t)=∫₀^∞ u dx</span></div>
+        <canvas id="r-heat" class="plot tall" role="img" aria-label="半直线上热量随时间变化的曲线"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:#2dd4bf"></i>Dirichlet</span><span><i class="swatch" style="background:#a78bfa"></i>Neumann</span><span style="color:#8ea3c0"><i class="swatch dash"></i>Dirichlet 大时间渐近 M₁/(Q(0)√(πt))</span><span><i class="swatch box" style="background:#fbbf24"></i>当前时刻</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">端点温度 u(0,t)</span><strong id="r-u0">–</strong></div>
+      <div class="metric"><span class="metric-label">端点梯度 uₓ(0,t)</span><strong id="r-ux0">–</strong></div>
+      <div class="metric"><span class="metric-label">剩余热量 Q(t)/Q(0)</span><strong id="r-q">–</strong></div>
+      <div class="metric"><span class="metric-label">从端点流走的速率 −dQ/dt</span><strong id="r-flux">–</strong></div>
+    </div>
+    <div class="status" id="r-status" aria-live="polite">–</div>
+    <p class="caption">Dirichlet 端点像一个无限大的冰水池：热量从端点流走，流走速率恰好是 uₓ(0,t)（由 dQ/dt = ∫u<sub>t</sub> = [u<sub>x</sub>]<sub>0</sub><sup>∞</sup> = −u<sub>x</sub>(0,t) 得到）。大时间时 Q(t) ≈ M₁/√(πt)，M₁=∫yφ(y)dy 是初温对端点的"力矩"——离端点越远的热，越晚才流走。Neumann 端点则把热量全部反射回来，Q(t) 恒等于 Q(0)。</p>
+  </div>
+</section>
+
+<section id="duhamel">
+  <div class="section-kicker">Duhamel's principle</div>
+  <h2>思路二：把持续的热源切成一片片薄片</h2>
+  <div class="card">
+    <div class="steps">
+      <div class="step card"><span class="step-num">1</span><h3>问题</h3><p>整条直线上 u<sub>t</sub> = ku<sub>xx</sub> + f(x,t)，初温 u(x,0)=0。f 是单位时间、单位长度注入的热量（热源密度）。</p></div>
+      <div class="step card"><span class="step-num">2</span><h3>切片</h3><p>把时间轴 [0,t] 切成薄片 [s, s+ds]。在这段很短的时间里，热源一共注入 f(y,s)ds 的热——可以把它看成在时刻 s 突然出现的一份<b>初温</b>。</p></div>
+      <div class="step card"><span class="step-num">3</span><h3>每一片交给热核</h3><p>从时刻 s 到 t，这份初温只做纯扩散，经过的时间是 t−s，所以它在时刻 t 贡献 ∫S(x−y, t−s) f(y,s) dy · ds。</p></div>
+      <div class="step card"><span class="step-num">4</span><h3>叠加</h3><p>方程是线性的，所有薄片的贡献直接相加；令 ds→0 就得到 Duhamel 公式。有初温 φ 时再加上热核解 S*φ 即可。</p></div>
+    </div>
+    <div class="eq"><i>u</i>(<i>x,t</i>) = ∫<sub>0</sub><sup><i>t</i></sup> ∫<sub>−∞</sub><sup>∞</sup> <i>S</i>(<i>x</i>−<i>y</i>, <i>t</i>−<i>s</i>) <i>f</i>(<i>y,s</i>) d<i>y</i> d<i>s</i></div>
+    <p class="symbol-note"><b>和 ODE 的类比：</b>u' = Au + f(t) 的解是 u(t) = ∫<sub>0</sub><sup>t</sup> e<sup>(t−s)A</sup>f(s) ds；这里"e<sup>(t−s)A</sup>"换成了热方程的解算子"与 S(·, t−s) 做卷积"。<b>两种技巧可以叠用：</b>半直线上带源的问题，把公式里的 S(x−y,t−s) 换成反射后的 S(x−y,t−s) ∓ S(x+y,t−s)，y 只在 (0,∞) 上积分。</p>
+  </div>
+</section>
+
+<section id="exp2">
+  <div class="section-kicker">Experiment 2</div>
+  <h2>实验二：把热源切成薄片，再叠起来</h2>
+  <div class="card">
+    <p>热源取高斯形状 f(x,t) = A·e<sup>−(x−x<sub>s</sub>−vt)²/(2σ²)</sup>（A=1，σ=0.3，起点 x<sub>s</sub>=0），可以开一段时间后关掉，也可以以速度 v 移动（像一把移动的焊枪）。每一片对 x 的积分有高斯闭式，只剩对 s 的一维积分，用复合 Simpson 公式计算。</p>
+    <div class="controls">
+      <div class="control range"><label for="d-t">时间 t <output id="d-t-out">2.00</output></label>
+        <input id="d-t" type="range" min="0.05" max="8" step="0.05" value="2">
+      </div>
+      <div class="control range"><label for="d-on">热源开启时长 τ <output id="d-on-out">8.0</output></label>
+        <input id="d-on" type="range" min="0.25" max="8" step="0.25" value="8">
+      </div>
+      <div class="control range"><label for="d-v">热源速度 v <output id="d-v-out">0.0</output></label>
+        <input id="d-v" type="range" min="-1" max="1" step="0.1" value="0">
+      </div>
+      <div class="control range"><label for="d-m">薄片数 M <output id="d-m-out">6</output></label>
+        <input id="d-m" type="range" min="1" max="40" step="1" value="6">
+      </div>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>每一片的贡献叠成 u(x,t)</h3><span>横轴 x（−10 到 10），纵轴温度</span></div>
+        <canvas id="d-prof" class="plot tall" role="img" aria-label="Duhamel 薄片贡献逐层叠加的温度剖面"></canvas>
+        <div class="legend"><span><i class="swatch box" style="background:#2dd4bf"></i>较早的薄片（扩散得更宽）</span><span><i class="swatch box" style="background:#ec4899"></i>较晚的薄片（还很窄）</span><span><i class="swatch" style="background:#fbbf24"></i>Duhamel 积分（精确到 10⁻⁹）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>当前热源形状 f(x,t)</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>时空图 u(x,s)，0 ≤ s ≤ t</h3><span>横轴 x，纵轴时间向上；橙热蓝冷</span></div>
+        <canvas id="d-map" class="plot tall" role="img" aria-label="带源热方程解的时空热图"></canvas>
+        <div class="legend"><span style="color:#ffffff"><i class="swatch dash"></i>热源中心的轨迹（开启期间）</span><span><i class="swatch" style="background:#fbbf24"></i>当前时刻 t</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">总热量 ∫u dx</span><strong id="d-mass">–</strong></div>
+      <div class="metric"><span class="metric-label">已注入热量 Aσ√(2π)·min(t,τ)</span><strong id="d-input">–</strong></div>
+      <div class="metric"><span class="metric-label">M 片中点和的最大误差</span><strong id="d-err">–</strong></div>
+      <div class="metric"><span class="metric-label">峰值温度 max u</span><strong id="d-peak">–</strong></div>
+    </div>
+    <div class="status" id="d-status" aria-live="polite">–</div>
+    <p class="caption">每一层彩色带是一片薄片的贡献：越早注入的热扩散得越久，所以越宽越矮。中点和的误差随 M 增大而下降：最后一片还很窄，变化的时间尺度约为 σ²/2≈0.045，只有当片宽 Δs 远小于它时，误差才进入中点公式的 1/M² 规律。热源不动且一直开着时，热源中心的温度有闭式 u(x<sub>s</sub>,t) = Aσ(√(σ²+2t) − σ)，按 √t 无限增长：一维杆里热量向两边散开的速度跟不上注入，永远到不了稳态。</p>
+  </div>
+</section>
+
+<section id="exp3">
+  <div class="section-kicker">Experiment 3</div>
+  <h2>实验三：两种技巧叠用，再与 Crank–Nicolson 差分解对拍</h2>
+  <div class="card">
+    <p>半直线 x&gt;0 上同时有端点条件、初温 φ（高斯，中心 2，σ=0.4）和一个不动的热源（高斯，中心 1.5，σ=0.3，A=1，一直开着）。"精确解"由反射法 + Duhamel 公式给出：每一片的空间积分是截断高斯的闭式（含误差函数），时间积分用 4000 段 Simpson。差分解用 Crank–Nicolson 格式，在 [0, 14] 上取步长 h，时间步 Δt = h，远端取 u(14,t)=0（那里的真解小于 10⁻⁷）。</p>
+    <div class="controls">
+      <div class="control sel"><label for="c-bc">端点条件</label>
+        <select id="c-bc"><option value="dirichlet">Dirichlet：u(0,t)=0</option><option value="neumann">Neumann：uₓ(0,t)=0</option></select>
+      </div>
+      <div class="control sel"><label for="c-src">热源</label>
+        <select id="c-src"><option value="on">开：f = e^(−(x−1.5)²/0.18)</option><option value="off">关：只有初温</option></select>
+      </div>
+      <div class="control range"><label for="c-T">终止时刻 T <output id="c-T-out">1.00</output></label>
+        <input id="c-T" type="range" min="0.25" max="2" step="0.25" value="1">
+      </div>
+      <div class="control sel"><label for="c-h">画在左图上的网格 h</label>
+        <select id="c-h"><option value="0.2">h = 0.2</option><option value="0.1">h = 0.1</option><option value="0.05">h = 0.05</option><option value="0.025">h = 0.025</option></select>
+      </div>
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card card">
+        <div class="viz-title"><h3>T 时刻的剖面：精确解与差分解</h3><span>横轴 x（0 到 8），纵轴温度</span></div>
+        <canvas id="c-prof" class="plot" role="img" aria-label="精确解与 Crank–Nicolson 差分解的剖面对比"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:#77a6ff"></i>反射法 + Duhamel 精确解</span><span><i class="swatch box" style="background:#fbbf24"></i>差分解（选中的 h）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>初温 φ</span></div>
+      </div>
+      <div class="viz-card card">
+        <div class="viz-title"><h3>最大误差随网格加密（双对数）</h3><span>h = 0.2, 0.1, 0.05, 0.025，Δt = h</span></div>
+        <canvas id="c-conv" class="plot" role="img" aria-label="差分解最大误差关于步长的双对数收敛图"></canvas>
+        <div class="legend"><span><i class="swatch" style="background:#2dd4bf"></i>max|u<sub>差分</sub> − u<sub>精确</sub>|</span><span style="color:#8ea3c0"><i class="swatch dash"></i>参考斜率 2</span></div>
+      </div>
+    </div>
+    <div class="readout">
+      <div class="metric"><span class="metric-label">h=0.2 最大误差</span><strong id="c-e0">–</strong></div>
+      <div class="metric"><span class="metric-label">h=0.025 最大误差</span><strong id="c-e3">–</strong></div>
+      <div class="metric"><span class="metric-label">实测收敛阶（最后两级）</span><strong id="c-rate">–</strong></div>
+      <div class="metric"><span class="metric-label">端点值（差分 / 精确）</span><strong id="c-end">–</strong></div>
+    </div>
+    <div class="status" id="c-status" aria-live="polite">–</div>
+    <p class="caption">两种完全不同的算法——一个是把热核积分算出来，一个是在网格上一步步推进——在最细网格（h=0.025）上的最大差只有 10⁻⁵ 量级，并且误差按 h² 缩小，这是"反射法 + Duhamel"这套公式写对了的独立证据。Crank–Nicolson 对任意 Δt 都稳定（放大因子 |G| ≤ 1），这里取 Δt = h 只是为了让时间误差与空间误差同阶。</p>
+  </div>
+</section>
+
+<section id="symbols">
+  <div class="section-kicker">Symbols</div>
+  <h2>数学符号速查表</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>符号</th><th>读法</th><th>含义与本页约定</th></tr></thead>
+    <tbody>
+      <tr><td>S(z,t)</td><td>热核</td><td>e<sup>−z²/(4kt)</sup>/√(4πkt)：t=0 时放在原点的单位热量，在时刻 t 位于 z 处的温度；对 z 积分恒为 1。本页 k=1。</td></tr>
+      <tr><td>φ<sub>odd</sub>, φ<sub>even</sub></td><td>奇延拓、偶延拓</td><td>φ<sub>odd</sub>(−x)=−φ(x)，φ<sub>even</sub>(−x)=φ(x)；分别给出 Dirichlet 与 Neumann 端点条件。</td></tr>
+      <tr><td>S(x−y,t) ∓ S(x+y,t)</td><td>半直线的格林函数</td><td>真热源与镜像热源之和；Dirichlet 取减号，Neumann 取加号，y 只在 (0,∞) 上积分。</td></tr>
+      <tr><td>erf(z)</td><td>误差函数</td><td>(2/√π)∫<sub>0</sub><sup>z</sup>e<sup>−s²</sup>ds；方块初温与截断高斯的积分都化成它。页内实现误差小于 10⁻¹³。</td></tr>
+      <tr><td>Q(t)</td><td>半直线上的热量</td><td>∫<sub>0</sub><sup>∞</sup>u(x,t)dx；满足 dQ/dt = −u<sub>x</sub>(0,t)（k=1）。</td></tr>
+      <tr><td>M₁</td><td>一阶矩</td><td>∫<sub>0</sub><sup>∞</sup>yφ(y)dy；Dirichlet 时 Q(t) ≈ M₁/√(πt)（t→∞）。</td></tr>
+      <tr><td>f(x,t)</td><td>热源密度</td><td>单位时间、单位长度注入的热量；本页取高斯形状，振幅 A、宽度 σ、速度 v、开启时长 τ。</td></tr>
+      <tr><td>Duhamel 公式</td><td>Duhamel's principle</td><td>u = ∫<sub>0</sub><sup>t</sup>(S(·,t−s) * f(·,s))ds：把源项拆成时刻 s 出现的"初温"，各自扩散 t−s 后叠加。</td></tr>
+      <tr><td>h, Δt</td><td>空间步长、时间步长</td><td>Crank–Nicolson 格式的网格参数；本页取 Δt = h，误差 O(h² + Δt²)。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="limits">
+  <div class="section-kicker">Scope</div>
+  <h2>适用范围、已知限制与验证</h2>
+  <div class="card">
+    <ul class="limit-list">
+      <li><b>只处理齐次端点条件：</b>u(0,t)=0 或 u<sub>x</sub>(0,t)=0。非齐次端点 u(0,t)=h(t) 可以先令 v=u−h(t) 化成带源问题 v<sub>t</sub>=v<sub>xx</sub>−h'(t)，再用 Duhamel 公式，本页不单独展开。有限区间 [0,l] 需要无穷多次反射（或改用分离变量，见热方程专题）。</li>
+      <li><b>精确 vs 数值：</b>方块初温的解、Q(t) 与 u<sub>x</sub>(0,t) 是误差函数闭式；高斯初温的截断积分也是闭式。Duhamel 公式的时间积分是数值的（页面 400 段 Simpson，实验三 4000 段），实验一的 Q(t) 对高斯初温用数值积分。实验三的"误差"指与这套半解析解的差。</li>
+      <li><b>差分的截断：</b>半直线被截断到 [0,14]；在本页参数下远端真解小于 10⁻⁷，截断误差远小于离散误差。把 T 调大或热源挪远时，这个假设需要重新检查。</li>
+      <li><b>数值相容性：</b>实验三的初温与热源在 x=0 处的值都小于 4×10⁻⁶，Dirichlet 端点处的不相容可以忽略，所以能测到干净的二阶收敛。若初值在端点处明显不为零，Crank–Nicolson 会在端点附近产生衰减很慢的小振荡，收敛阶会下降。</li>
+      <li><b>验证：</b>运行 <code>node source/verify.cjs</code>，它从本页抽取 <code>&lt;script id="core"&gt;</code> 里的 <code>HalfLineHeatCore</code>，核对：误差函数精度、热核归一化、两种端点条件、反射公式与数值卷积一致、Q(t) 的闭式与渐近、dQ/dt = −u<sub>x</sub>(0,t)、Neumann 热量守恒、Duhamel 公式代回方程的残差、中心温度闭式、切片中点和的二阶收敛、Crank–Nicolson 的二阶收敛与离散热量平衡，以及单文件结构。</li>
+    </ul>
+    <div class="conclusion"><strong>一句话：</strong>热核只会解"整条直线、没有热源"的问题；反射法用对称性把端点变没，Duhamel 原理用线性叠加把热源变成一串初值——两招合起来，半直线带源问题也只是热核的加权积分。</div>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · 半直线与带源的扩散专题。验证脚本见 <a href="source/README.md">source/</a>。</p><p><a href="../../index.html">← 返回专题目录</a></p></footer>
+
+<script id="core">
+/* HalfLineHeatCore：纯数学内核（不依赖 DOM）。约定扩散系数 k=1，热核 S(z,t)=e^{−z²/4t}/√(4πt)。
+   半直线解 = 自由解 ∓ 其镜像：u(x,t) = g(x,t) ∓ g(−x,t)，g 为把 φ 限制在 y>0 后的整条直线热核解。
+   source/verify.cjs 直接抽取本段做数值检查。 */
+const HalfLineHeatCore = (() => {
+  const PI = Math.PI, SQPI = Math.sqrt(PI), SQ2PI = Math.sqrt(2 * PI);
+
+  /* ---------- 误差函数 ----------
+     |x|<3：全正项级数 erf(x) = (2/√π)e^{−x²} Σ 2ⁿx^{2n+1}/(1·3·…·(2n+1))，没有相消误差；
+     |x|≥3：连分式 erfc(x) = e^{−x²}/√π · 1/(x+(1/2)/(x+1/(x+(3/2)/(x+…))))（Abramowitz–Stegun 7.1.14）。 */
+  function erfSeries(x) {
+    let term = x, sum = x;
+    for (let n = 1; n < 300; n++) { term *= (2 * x * x) / (2 * n + 1); sum += term; if (term < 1e-17 * sum) break; }
+    return (2 / SQPI) * Math.exp(-x * x) * sum;
+  }
+  function erfcCF(x) {
+    let f = x;
+    for (let k = 80; k >= 1; k--) f = x + (k / 2) / f;
+    return Math.exp(-x * x) / (SQPI * f);
+  }
+  function erf(x) {
+    if (x < 0) return -erf(-x);
+    return x < 3 ? erfSeries(x) : 1 - erfcCF(x);
+  }
+  function erfc(x) { return x >= 3 ? erfcCF(x) : 1 - erf(x); }
+
+  function S(z, t) { return Math.exp(-z * z / (4 * t)) / Math.sqrt(4 * PI * t); }
+
+  /* ---------- 复合 Simpson（n 取偶数） ---------- */
+  function simpson(f, a, b, n) {
+    n = n % 2 ? n + 1 : n;
+    const h = (b - a) / n;
+    let s = f(a) + f(b);
+    for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h);
+    return (s * h) / 3;
+  }
+
+  /* ---------- 初温：方块 [d, d+1] 或高斯（中心 d+0.5，σ=0.25），都只放在 y>0 ---------- */
+  function profile(kind, d) {
+    return kind === 'gauss' ? { kind: 'gauss', x0: d + 0.5, sig: 0.25 } : { kind: 'box', a: d, b: d + 1 };
+  }
+  function phi(x, p) {
+    if (x < 0) return 0;
+    if (p.kind === 'box') return x >= p.a && x <= p.b ? 1 : 0;
+    return Math.exp(-((x - p.x0) ** 2) / (2 * p.sig * p.sig));
+  }
+
+  /* 把 φ（限制在 y>0）交给整条直线的热核：g(x,t) = ∫₀^∞ S(x−y,t) φ(y) dy，两种初温都有闭式 */
+  function freeSol(x, t, p) {
+    if (t <= 0) return phi(x, p);
+    if (p.kind === 'box') {
+      const c = Math.sqrt(4 * t);
+      return 0.5 * (erf((x - p.a) / c) - erf((x - p.b) / c));
+    }
+    return truncGauss(x, t, p.x0, p.sig);
+  }
+  /* 截断高斯 e^{−(y−x0)²/(2σ²)}·1[y>0] 的热核解：两个高斯密度相乘仍是高斯，对 y>0 积分化成误差函数 */
+  function truncGauss(x, t, x0, sig) {
+    const w2 = sig * sig + 2 * t;
+    const amp = (sig / Math.sqrt(w2)) * Math.exp(-((x - x0) ** 2) / (2 * w2));
+    if (t <= 0) return x > 0 ? amp : x === 0 ? amp / 2 : 0;
+    const arg = (x * sig * sig + 2 * t * x0) / (2 * sig * Math.sqrt(t) * Math.sqrt(w2));
+    return amp * 0.5 * erfc(-arg);
+  }
+  /* 半直线解：Dirichlet 取奇延拓（减去镜像），Neumann 取偶延拓（加上镜像），free 表示没有端点 */
+  function half(x, t, p, bc) {
+    if (bc === 'free') return freeSol(x, t, p);
+    const img = freeSol(-x, t, p);
+    return bc === 'dirichlet' ? freeSol(x, t, p) - img : freeSol(x, t, p) + img;
+  }
+
+  function Q0(p) {
+    return p.kind === 'box' ? p.b - p.a : p.sig * SQ2PI * 0.5 * erfc(-p.x0 / (p.sig * Math.SQRT2));
+  }
+  function M1(p) {
+    if (p.kind === 'box') return (p.b * p.b - p.a * p.a) / 2;
+    return p.x0 * Q0(p) + p.sig * p.sig * Math.exp(-(p.x0 * p.x0) / (2 * p.sig * p.sig));
+  }
+  /* 半直线上的热量 Q(t)=∫₀^∞ u dx。方块 + Dirichlet：Q = ∫_a^b erf(y/√(4t)) dy，原函数 y·erf(y/c)+(c/√π)e^{−y²/c²} */
+  function heatQ(t, p, bc) {
+    if (bc === 'neumann' || t <= 0) return Q0(p);
+    if (p.kind === 'box') {
+      const c = Math.sqrt(4 * t);
+      const F = (y) => y * erf(y / c) + (c / SQPI) * Math.exp(-(y * y) / (c * c));
+      return F(p.b) - F(p.a);
+    }
+    const X = p.x0 + 6 * p.sig + 8 * Math.sqrt(t) + 1;
+    return simpson((x) => half(x, t, p, 'dirichlet'), 0, X, 600);
+  }
+  /* 端点梯度 uₓ(0,t)；Dirichlet 时它就是热量从端点流走的速率 −dQ/dt */
+  function ux0(t, p, bc) {
+    if (bc === 'neumann' || t <= 0) return 0;
+    if (p.kind === 'box') return (Math.exp(-(p.a * p.a) / (4 * t)) - Math.exp(-(p.b * p.b) / (4 * t))) / Math.sqrt(PI * t);
+    const d = 1e-5;
+    return (freeSol(d, t, p) - freeSol(-d, t, p)) / d;
+  }
+
+  /* ---------- Duhamel：整条直线上的高斯热源 f(x,s) = A·e^{−(x−xs−v s)²/(2σ²)}·1[s<ton] ----------
+     时刻 s 的薄片扩散 τ=t−s 后：∫S(x−y,τ) f(y,s) dy = Aσ/r · e^{−(x−c)²/(2r²)}，r=√(σ²+2τ)，c=xs+v s。
+     换元 r 后 dτ = r dr，被积函数化成 Aσ·e^{−(x−c)²/(2r²)}，在 r∈[σ,…] 上光滑，Simpson 收敛很快。 */
+  function sliceLine(x, t, s, src) {
+    const r = Math.sqrt(src.sig * src.sig + 2 * (t - s));
+    const c = src.xs + src.v * s;
+    return src.A * (src.sig / r) * Math.exp(-((x - c) ** 2) / (2 * r * r));
+  }
+  function duhamelLine(x, t, src, n) {
+    const up = Math.min(t, src.ton);
+    if (up <= 0) return 0;
+    const s2 = src.sig * src.sig;
+    const rlo = Math.sqrt(s2 + 2 * (t - up)), rhi = Math.sqrt(s2 + 2 * t);
+    return simpson((r) => {
+      const s = t - (r * r - s2) / 2;
+      const c = src.xs + src.v * s;
+      return src.A * src.sig * Math.exp(-((x - c) ** 2) / (2 * r * r));
+    }, rlo, rhi, n || 400);
+  }
+  function sourceAt(x, s, src) {
+    return s < src.ton ? src.A * Math.exp(-((x - src.xs - src.v * s) ** 2) / (2 * src.sig * src.sig)) : 0;
+  }
+  /* M 片中点和：第 j 片取 s_j=(j+½)Δs，贡献 Δs·sliceLine(x,t,s_j)；返回每片贡献的取值函数 */
+  function sliceTimes(t, src, M) {
+    const up = Math.min(t, src.ton), ds = up / M, out = [];
+    for (let j = 0; j < M; j++) out.push({ s: (j + 0.5) * ds, ds });
+    return out;
+  }
+  function duhamelMidpoint(x, t, src, M) {
+    let u = 0;
+    for (const sl of sliceTimes(t, src, M)) u += sl.ds * sliceLine(x, t, sl.s, src);
+    return u;
+  }
+  /* 不动且一直开着的热源，中心温度有闭式：u(xs,t) = Aσ(√(σ²+2t) − σ) */
+  function centerGrowth(t, A, sig) { return A * sig * (Math.sqrt(sig * sig + 2 * t) - sig); }
+
+  /* ---------- 半直线 + 不动热源（实验三）：每一片是截断高斯的热核解，再按端点条件加 / 减镜像 ---------- */
+  function duhamelHalf(x, t, src, bc, n) {
+    if (t <= 0) return 0;
+    const s2 = src.sig * src.sig;
+    const g = (xx, tau) => truncGauss(xx, tau, src.xs, src.sig);
+    const sign = bc === 'dirichlet' ? -1 : 1;
+    return simpson((r) => {
+      const tau = (r * r - s2) / 2;
+      return src.A * r * (g(x, tau) + sign * g(-x, tau));
+    }, src.sig, Math.sqrt(s2 + 2 * t), n || 4000);
+  }
+
+  /* ---------- 实验三的固定参数：初温高斯（中心 2，σ=0.4），不动热源（中心 1.5，σ=0.3，A=1） ---------- */
+  const EXP3 = { init: { kind: 'gauss', x0: 2, sig: 0.4 }, src: { A: 1, xs: 1.5, sig: 0.3, v: 0, ton: Infinity }, L: 14 };
+  function exactHalf(x, t, bc, srcOn, n) {
+    return half(x, t, EXP3.init, bc) + (srcOn ? duhamelHalf(x, t, EXP3.src, bc, n) : 0);
+  }
+
+  /* ---------- Crank–Nicolson：[xlo, xhi] 上 u_t = u_xx + f，左端 Dirichlet(0) 或 Neumann(0)，右端 u=0 ----------
+     (I − r/2·A)u^{n+1} = (I + r/2·A)u^n + Δt·f^{n+½}，r=Δt/h²；Neumann 用幽灵点 u₋₁=u₁。三对角用 Thomas 求解。 */
+  function cnSolve(o) {
+    const J = Math.round((o.xhi - o.xlo) / o.h), h = (o.xhi - o.xlo) / J;
+    const x = new Float64Array(J + 1), u = new Float64Array(J + 1);
+    for (let j = 0; j <= J; j++) { x[j] = o.xlo + j * h; u[j] = o.phi(x[j]); }
+    const neu = o.left === 'neumann';
+    if (!neu) u[0] = 0;
+    u[J] = 0;
+    const N = Math.round(o.T / o.dt), dt = o.T / N, r = dt / (h * h);
+    const j0 = neu ? 0 : 1, m = J - j0;           // 未知量 u_{j0} … u_{J−1}
+    const a = new Float64Array(m), b = new Float64Array(m), c = new Float64Array(m), d = new Float64Array(m);
+    const cp = new Float64Array(m), dp = new Float64Array(m);
+    for (let i = 0; i < m; i++) { a[i] = -r / 2; b[i] = 1 + r; c[i] = -r / 2; }
+    if (neu) c[0] = -r;                              // 幽灵点让第 0 行的上对角变成 2·(−r/2)
+    for (let n = 0; n < N; n++) {
+      const tm = (n + 0.5) * dt;
+      for (let i = 0; i < m; i++) {
+        const j = i + j0;
+        const left = j === 0 ? u[1] : u[j - 1];      // 只有 Neumann 会用到 j=0
+        const lap = u[j + 1] - 2 * u[j] + left;
+        d[i] = u[j] + (r / 2) * lap + (o.f ? dt * o.f(x[j], tm) : 0);
+      }
+      cp[0] = c[0] / b[0]; dp[0] = d[0] / b[0];
+      for (let i = 1; i < m; i++) {
+        const den = b[i] - a[i] * cp[i - 1];
+        cp[i] = c[i] / den; dp[i] = (d[i] - a[i] * dp[i - 1]) / den;
+      }
+      u[J - 1] = dp[m - 1];
+      for (let i = m - 2; i >= 0; i--) u[i + j0] = dp[i] - cp[i] * u[i + j0 + 1];
+    }
+    return { x, u, h, dt, N };
+  }
+  function exp3Grid(bc, srcOn, T, h) {
+    const f = srcOn ? (xx) => sourceAt(xx, 0, EXP3.src) : null;   // 热源不随时间变化
+    return cnSolve({ xlo: 0, xhi: EXP3.L, h, dt: h, T, left: bc, phi: (xx) => phi(xx, EXP3.init), f });
+  }
+  /* 在公共粗网格 x = 0.2k（0 ≤ x ≤ 8）上比较差分解与精确解 */
+  function exp3Errors(bc, srcOn, T, hs, n) {
+    const xs = []; for (let k = 0; k <= 40; k++) xs.push(0.2 * k);
+    const ex = xs.map((xx) => exactHalf(xx, T, bc, srcOn, n));
+    return hs.map((h) => {
+      const sol = exp3Grid(bc, srcOn, T, h), step = Math.round(0.2 / sol.h);
+      let e = 0;
+      xs.forEach((xx, k) => { e = Math.max(e, Math.abs(sol.u[k * step] - ex[k])); });
+      return { h, err: e, sol };
+    });
+  }
+  function cnMass(sol, left) {
+    let s = left === 'neumann' ? sol.u[0] / 2 : 0;
+    for (let j = 1; j < sol.u.length - 1; j++) s += sol.u[j];
+    return s * sol.h;
+  }
+
+  return { erf, erfc, erfSeries, erfcCF, S, simpson, profile, phi, freeSol, truncGauss, half, Q0, M1, heatQ, ux0,
+    sliceLine, duhamelLine, sourceAt, sliceTimes, duhamelMidpoint, centerGrowth, duhamelHalf, EXP3, exactHalf,
+    cnSolve, exp3Grid, exp3Errors, cnMass };
+})();
+</script>
+<script>
+(function () {
+  const C = HalfLineHeatCore;
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v, d) => (Math.abs(v) < 1e-12 ? '0' : Math.abs(v) < 1e-3 || Math.abs(v) >= 1e4 ? v.toExponential(2) : v.toFixed(d === undefined ? 4 : d));
+
+  function setupCanvas(cv) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600, h = cv.clientHeight || 360;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+  /* 坐标系：返回数据→像素的映射，并画坐标轴、刻度与轴名 */
+  function frame(ctx, w, h, box, xlab, ylab, xticks, yticks, xfmt, yfmt) {
+    const pad = { l: 50, r: 14, t: 14, b: 34 };
+    const X = (x) => pad.l + ((x - box.x0) / (box.x1 - box.x0)) * (w - pad.l - pad.r);
+    const Y = (y) => h - pad.b - ((y - box.y0) / (box.y1 - box.y0)) * (h - pad.t - pad.b);
+    ctx.font = '11px system-ui,sans-serif'; ctx.lineWidth = 1;
+    for (const tx of xticks) { ctx.strokeStyle = '#1c2a40'; ctx.beginPath(); ctx.moveTo(X(tx), pad.t); ctx.lineTo(X(tx), h - pad.b); ctx.stroke(); ctx.fillStyle = '#aebbd4'; ctx.textAlign = 'center'; ctx.fillText(xfmt ? xfmt(tx) : String(tx), X(tx), h - pad.b + 15); }
+    for (const ty of yticks) { ctx.strokeStyle = '#1c2a40'; ctx.beginPath(); ctx.moveTo(pad.l, Y(ty)); ctx.lineTo(w - pad.r, Y(ty)); ctx.stroke(); ctx.fillStyle = '#aebbd4'; ctx.textAlign = 'right'; ctx.fillText(yfmt ? yfmt(ty) : String(ty), pad.l - 6, Y(ty) + 4); }
+    ctx.strokeStyle = '#3a4d6c'; ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
+    ctx.fillStyle = '#cbd5e1'; ctx.textAlign = 'right'; ctx.fillText(xlab, w - pad.r, h - 4);
+    ctx.textAlign = 'left'; ctx.fillText(ylab, pad.l + 6, pad.t + 11);
+    return { X, Y, pad };
+  }
+  function line(ctx, xs, ys, m, color, width, dash, alpha) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width || 2; ctx.globalAlpha = alpha === undefined ? 1 : alpha;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); let on = false;
+    for (let i = 0; i < xs.length; i++) {
+      if (!isFinite(ys[i])) { on = false; continue; }
+      const px = m.X(xs[i]), py = m.Y(ys[i]);
+      if (!on) { ctx.moveTo(px, py); on = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function range(a, b, n) { const out = []; for (let i = 0; i <= n; i++) out.push(a + ((b - a) * i) / n); return out; }
+  function ticks(a, b, step) { const out = []; for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(+v.toFixed(10)); return out; }
+  function niceStep(span) { const raw = span / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * p; }
+
+  /* ================= 实验一：反射法 ================= */
+  function renderReflection() {
+    const bc = $('r-bc').value, kind = $('r-kind').value, d = +$('r-d').value;
+    const s = +$('r-t').value, t = 4 * s * s;
+    $('r-d-out').textContent = d.toFixed(2); $('r-t-out').textContent = t.toFixed(3);
+    const p = C.profile(kind, d), sgn = bc === 'dirichlet' ? -1 : 1;
+    {
+      const { ctx, w, h } = setupCanvas($('r-prof'));
+      const box = { x0: -6, x1: 8, y0: bc === 'dirichlet' ? -1.15 : -0.1, y1: 1.2 };
+      const m = frame(ctx, w, h, box, 'x', 'u', ticks(-6, 8, 2), ticks(box.y0, 1.2, 0.5), null, (v) => v.toFixed(1));
+      ctx.fillStyle = 'rgba(236,72,153,.07)'; ctx.fillRect(m.X(-6), m.pad.t, m.X(0) - m.X(-6), h - m.pad.t - m.pad.b);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(m.X(0), m.pad.t); ctx.lineTo(m.X(0), h - m.pad.b); ctx.stroke();
+      ctx.fillStyle = '#f9a8d4'; ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillText('镜像世界（不是物理区域）', m.X(-5.8), m.pad.t + 30);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillText(bc === 'dirichlet' ? '端点 u=0' : '端点 uₓ=0', m.X(0) + 5, h - m.pad.b - 10);
+      const xs = range(-6, 8, 1400);
+      line(ctx, xs, xs.map((x) => C.freeSol(x, t, p)), m, '#77a6ff', 1.4, null, 0.85);
+      line(ctx, xs.filter((x) => x >= 0), xs.filter((x) => x >= 0).map((x) => C.phi(x, p)), m, '#cbd5e1', 1.5, [5, 4]);
+      line(ctx, xs.filter((x) => x <= 0), xs.filter((x) => x <= 0).map((x) => sgn * C.phi(-x, p)), m, '#ec4899', 1.5, [5, 4]);
+      const neg = xs.filter((x) => x <= 0), pos = xs.filter((x) => x >= 0);
+      line(ctx, neg, neg.map((x) => C.half(x, t, p, bc)), m, '#fbbf24', 2.2, null, 0.4);
+      line(ctx, pos, pos.map((x) => C.half(x, t, p, bc)), m, '#fbbf24', 2.8);
+    }
+    /* Neumann 的热量不用公式，直接对解做数值积分，让"守恒"成为算出来的结果 */
+    const right = p.kind === 'box' ? p.b : p.x0 + 6 * p.sig;
+    const numQ = (tt) => C.simpson((x) => C.half(x, tt, p, 'neumann'), 0, right + 8 * Math.sqrt(tt) + 2, 1200);
+    const Qt = (tt) => (bc === 'neumann' && tt > 0 ? numQ(tt) : C.heatQ(tt, p, bc));
+    const Q0 = C.Q0(p), lts = range(-3, 2, 90);
+    {
+      const { ctx, w, h } = setupCanvas($('r-heat'));
+      const m = frame(ctx, w, h, { x0: -3, x1: 2, y0: 0, y1: 1.12 }, 'log₁₀ t', 'Q/Q(0)', ticks(-3, 2, 1), ticks(0, 1, 0.25), null, (v) => v.toFixed(2));
+      const qd = lts.map((lt) => C.heatQ(Math.pow(10, lt), p, 'dirichlet') / Q0);
+      const asym = lts.map((lt) => { const v = C.M1(p) / Math.sqrt(Math.PI * Math.pow(10, lt)) / Q0; return v <= 1.1 ? v : NaN; });
+      line(ctx, lts, lts.map((lt) => numQ(Math.pow(10, lt)) / Q0), m, '#a78bfa', 2.2);
+      line(ctx, lts, asym, m, '#8ea3c0', 1.4, [5, 4]);
+      line(ctx, lts, qd, m, '#2dd4bf', 2.4);
+      if (t > 0) {
+        const lt = Math.log10(Math.max(t, 1e-3)), qv = Qt(t) / Q0;
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(m.X(lt), m.Y(qv), 5, 0, 7); ctx.fill();
+      }
+    }
+    const u0 = t > 0 ? C.half(0, t, p, bc) : C.phi(0, p), dlt = 1e-5;
+    const ux = t > 0 ? (bc === 'dirichlet' ? C.ux0(t, p, bc) : (C.half(dlt, t, p, bc) - C.half(-dlt, t, p, bc)) / (2 * dlt)) : NaN;
+    const q = Qt(t) / Q0;
+    $('r-u0').textContent = fmt(u0); $('r-ux0').textContent = isFinite(ux) ? fmt(ux) : '–';
+    $('r-q').textContent = (100 * q).toFixed(2) + '%'; $('r-flux').textContent = bc === 'dirichlet' && t > 0 ? fmt(ux) : '0';
+    let gap = 0; for (let x = 0; x <= 8; x += 0.02) gap = Math.max(gap, Math.abs(C.half(x, t, p, bc) - C.freeSol(x, t, p)));
+    const st = $('r-status'), L = Math.sqrt(4 * t).toFixed(2);
+    if (t === 0) st.innerHTML = 't=0：这是初温本身，还没有开始扩散。拖动时间滑块，看镜像怎样让端点条件始终成立。';
+    else if (bc === 'dirichlet') st.innerHTML = `t=${t.toFixed(3)}：镜像初温与真初温<b>反号</b>，两者在 x=0 处的贡献正好抵消，所以 u(0,t)=0。杆里还剩 <b>${(100 * q).toFixed(1)}%</b> 的热，正以 uₓ(0,t)=${fmt(ux)} 的速率从端点流走。扩散长度 √(4t)=${L}，与无端点解的最大差为 ${fmt(gap)}。`;
+    else st.innerHTML = `t=${t.toFixed(3)}：镜像初温与真初温<b>同号</b>，解关于 x=0 偶对称，端点斜率 uₓ(0,t)=0，没有热流穿过端点：杆里的热量保持 <b>${(100 * q).toFixed(2)}%</b>。扩散长度 √(4t)=${L}，被反射回来的热让解比无端点解最多高出 ${fmt(gap)}。`;
+  }
+
+  /* ================= 实验二：Duhamel 薄片 ================= */
+  function mix(c1, c2, a) { return 'rgb(' + c1.map((v, i) => Math.round(v + (c2[i] - v) * a)).join(',') + ')'; }
+  function heatColor(v) {
+    const stops = [[11, 18, 40], [37, 76, 140], [45, 212, 191], [251, 191, 36], [251, 146, 60]];
+    const z = Math.max(0, Math.min(1, v)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(z));
+    return mix(stops[i], stops[i + 1], z - i);
+  }
+  function renderDuhamel() {
+    const t = +$('d-t').value, ton = +$('d-on').value, v = +$('d-v').value, M = +$('d-m').value;
+    $('d-t-out').textContent = t.toFixed(2); $('d-on-out').textContent = ton.toFixed(2); $('d-v-out').textContent = v.toFixed(1); $('d-m-out').textContent = M;
+    const src = { A: 1, xs: 0, sig: 0.3, v, ton }, up = Math.min(t, ton);
+    const xs = range(-10, 10, 400), ex = xs.map((x) => C.duhamelLine(x, t, src, 400));
+    const slices = C.sliceTimes(t, src, M), cum = [xs.map(() => 0)];
+    for (const sl of slices) { const prev = cum[cum.length - 1]; cum.push(xs.map((x, i) => prev[i] + sl.ds * C.sliceLine(x, t, sl.s, src))); }
+    const top = cum[cum.length - 1], peak = Math.max(...ex);
+    {
+      const { ctx, w, h } = setupCanvas($('d-prof'));
+      const ymax = Math.max(peak, Math.max(...top), t < ton ? src.A : 0) * 1.12 || 1;
+      const m = frame(ctx, w, h, { x0: -10, x1: 10, y0: 0, y1: ymax }, 'x', 'u', ticks(-10, 10, 2), ticks(0, ymax, niceStep(ymax)), null, (q) => q.toFixed(2));
+      for (let j = 1; j < cum.length; j++) {
+        ctx.beginPath();
+        xs.forEach((x, i) => (i ? ctx.lineTo(m.X(x), m.Y(cum[j][i])) : ctx.moveTo(m.X(x), m.Y(cum[j][i]))));
+        for (let i = xs.length - 1; i >= 0; i--) ctx.lineTo(m.X(xs[i]), m.Y(cum[j - 1][i]));
+        ctx.closePath(); ctx.fillStyle = mix([45, 212, 191], [236, 72, 153], M > 1 ? (j - 1) / (M - 1) : 1); ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
+      }
+      if (t < ton) line(ctx, xs, xs.map((x) => C.sourceAt(x, t, src)), m, '#cbd5e1', 1.4, [5, 4]);
+      line(ctx, xs, ex, m, '#fbbf24', 2.6);
+    }
+    {
+      const { ctx, w, h } = setupCanvas($('d-map'));
+      const m = frame(ctx, w, h, { x0: -10, x1: 10, y0: 0, y1: t }, 'x', '时间 s', ticks(-10, 10, 2), ticks(0, t, niceStep(t)), null, (q) => q.toFixed(1));
+      const nx = 160, ns = 80, grid = [];
+      let gmax = 1e-12;
+      for (let k = 0; k < ns; k++) {
+        const s = ((k + 0.5) / ns) * t, row = [];
+        for (let i = 0; i < nx; i++) { const val = C.duhamelLine(-10 + (20 * (i + 0.5)) / nx, s, src, 120); row.push(val); if (val > gmax) gmax = val; }
+        grid.push(row);
+      }
+      const cw = (m.X(10) - m.X(-10)) / nx, ch = (m.Y(0) - m.Y(t)) / ns;
+      for (let k = 0; k < ns; k++) for (let i = 0; i < nx; i++) { ctx.fillStyle = heatColor(grid[k][i] / gmax); ctx.fillRect(m.X(-10) + i * cw, m.Y(0) - (k + 1) * ch, cw + 0.6, ch + 0.6); }
+      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6; ctx.beginPath();
+      ctx.moveTo(m.X(src.xs), m.Y(0)); ctx.lineTo(m.X(src.xs + v * up), m.Y(up)); ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(m.X(-10), m.Y(t)); ctx.lineTo(m.X(10), m.Y(t)); ctx.stroke();
+    }
+    const mass = C.simpson((x) => C.duhamelLine(x, t, src, 200), -34, 34, 1360);
+    const input = src.A * src.sig * Math.sqrt(2 * Math.PI) * up;
+    let err = 0; xs.forEach((x, i) => { err = Math.max(err, Math.abs(top[i] - ex[i])); });
+    $('d-mass').textContent = fmt(mass); $('d-input').textContent = fmt(input); $('d-err').textContent = fmt(err); $('d-peak').textContent = fmt(peak);
+    const first = slices[0], wFirst = Math.sqrt(src.sig * src.sig + 2 * (t - first.s));
+    let msg;
+    if (t <= ton) {
+      msg = `热源一直开着，已注入 ${fmt(input)} 的热。${M} 片里最早的一片在 s=${first.s.toFixed(2)} 注入，到现在扩散成宽度 √(σ²+2(t−s))=${wFirst.toFixed(2)} 的矮钟形；最晚的一片几乎还是热源本身的形状（宽 0.3）。`;
+      if (v === 0) msg += ` 中心温度 u(0,t)=${fmt(C.duhamelLine(0, t, src, 400))}，闭式 Aσ(√(σ²+2t)−σ)=${fmt(C.centerGrowth(t, src.A, src.sig))}，按 √t 增长、没有上限。`;
+    } else {
+      msg = `热源已在 s=τ=${ton.toFixed(2)} 关闭：总热量停在 Aσ√(2π)τ=${fmt(input)}，此后只做纯扩散，所有薄片一起变宽变矮，峰值降到 ${fmt(peak)}。`;
+    }
+    if (v !== 0) msg += ` 热源以 v=${v.toFixed(1)} 移动，身后留下一条"热痕"：它每走过单位长度留下 Aσ√(2π)/|v| = ${fmt((src.A * src.sig * Math.sqrt(2 * Math.PI)) / Math.abs(v))} 的热，所以热痕中段的高度接近这个值，再慢慢摊开。`;
+    msg += ` 积分得到的总热量 ${fmt(mass)} 与已注入热量的差为 ${fmt(Math.abs(mass - input))}。`;
+    $('d-status').innerHTML = msg;
+  }
+
+  /* ================= 实验三：与 Crank–Nicolson 对拍 ================= */
+  const HS = [0.2, 0.1, 0.05, 0.025];
+  function renderCompare() {
+    const bc = $('c-bc').value, srcOn = $('c-src').value === 'on', T = +$('c-T').value, hSel = +$('c-h').value;
+    $('c-T-out').textContent = T.toFixed(2);
+    const res = C.exp3Errors(bc, srcOn, T, HS, 4000), sel = res.find((r) => r.h === hSel);
+    const xs = range(0, 8, 160), ex = xs.map((x) => C.exactHalf(x, T, bc, srcOn, 800));
+    {
+      const { ctx, w, h } = setupCanvas($('c-prof'));
+      const ymax = Math.max(1, ...ex) * 1.1;
+      const m = frame(ctx, w, h, { x0: 0, x1: 8, y0: 0, y1: ymax }, 'x', 'u', ticks(0, 8, 1), ticks(0, ymax, niceStep(ymax)), null, (q) => q.toFixed(1));
+      line(ctx, xs, xs.map((x) => C.phi(x, C.EXP3.init)), m, '#cbd5e1', 1.4, [5, 4]);
+      line(ctx, xs, ex, m, '#77a6ff', 2.4);
+      ctx.fillStyle = '#fbbf24';
+      const step = Math.max(1, Math.round(0.1 / sel.h));
+      for (let j = 0; j < sel.sol.x.length; j += step) { if (sel.sol.x[j] > 8) break; ctx.beginPath(); ctx.arc(m.X(sel.sol.x[j]), m.Y(sel.sol.u[j]), 3, 0, 7); ctx.fill(); }
+    }
+    {
+      const { ctx, w, h } = setupCanvas($('c-conv'));
+      const le = res.map((r) => Math.log10(r.err)), lh = res.map((r) => Math.log10(r.h));
+      const y0 = Math.floor(Math.min(...le) - 0.3), y1 = Math.ceil(Math.max(...le) + 0.3);
+      const m = frame(ctx, w, h, { x0: -1.75, x1: -0.55, y0, y1 }, 'log₁₀ h', 'log₁₀ 误差', [-1.6, -1.3, -1, -0.7], ticks(y0, y1, 1), (q) => q.toFixed(1), (q) => q.toFixed(0));
+      const last = res.length - 1;
+      line(ctx, lh, lh.map((x) => le[last] + 2 * (x - lh[last])), m, '#8ea3c0', 1.4, [5, 4]);
+      line(ctx, lh, le, m, '#2dd4bf', 2.2);
+      res.forEach((r, i) => { ctx.fillStyle = r.h === hSel ? '#fbbf24' : '#2dd4bf'; ctx.beginPath(); ctx.arc(m.X(lh[i]), m.Y(le[i]), r.h === hSel ? 5.5 : 4, 0, 7); ctx.fill(); });
+    }
+    const rate = Math.log2(res[2].err / res[3].err);
+    $('c-e0').textContent = fmt(res[0].err); $('c-e3').textContent = fmt(res[3].err); $('c-rate').textContent = rate.toFixed(3);
+    const endEx = C.exactHalf(0, T, bc, srcOn, 4000);
+    $('c-end').textContent = fmt(sel.sol.u[0]) + ' / ' + fmt(endEx);
+    let msg = `${bc === 'dirichlet' ? 'Dirichlet' : 'Neumann'}${srcOn ? ' + 热源' : '，无热源'}，T=${T.toFixed(2)}：h 每减半，最大误差缩小为原来的 1/${(res[2].err / res[3].err).toFixed(2)}，实测收敛阶 <b>${rate.toFixed(2)}</b>（理论值 2）。`;
+    if (bc === 'neumann') {
+      const s = C.EXP3.src, qEx = C.Q0(C.EXP3.init) + (srcOn ? s.A * s.sig * Math.sqrt(2 * Math.PI) * 0.5 * C.erfc(-s.xs / (s.sig * Math.SQRT2)) * T : 0);
+      msg += ` 绝热端点不漏热：差分解的离散热量 ${C.cnMass(sel.sol, 'neumann').toFixed(6)}，精确值 Q(0)+注入=${qEx.toFixed(6)}。`;
+    } else msg += ' 端点处差分值被强制为 0，精确解在 x=0 也恰好为 0（奇对称）。';
+    if (T <= 0.25) msg += ' T 很小时粗网格只走一两步，r=Δt/h² 很大，Crank–Nicolson 对高频分量几乎不阻尼，所以 h=0.2 的误差偏大；网格加密后才进入二阶区。';
+    $('c-status').innerHTML = msg;
+  }
+
+  /* ================= 绑定 ================= */
+  const groups = [[['r-bc', 'r-kind', 'r-d', 'r-t'], renderReflection], [['d-t', 'd-on', 'd-v', 'd-m'], renderDuhamel], [['c-bc', 'c-src', 'c-T', 'c-h'], renderCompare]];
+  for (const [ids, fn] of groups) for (const id of ids) $(id).addEventListener('input', fn);
+  let timer = 0;
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => groups.forEach(([, fn]) => fn()), 150); });
+  groups.forEach(([, fn]) => fn());
+})();
+</script>
+</body>
+</html>

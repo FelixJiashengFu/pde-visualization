@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" role="img" aria-label="PDE Visualization：左侧是单文件离线专题页（傅里叶部分和与 Gibbs 超调），右侧是 6 类 20 个专题的目录、逐专题数值验证与 KdV 孤立子">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" role="img" aria-label="PDE Visualization：左侧是单文件离线专题页（傅里叶部分和与 Gibbs 超调），右侧是 6 类 21 个专题的目录、逐专题数值验证与 KdV 孤立子">
   <title>PDE Visualization Hero Showcase</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -101,14 +101,14 @@
     <!-- RIGHT 1: catalog -->
     <g filter="url(#shadow)"><rect x="750" y="38" width="376" height="276" rx="16" fill="#121d2e"/></g>
     <text x="772" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#67b7ff">专题目录 · index.html</text>
-    <text x="772" y="102" font-size="20" font-weight="700" fill="#eaf2fb">20 个专题 · 6 个分类</text>
+    <text x="772" y="102" font-size="20" font-weight="700" fill="#eaf2fb">21 个专题 · 6 个分类</text>
     <line x1="772" y1="120" x2="1104" y2="120" stroke="#2a3b52"/>
     <text x="772" y="150" font-size="12.5" fill="#cfdbe8">双曲型 · 波动与振动</text>
       <rect x="944" y="139" width="132" height="14" rx="7" fill="#67b7ff" fill-opacity="0.85"/>
       <text x="1084" y="150" font-size="12" font-weight="700" fill="#eaf2fb">6</text>
       <text x="772" y="178" font-size="12.5" fill="#cfdbe8">抛物型 · 热与扩散</text>
-      <rect x="944" y="167" width="44" height="14" rx="7" fill="#f28b5b" fill-opacity="0.85"/>
-      <text x="996" y="178" font-size="12" font-weight="700" fill="#eaf2fb">2</text>
+      <rect x="944" y="167" width="66" height="14" rx="7" fill="#f28b5b" fill-opacity="0.85"/>
+      <text x="1018" y="178" font-size="12" font-weight="700" fill="#eaf2fb">3</text>
       <text x="772" y="206" font-size="12.5" fill="#cfdbe8">椭圆型 · 势场与平衡</text>
       <rect x="944" y="195" width="110" height="14" rx="7" fill="#73e0c4" fill-opacity="0.85"/>
       <text x="1062" y="206" font-size="12" font-weight="700" fill="#eaf2fb">5</text>
@@ -125,7 +125,7 @@
     <!-- RIGHT 2: CI -->
     <g filter="url(#shadow)"><rect x="750" y="334" width="376" height="150" rx="16" fill="#121d2e"/></g>
     <text x="772" y="364" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#73e0c4">CI · verify-topic-math</text>
-    <text x="1104" y="364" text-anchor="end" font-size="11.5" font-weight="600" fill="#73e0c4">16 个脚本全部通过 ✓</text>
+    <text x="1104" y="364" text-anchor="end" font-size="11.5" font-weight="600" fill="#73e0c4">21 个脚本全部通过 ✓</text>
     <text x="772" y="392" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#73e0c4">PASS</text>
       <text x="812" y="392" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#a1b2c5">circle-drum</text>
       <text x="1112" y="392" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#eaf2fb">22/22</text>

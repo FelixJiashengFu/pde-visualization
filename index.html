@@ -109,7 +109,7 @@
       <h1 id="page-title">让偏微分方程<br><em>动起来。</em></h1>
       <p class="lead">按方程类型整理交互实验、数学说明和数值验证。每个专题都可独立打开；需要在线依赖的专题会明确标注。</p>
       <div class="stats" aria-label="专题概况">
-        <span class="stat"><strong id="topic-count">20</strong> 个已收录专题</span>
+        <span class="stat"><strong id="topic-count">21</strong> 个已收录专题</span>
         <span class="stat">6 个分类方向</span>
         <span class="stat">单文件 · 可独立打开</span>
       </div>
@@ -129,7 +129,7 @@
     </nav>
 
     <section class="group" id="hyperbolic" aria-labelledby="hyperbolic-title">
-      <div class="group-head"><h3 id="hyperbolic-title">双曲型 · 波动与振动</h3><span class="group-count">3 个专题</span></div>
+      <div class="group-head"><h3 id="hyperbolic-title">双曲型 · 波动与振动</h3><span class="group-count">6 个专题</span></div>
       <p class="group-description">传播、振荡与能量：观察扰动如何在时间和空间中演化。</p>
       <div class="cards">
         <article class="card" data-search="阻尼波动方程 受摩擦阻尼的弦 双曲型 波动 振动 能量 稳定性 唯一性 有限差分 damped wave">
@@ -214,7 +214,7 @@
     </section>
 
     <section class="group" id="parabolic" aria-labelledby="parabolic-title">
-      <div class="group-head"><h3 id="parabolic-title">抛物型 · 热与扩散</h3><span class="group-count">1 个专题</span></div>
+      <div class="group-head"><h3 id="parabolic-title">抛物型 · 热与扩散</h3><span class="group-count">3 个专题</span></div>
       <p class="group-description">热流、扩散与平滑过程。</p>
       <div class="cards">
         <article class="card" data-search="热方程 热传导 扩散 分离变量 模态衰减 热核 高斯 卷积 无穷传播速度 最大值原理 显式差分 FTCS 稳定性 von Neumann 抛物型 heat diffusion">
@@ -230,12 +230,38 @@
             </div>
           </div>
         </article>
+        <article class="card" data-search="Fisher KPP 反应扩散 行波 前沿 最小波速 逻辑斯谛 增长 扩散 抛物型 traveling wave">
+          <img src="topics/fisher-kpp/preview.png" alt="Fisher–KPP 行波前沿推进与波速读数" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>Fisher–KPP 反应扩散：行波前沿与最小波速</h4>
+            <p class="equation">uₜ = Duₓₓ + ru(1−u) · c* = 2√(Dr)</p>
+            <p>局部种子如何长成行波：线性分支 c=Dλ+r/λ 给出最小波速 c*=2√(Dr)，并用显式差分测速、核对稳定性与离散最大值原理。</p>
+            <div class="links">
+              <a href="topics/fisher-kpp/index.html">打开专题 →</a>
+              <a href="topics/fisher-kpp/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="半直线 反射法 镜像 奇延拓 偶延拓 Dirichlet Neumann 绝热 Duhamel 杜阿梅尔 源项 热源 移动热源 Crank Nicolson 误差函数 抛物型 heat reflection source">
+          <img src="topics/heat-reflection-duhamel/preview.png" alt="半直线温度剖面：x&lt;0 为镜像世界，粉色虚线是镜像初温" loading="lazy">
+          <div class="card-body">
+            <span class="tag">交互实验 · 数值验证</span>
+            <h4>半直线与带源的扩散：反射法与 Duhamel 原理</h4>
+            <p class="equation">u = ∫₀^∞[S(x−y,t) ∓ S(x+y,t)]φ · ∫₀ᵗ S(·,t−s)*f ds</p>
+            <p>在端点外放一面镜子：奇延拓给出接冰水的端点、偶延拓给出绝热端点；再把持续的热源切成一片片薄片叠起来，并与 Crank–Nicolson 差分解对拍出二阶收敛。</p>
+            <div class="links">
+              <a href="topics/heat-reflection-duhamel/index.html">打开专题 →</a>
+              <a href="topics/heat-reflection-duhamel/README.md">说明与源码</a>
+            </div>
+          </div>
+        </article>
       </div>
       <div class="empty-category" hidden>专题待加入</div>
     </section>
 
     <section class="group" id="elliptic" aria-labelledby="elliptic-title">
-      <div class="group-head"><h3 id="elliptic-title">椭圆型 · 势场与平衡</h3><span class="group-count">3 个专题</span></div>
+      <div class="group-head"><h3 id="elliptic-title">椭圆型 · 势场与平衡</h3><span class="group-count">5 个专题</span></div>
       <p class="group-description">边界条件如何决定稳态场的形状。</p>
       <div class="cards">
         <article class="card" data-search="调和函数 Laplace 拉普拉斯 矩形 长方体 立方体 分离变量 傅里叶 正弦 双曲正弦 最大值原理 Strauss 6.1 6.2 椭圆型 harmonic rectangles cubes">
@@ -277,19 +303,6 @@
             </div>
           </div>
         </article>
-        <article class="card" data-search="Fisher KPP 反应扩散 行波 前沿 最小波速 逻辑斯谛 增长 扩散 抛物型 traveling wave">
-          <img src="topics/fisher-kpp/preview.png" alt="Fisher–KPP 行波前沿推进与波速读数" loading="lazy">
-          <div class="card-body">
-            <span class="tag">交互实验 · 数值验证</span>
-            <h4>Fisher–KPP 反应扩散：行波前沿与最小波速</h4>
-            <p class="equation">uₜ = Duₓₓ + ru(1−u) · c* = 2√(Dr)</p>
-            <p>局部种子如何长成行波：线性分支 c=Dλ+r/λ 给出最小波速 c*=2√(Dr)，并用显式差分测速、核对稳定性与离散最大值原理。</p>
-            <div class="links">
-              <a href="topics/fisher-kpp/index.html">打开专题 →</a>
-              <a href="topics/fisher-kpp/README.md">说明与源码</a>
-            </div>
-          </div>
-        </article>
         <article class="card" data-search="Poisson 泊松方程 基本解 格林函数 镜像法 半平面 圆盘 球 矩形 级数 五点差分 椭圆型 Green function">
           <img src="topics/poisson-green/preview.png" alt="点源势场与镜像源的等值线" loading="lazy">
           <div class="card-body">
@@ -320,7 +333,7 @@
     </section>
 
     <section class="group" id="nonlinear" aria-labelledby="nonlinear-title">
-      <div class="group-head"><h3 id="nonlinear-title">非线性与耦合</h3><span class="group-count">1 个专题</span></div>
+      <div class="group-head"><h3 id="nonlinear-title">非线性与耦合</h3><span class="group-count">3 个专题</span></div>
       <p class="group-description">多个机制相互作用时的涌现结构。</p>
       <div class="cards">
         <article class="card" data-search="Burgers 伯格 非线性 耦合 激波 冲击波 特征线 交叠 粘性 扩散 Cole-Hopf 科尔霍普 Godunov 有限体积 守恒律 shock viscosity">
@@ -399,7 +412,7 @@
     </section>
 
     <section class="group" id="numerical" aria-labelledby="numerical-title">
-      <div class="group-head"><h3 id="numerical-title">数值方法 · 稳定性与求解</h3><span class="group-count">0 个专题</span></div>
+      <div class="group-head"><h3 id="numerical-title">数值方法 · 稳定性与求解</h3><span class="group-count">2 个专题</span></div>
       <p class="group-description">同一个 PDE，换一种离散或迭代方式：什么时候稳、什么时候炸、收敛得多快。</p>
       <div class="cards">
         <article class="card" data-search="Laplace 迭代 Jacobi Gauss Seidel SOR 超松弛 谱半径 收敛速度 五点差分 数值方法 iterative solver">
