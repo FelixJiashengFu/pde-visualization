@@ -15,12 +15,18 @@ let e3=0;for(const k of['gauss','box'])for(let x=-2;x<=2;x+=0.173){const p=W.psi
 // 4 方块冲量留下的平台高度 = ∫ψ/(2c)
 ok('方块冲量：t 足够大时 u(0,t) = 1.4/(2c)',Math.abs(W.u(W.phiPresets.none,W.psiPresets.box,c,0,3)-1.4/(2*c))<1e-12);
 // 5 有限弦：边界条件、周期、能量、反射符号
-const Lw=4;let bcF=0,bcN=0,per=0,dE=0;
+const Lw=4;let bcF=0,bcN=0,per=0,dE=0,mean=0;
 for(const kind of['disp','vel'])for(const bc of['fixed','free']){const F=W.finite({Lw,p:1.2,w:0.3,A:1,kind,bc,c:1});const E0=F.energy(0,3000).tot;
   for(let t=0;t<=16;t+=0.731){if(bc==='fixed')bcF=Math.max(bcF,Math.abs(F.U(0,t)),Math.abs(F.U(Lw,t)));else bcN=Math.max(bcN,Math.abs(F.Ux(0,t)),Math.abs(F.Ux(Lw,t)));dE=Math.max(dE,Math.abs(F.energy(t,3000).tot-E0)/E0)}
-  if(bc==='fixed')for(let x=0.1;x<Lw;x+=0.37)per=Math.max(per,Math.abs(F.U(x,1.7+8)-F.U(x,1.7)))}
+  const expectedMean=bc==='free'&&kind==='vel'?0.3*Math.sqrt(Math.PI)/Lw:0;
+  mean=Math.max(mean,Math.abs(F.meanVelocity-expectedMean));
+  for(let x=0.1;x<Lw;x+=0.37){
+    const drift=F.U(x,1.7+8)-F.U(x,1.7);
+    per=Math.max(per,Math.abs(drift-8*expectedMean));
+  }
+}
 ok('固定端：u(0,t) = u(L,t) = 0',bcF<1e-12,`max ${bcF.toExponential(2)}`);ok('自由端：uₓ(0,t) = uₓ(L,t) = 0',bcN<1e-10,`max ${bcN.toExponential(2)}`);
-ok('两端固定：解以 2L/c 为周期',per<1e-12);ok('四种组合下能量守恒（相对漂移 < 1e-9）',dE<1e-9,`max ${dE.toExponential(2)}`);
+ok('振动以 2L/c 为周期，自由端非零平均初速叠加整体漂移',per<1e-12&&mean<1e-12);ok('四种组合下能量守恒（相对漂移 < 1e-9）',dE<1e-9,`max ${dE.toExponential(2)}`);
 const Ff=W.finite({Lw,p:1.2,w:0.3,A:1,kind:'disp',bc:'fixed',c:1}),Fn=W.finite({Lw,p:1.2,w:0.3,A:1,kind:'disp',bc:'free',c:1});
 ok('固定端反射后翻转：u(p, 2p) ≈ −½',Math.abs(Ff.U(1.2,2.4)+0.5)<1e-3,`u = ${Ff.U(1.2,2.4).toFixed(5)}`);ok('自由端反射后不翻转：u(p, 2p) ≈ +½',Math.abs(Fn.U(1.2,2.4)-0.5)<1e-3,`u = ${Fn.U(1.2,2.4).toFixed(5)}`);
 // 6 解析导数与数值导数一致

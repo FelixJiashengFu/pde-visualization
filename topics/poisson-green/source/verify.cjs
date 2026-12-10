@@ -113,7 +113,7 @@ check('圆盘 G 在源点外调和；与基本解之差在源附近有界', () =
   const r = Math.hypot(0.3, 0.2), rs = 1 / r;                                     // |ξ|，|ξ*|
   close(d, -Math.log(r * (rs - r)) / (2 * PI), 1e-6);                              // 极限 −(1/2π)log(|ξ||ξ*−ξ|)
 });
-check('圆盘 Poisson 核 = −∂G/∂r_ξ|_{r=1}，且 ∫K dθ = 2π·(1/2π) = 1', () => {
+check('圆盘 Poisson 核 = ∂G/∂r_ξ|_{r=1}，且 ∫K dθ = 2π·(1/2π) = 1', () => {
   const x = 0.3, y = -0.4, th = 0.9, h = 1e-6;
   const xi = (r) => [r * Math.cos(th), r * Math.sin(th)];
   const a = xi(1 - h);
@@ -152,10 +152,12 @@ check('球 G 在单位球面上恒为 0', () => {
     for (const d of [[1, 0, 0], [0, -1, 0], [0.6, 0.0, 0.8], [-0.48, 0.6, 0.64]])
       close(C.sphereGreen(d[0], d[1], d[2], s[0], s[1], s[2]), 0, 1e-13);
 });
-check('球 G 对称、内部为负、球心源退化为基本解、源外调和', () => {
+check('球 G 对称、内部为负、球心源包括常数修正、源外调和', () => {
   close(C.sphereGreen(0.3, 0.1, -0.2, -0.4, 0.5, 0.2), C.sphereGreen(-0.4, 0.5, 0.2, 0.3, 0.1, -0.2), 1e-13);
   assert(C.sphereGreen(0.1, 0.2, 0.1, 0.3, -0.2, 0.4) < 0);
-  close(C.sphereGreen(0.4, 0.3, 0.2, 0, 0, 0), C.fundamental3D(0.4, 0.3, 0.2), 1e-14);
+  close(C.sphereGreen(0.4, 0.3, 0.2, 0, 0, 0), C.fundamental3D(0.4, 0.3, 0.2) + 1 / (4 * PI), 1e-14);
+  close(C.sphereGreen(0, 0, 1, 0, 0, 0), 0, 1e-14);
+  close(C.sphereGreen(0.4, 0.3, 0.2, 1e-8, 0, 0), C.sphereGreen(0.4, 0.3, 0.2, 0, 0, 0), 1e-8);
   const f = (x, y, z) => C.sphereGreen(x, y, z, 0.3, 0.2, -0.1);
   close(lap3(f, -0.3, 0.4, 0.2, 1e-2), 0, 1e-3);
 });
@@ -249,7 +251,8 @@ check('SOR 求解 Δu=1：离散残差 Δ_h u − 1 < 1e-9，边界为 0，u ≤
   let res = 0, umax = -Infinity;
   for (let j = 1; j < s.ny - 1; j++) for (let i = 1; i < s.nx - 1; i++) res = Math.max(res, Math.abs(L[j * s.nx + i] - 1));
   for (let k = 0; k < s.u.length; k++) umax = Math.max(umax, s.u[k]);
-  assert(res < 1e-9, '残差 ' + res); assert(umax <= 1e-14);
+  assert(res < 1e-9, '残差 ' + res);
+  close(s.residual, res, 1e-15); assert(umax <= 1e-14);
   for (let i = 0; i < s.nx; i++) { close(s.u[i], 0, 0); close(s.u[(s.ny - 1) * s.nx + i], 0, 0); }
   close(s.u[8 * s.nx + 8], -0.0736713533, 1e-3);
 });
@@ -290,7 +293,7 @@ check('单文件离线：无外部脚本 / 样式 / CDN / 字体请求', () => {
   assert(!/<script[^>]+src\s*=/i.test(html), '存在 <script src>');
   assert(!/<link[^>]+href\s*=\s*["']https?:/i.test(html), '存在外部 link');
   assert(!/@import|url\(\s*["']?https?:/i.test(html), '存在外部 @import / url()');
-  assert(!/(?:src|href)\s*=\s*["']https?:\/\//i.test(html), '存在外部 src/href');
+  assert(!/<(?!a\b)[a-z][^>]*\b(?:src|href)\s*=\s*["']https?:\/\//i.test(html), '存在自动加载的外部资源');
 });
 check('内核不依赖 DOM：无 document / window / requestAnimationFrame', () => {
   assert(!/\bdocument\b/.test(src)); assert(!/\bwindow\b/.test(src)); assert(!/requestAnimationFrame/.test(src));

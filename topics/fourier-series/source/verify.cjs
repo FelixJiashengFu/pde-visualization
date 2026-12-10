@@ -19,6 +19,10 @@ let fm=0;for(let i=1;i<=4000;i++)fm=Math.max(fm,F.partial(c,50,i*PI/4000,true));
 ok('跳跃点处 S_N(0) = 0 = ½[f(0−)+f(0+)]',Math.abs(F.partial(c,200,0))<1e-12);
 c=F.coeffs(P.abs,'full',400);ok('|x| 在连续点 x=1：|S₄₀₀(1) − 1| < 10⁻³',Math.abs(F.partial(c,400,1)-1)<1e-3);
 // Parseval
+const singleMode = F.coeffs(Math.cos, 'full', 4);
+ok('Fejér 平均保留模态的振幅误差也计入 Parseval', Math.abs(F.l2err(singleMode, 1, 1, true) - 0.5) < 1e-12);
+ok('零函数的相对 L² 误差无定义', F.l2err(F.coeffs(() => 0, 'full', 4), 0, 4, true) === null);
+ok('奇延拓在周期接缝 ±π 处取奇周期代表值 0', F.ext(P.parab, 'sine', Math.PI) === 0 && F.ext(P.parab, 'sine', -Math.PI) === 0);
 ok('(1/π)∫x² 的 L² 范数平方 = 2π²/3',Math.abs(F.normSq(P.saw,'full')-2*PI*PI/3)<1e-6);
 c=F.coeffs(P.square,'full',400);let s=0;for(let n=1;n<=400;n++)s+=c.b[n]**2;let tail=0;for(let n=401;n<2e6;n+=2)tail+=16/(n*n*PI*PI);ok('方波 Parseval：Σbₙ²（含尾部）= (1/π)∫1 = 2',Math.abs(s+tail-2)<1e-5,`和 = ${(s+tail).toFixed(7)}`);
 // 延拓

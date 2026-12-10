@@ -13,11 +13,11 @@
   'use strict';
 
   /* ---------------------------------------------------------------
-     1. Constants — CODATA 2018 (SI)
+     1. Constants — CODATA 2022 (SI)
      --------------------------------------------------------------- */
   var C0    = 299792458;            // m/s   (exact, defines the metre)
-  var EPS0  = 8.8541878128e-12;     // F/m
-  var MU0   = 1.25663706212e-6;     // N/A^2
+  var EPS0  = 8.8541878188e-12;     // F/m
+  var MU0   = 1.25663706127e-6;     // N/A^2
   var QE    = 1.602176634e-19;      // C
   var HPLANCK = 6.62607015e-34;     // J s
   var KB    = 1.380649e-23;         // J/K
@@ -558,8 +558,8 @@
     var t0 = Date.now();
 
     /* --- constants --- */
-    add('c = 1/sqrt(eps0 mu0)', 'constants', cFromConstants(), C0, 1e-9, 'm/s', 'CODATA-2018 vs the defined value of c');
-    add('eta0 = sqrt(mu0/eps0)', 'constants', eta0(), 376.730313668, 1e-9, 'ohm');
+    add('c = 1/sqrt(eps0 mu0)', 'constants', cFromConstants(), C0, 1e-9, 'm/s', 'CODATA 2022 vs the defined value of c');
+    add('eta0 = sqrt(mu0/eps0)', 'constants', eta0(), 376.730313412, 1e-9, 'ohm');
 
     /* --- Gauss law: flux of a point charge through closed surfaces --- */
     var Q = 1e-9;
@@ -608,7 +608,7 @@
 
     /* --- plane wave energy --- */
     var pw = planeWave(0.37, 1.1, 3.0, 2.0, 2.0 * C0);
-    add('u_E = u_B pointwise', 'energy', pw.uE, pw.uB, 1e-12, 'J/m^3', 'equipartition for a plane wave');
+    add('u_E = u_B pointwise', 'energy', pw.uE, pw.uB, 3e-12, 'J/m^3', 'plane-wave equipartition within CODATA rounding');
     add('|S| = c u', 'energy', Math.abs(pw.S) / pw.u, C0, 1e-12, 'm/s');
 
     /* --- FDTD --- */

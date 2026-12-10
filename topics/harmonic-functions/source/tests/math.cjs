@@ -21,5 +21,8 @@ check('Constant circle and disk means',()=>{close(circle(()=>1,.4,.1,.3),1);clos
 check('Harmonic outward derivatives cancel in line integral',()=>{const R=.75;close(TAU*R*angular(p=>2*R*Math.cos(2*p)),0)});
 check('Nonharmonic boundary and interior integrals agree',()=>{const R=.5;close(TAU*R*angular(()=>2*R),4*Math.PI*R*R)});
 check('Gradient-square integration gives energy parabola',()=>{for(const l of [-1.5,-.6,0,.6,1.5]){const integral=Math.PI*disk((x,y)=>.5*((1-2*l*x)**2+(-2*l*y)**2),0,0,1);close(integral,Math.PI/2+Math.PI*l*l);for(const t of [0,.5,1,2]){const x=Math.cos(t),y=Math.sin(t);close(x+l*(1-x*x-y*y),x)}}});
-fs.writeFileSync(path.join(__dirname,'math-results.json'),JSON.stringify({checks:results.length,passed:results.length,results},null,2)+'\n');
-console.log(`Mathematical checks: ${results.length}/${results.length} passed.`);
+if (require.main === module) {
+  fs.writeFileSync(path.join(__dirname,'math-results.json'),JSON.stringify({checks:results.length,passed:results.length,results},null,2)+'\n');
+  console.log(`Mathematical checks: ${results.length}/${results.length} passed.`);
+}
+module.exports = results;

@@ -75,7 +75,7 @@
 
 ## 约定与来源
 
-* 单位制：**SI**（常数取 CODATA-2018）；页内同时给出高斯单位制的对照表
+* 单位制：**SI**（常数取 CODATA 2022）；页内同时给出高斯单位制的对照表
 * Sod 参考值：E. F. Toro, Riemann Solvers and Numerical Methods for Fluid Dynamics
 * 方程编号 (M1)–(M4)、(13.6)–(13.11) 为本篇自编，便于引用；教材编号请以原书为准
 

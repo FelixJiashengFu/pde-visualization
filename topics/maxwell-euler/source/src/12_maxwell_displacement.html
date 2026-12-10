@@ -65,24 +65,23 @@ c^2=\frac{1}{\eps_0\mu_0}\ }$$
 关键在于：$c$ 由两个<b>静电/静磁</b>常数决定。</p>
 
 <div class="eq plain">
-$$c=\frac{1}{\sqrt{\eps_0\mu_0}}=\frac{1}{\sqrt{(8.854\,187\,8128\times10^{-12})(1.256\,637\,062\,12\times10^{-6})}}
+$$c=\frac{1}{\sqrt{\eps_0\mu_0}}=\frac{1}{\sqrt{(8.854\,187\,8188\times10^{-12})(1.256\,637\,061\,27\times10^{-6})}}
 =\ <span data-live="c-from-constants" class="mono">…</span>\ \mathrm{m/s}$$
 </div>
 
-<p>把 CODATA-2018 的数值代进去（页面加载时实时计算）：</p>
+<p>把 CODATA 2022 的数值代进去（页面加载时实时计算）：</p>
 
 <table class="data small">
   <tr><th>组合常数</th><th>数值</th><th>意义</th></tr>
-  <tr><td>$\eps_0$（来自库仑定律）</td><td class="num">8.854 187 8128 × 10⁻¹² F/m</td><td>静电学测量</td></tr>
-  <tr><td>$\mu_0$（来自安培力定义）</td><td class="num">1.256 637 062 12 × 10⁻⁶ N/A²</td><td>静磁学测量</td></tr>
-  <tr><td>$c=1/\sqrt{\eps_0\mu_0}$</td><td class="num" data-live="c-from-constants">…</td><td><b>恰好等于光速</b></td></tr>
+  <tr><td>$\eps_0$（来自库仑定律）</td><td class="num">8.854 187 8188 × 10⁻¹² F/m</td><td>2022 CODATA 推荐值</td></tr>
+  <tr><td>$\mu_0$（来自安培力定义）</td><td class="num">1.256 637 061 27 × 10⁻⁶ N/A²</td><td>2022 CODATA 推荐值</td></tr>
+  <tr><td>$c=1/\sqrt{\eps_0\mu_0}$</td><td class="num" data-live="c-from-constants">…</td><td>由舍入后的常数复算</td></tr>
   <tr><td>真空阻抗 $\eta_0=\sqrt{\mu_0/\eps_0}$</td><td class="num" data-live="eta0">…</td><td>$\Omega$，后面算能流要用</td></tr>
 </table>
 
 <div class="callout key">
   <span class="h">这一步意味着什么</span>
-  <p class="small">两个来自<b>静态</b>实验的常数，组合出一个速度，而这个速度恰好是光速。
-  于是"光是电磁波"成为推论。1983 年起，米的定义反过来被 $c$ 固定：$c\equiv299\,792\,458\ \mathrm{m/s}$ 是<b>定义值</b>，不再有测量误差。</p>
+  <p class="small">Maxwell 方程给出的真空波速与光速一致。1983 年起，米的定义由 $c$ 固定：$c\equiv299\,792\,458\ \mathrm{m/s}$ 是定义值。现代 SI 中 $\eps_0$ 与 $\mu_0$ 的推荐值相关，由精细结构常数及固定的 SI 常数确定。表中的舍入值可复算出同样的整数米每秒。</p>
   <p class="small">另外注意：$c$ 与频率无关。这解释了为什么真空是<b>无色散</b>的——所有颜色的光以同一速度传播，所以我们能看见遥远的恒星。
   （在介质中，$v=1/\sqrt{\eps\mu}=c/n$，而 $n$ 通常随频率变化，于是有棱镜色散。）</p>
 </div>

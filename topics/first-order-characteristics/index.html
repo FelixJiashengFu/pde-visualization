@@ -17,13 +17,13 @@ a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));
 main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}
 .section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}
+.card{min-width:0;background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}
 .card h3{margin:0 0 10px;font-size:1.1rem}.card p{margin:8px 0;color:var(--soft)}
 .tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}
 .conclusion{border-left:4px solid var(--gold);padding:16px 20px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.035));border-radius:0 15px 15px 0;margin-top:16px;color:var(--soft)}.conclusion strong{color:#ffe49b}
 .eq{overflow-x:auto;padding:13px 16px;background:#0a1429;border:1px solid rgba(110,135,187,.22);border-radius:10px;color:#f4f8ff;margin:11px 0 0;text-align:center;font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;font-size:1.12rem;white-space:nowrap}.eq i{font-style:italic}
 .symbol-note{font-size:.84rem;line-height:1.55;color:var(--muted);padding:7px 3px 0;margin:0 0 6px}.symbol-note b{color:var(--soft);font-weight:650}
-code{background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
+code{overflow-wrap:anywhere;background:#101a31;border:1px solid #263955;border-radius:5px;padding:0 4px;font-size:.88em}
 .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.control{min-width:120px;flex:1 1 130px}.control.sel{flex:1 1 210px}
 .control label{display:block;font-size:.8rem;color:var(--muted);font-weight:650;margin-bottom:5px}.control label output{color:var(--gold);font-weight:800;margin-left:4px}
 .control input,.control select{width:100%;background:#111b34;color:var(--text);border:1px solid #52647f;border-radius:9px;padding:9px 10px;font:inherit;min-height:42px}
@@ -48,7 +48,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
   <section class="hero">
     <p class="eyebrow">First order · 一阶线性与拟线性方程</p>
     <h1>一阶方程与特征线：<br><em>把 PDE 化成一条条 ODE</em></h1>
-    <p class="lead">一阶方程里，信息沿某些曲线被"原样搬运"——这些曲线叫特征线。找到它们，一个偏微分方程就退化成一族常微分方程；再问它们什么时候相撞，就得到激波诞生的时刻 <code>t*</code>。</p>
+    <p class="lead">一阶方程里，初值的影响沿某些曲线传播——这些曲线叫特征线。找到它们，一个偏微分方程就退化成一族常微分方程；再问它们什么时候相撞，就能判定光滑解何时失效 <code>t*</code>。</p>
     <p class="sub">长度、时间与速度都用无量纲单位。所有图形在浏览器内实时计算，单文件、可离线打开。</p>
     <nav class="nav">
       <a href="#model">方程与条件</a>
@@ -84,11 +84,11 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
         <span class="tag">拟线性 · 非线性</span>
         <h3>无粘拟线性方程</h3>
         <p class="eq"><i>u</i><sub>t</sub> + <i>u</i> <i>u</i><sub>x</sub> = 0</p>
-        <p class="symbol-note"><b>读法：</b>特征斜率就是解本身：<code>dx/dt = u₀(ξ)</code>。陡的地方走得快、缓的地方走得慢，于是特征线会相交。</p>
-        <p>相交时刻 <i>t</i>* = −1 / min u₀′(ξ)。到那一刻，古典解不再存在，激波出现。</p>
+        <p class="symbol-note"><b>读法：</b>特征速度就是解本身：<code>dx/dt = u₀(ξ)</code>。当左侧状态比右侧大时，左侧特征线会追上右侧。</p>
+        <p>光滑初值在 min u₀′ &lt; 0 时于 <i>t</i>* = −1 / min u₀′(ξ) 首次失去局部可逆性。当 u₀′ ≥ 0 时，映射保持可逆。</p>
       </article>
     </div>
-    <div class="conclusion"><strong>一句话：</strong>一阶方程的解，就是"初值沿着特征线旅行"的结果；特征线的交点、端点与包络，分别对应激波、边界与焦散。</div>
+    <div class="conclusion"><strong>一句话：</strong>沿特征线用链式法则求解。无源输运保留初值；Burgers 方程的特征映射失去可逆性后，需要守恒律的熵解来续接。</div>
   </section>
 
   <section id="exp1">
@@ -97,7 +97,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
     <div class="controls">
       <div class="control sel"><label for="shape">初值形状</label>
         <select id="shape">
-          <option value="sine">正弦 u₀ = A sin x</option>
+          <option value="sine">正弦 u₀ = −A sin x</option>
           <option value="linear">线性衰减 u₀ = −A·x/4</option>
           <option value="step">下降阶梯 u₀ = A(1 − H(x))</option>
         </select>
@@ -115,16 +115,16 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <div class="card viz-card">
         <div class="viz-title"><h3>t 时刻的剖面 u(x,t)</h3><span>多值区画成散点</span></div>
         <canvas class="plot tall" id="profile"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>单值古典解</span><span><i class="swatch" style="background:var(--pink)"></i>多值分支</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>单值特征分支</span><span><i class="swatch" style="background:var(--pink)"></i>多值分支</span></div>
       </div>
     </div>
     <div class="readout">
-      <div class="metric"><label>特征斜率范围</label><strong id="mSlope">—</strong></div>
+      <div class="metric"><label>特征速度 dx/dt 范围（初始窗口）</label><strong id="mSlope">—</strong></div>
       <div class="metric"><label>冲击时刻 t*</label><strong id="mTstar">—</strong></div>
       <div class="metric"><label>当前 t / t*</label><strong id="mRatio">—</strong></div>
       <div class="metric"><label>该时刻分支数</label><strong id="mBranch">—</strong></div>
     </div>
-    <div class="status" id="st1">拖动时刻滑块：当 t 越过 t*，同一 x 上会出现多条特征线，剖面由单值曲线变成多值分支。</div>
+    <div class="status" id="st1">拖动时刻滑块：当 t 越过 t*，比较正弦预设的折叠与线性预设在 t* 的整体聚焦。</div>
   </section>
 
   <section id="exp2">
@@ -139,7 +139,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <div class="card viz-card">
         <div class="viz-title"><h3>沿特征线 du/dt = f</h3><span>源项把 u 抬起来</span></div>
         <canvas class="plot" id="sourceExp"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>f = 0</span><span><i class="swatch" style="background:var(--gold)"></i>f = 0.6（常数源）</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>f = 0</span><span><i class="swatch" style="background:var(--gold)"></i>滑块设定的常数源</span></div>
       </div>
     </div>
     <div class="controls" style="margin-top:14px">
@@ -154,25 +154,25 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
     <h2>实验三：守恒律与 Rankine–Hugoniot 速度</h2>
     <div class="controls">
       <div class="control sel"><label for="flux">通量 F(u)</label>
-        <select id="flux"><option value="quad">F(u) = u²/2（凸）</option><option value="cubic">F(u) = u³/3（凸，u>0）</option></select>
+        <select id="flux"><option value="quad">F(u) = u²/2（凸）</option><option value="cubic">F(u) = u³/3（跨零改变凸性）</option></select>
       </div>
       <div class="control range"><label for="uL">左状态 u_L <output id="uLOut">1.20</output></label><input id="uL" type="range" min="-1.5" max="2" step="0.05" value="1.2"></div>
       <div class="control range"><label for="uR">右状态 u_R <output id="uROut">-0.40</output></label><input id="uR" type="range" min="-1.5" max="2" step="0.05" value="-0.4"></div>
     </div>
     <div class="viz-grid">
       <div class="card viz-card">
-        <div class="viz-title"><h3>阶梯初值与激波轨迹</h3><span>x = s·t</span></div>
+        <div class="viz-title"><h3>阶梯初值与熵解波形</h3><span>横轴 x · 纵轴 t</span></div>
         <canvas class="plot" id="rh"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>初值阶梯</span><span><i class="swatch" style="background:var(--gold)"></i>激波线（压缩）</span><span><i class="swatch" style="background:var(--violet)"></i>膨胀扇（稀疏）</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>初值阶梯</span><span><i class="swatch" style="background:var(--gold)"></i>激波线</span><span><i class="swatch" style="background:var(--violet)"></i>膨胀扇（稀疏）</span></div>
       </div>
       <div class="card viz-card">
-        <div class="viz-title"><h3>激波速度 s 与熵条件</h3><span>Lax：F′(u_L) ≥ s ≥ F′(u_R)</span></div>
+        <div class="viz-title"><h3>激波速度 s 与熵条件</h3><span>Lax：F′(u_L) ≥ s ≥ F′(u_R)（整段候选激波）</span></div>
         <canvas class="plot" id="entropy"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>F(u)</span><span><i class="swatch" style="background:var(--pink)"></i>割线斜率 s</span><span><i class="swatch" style="background:var(--gold)"></i>端点斜线</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>F(u)</span><span><i class="swatch" style="background:var(--pink)"></i>割线斜率 s</span><span><i class="swatch" style="background:var(--gold)"></i>端点切线</span></div>
       </div>
     </div>
     <div class="readout">
-      <div class="metric"><label>激波速度 s</label><strong id="mS">—</strong></div>
+      <div class="metric"><label>整段割线斜率 s</label><strong id="mS">—</strong></div>
       <div class="metric"><label>F′(u_L)</label><strong id="mFL">—</strong></div>
       <div class="metric"><label>F′(u_R)</label><strong id="mFR">—</strong></div>
       <div class="metric"><label>Lax 熵条件</label><strong id="mEnt">—</strong></div>
@@ -185,28 +185,37 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
     <h2>读数与解释</h2>
     <div class="card">
       <p class="eq">x(t; ξ) = ξ + t u₀(ξ) · t* = −1 / min u₀′(ξ) · s = [F] / [u]</p>
-      <p class="symbol-note"><b>三个式子的读法：</b>第一式说特征线是"直的"，斜率由初值决定；第二式说最陡的下降处最先追上前面的慢点，交点时间就是 t*；第三式说激波速度不是某个特征速度，而是两个状态之间通量的割线斜率。</p>
+      <p class="symbol-note"><b>三个式子的读法：</b>第一式说特征线是"直的"，速度 dx/dt 由初值决定；第二式说最陡的下降处最先追上前面的慢点，t* 时映射的导数首次为零；第三式说激波速度不是某个特征速度，而是两个状态之间通量的割线斜率。</p>
       <div class="grid3" style="margin-top:14px">
         <div class="metric"><label>为什么激波速度是割线</label><strong>守恒量跨越间断的收支平衡</strong></div>
-        <div class="metric"><label>为什么需要熵条件</label><strong>割线斜率可能被两侧特征速度同时"穿过"</strong></div>
-        <div class="metric"><label>为什么稀疏不产生激波</label><strong>特征线在散开而不是相撞</strong></div>
+        <div class="metric"><label>为什么需要熵条件</label><strong>守恒关系允许多种间断，需要挑选熵解</strong></div>
+        <div class="metric"><label>膨胀扇怎样形成</label><strong>中间状态连续地衔接两侧特征速度</strong></div>
       </div>
     </div>
   </section>
 
   <section id="scope">
+    <div class="card">
+      <h3>三步实验</h3>
+      <ol>
+        <li>用正弦初值和 A=1 分别查看 t=0.8、1.0、1.4。先观察剖面变陡，再查看折叠区。换成线性衰减并设 A=2，在 t=2 观察整族特征线同时到达 x=0。</li>
+        <li>把实验二的 ξ 设为 0，对照左图的静止特征线。右图另取 c=1 与 u₀=1，把源强度从 0 调到 1，核对沿特征线的增量为 t。</li>
+        <li>用二次通量比较 (u<sub>L</sub>,u<sub>R</sub>)=(1,0) 与 (0,1)。再选三次通量及 (−1,1)，观察速度 0.25 的激波怎样与速度 0.25–1 的膨胀扇相接。</li>
+      </ol>
+      <p>进阶阅读 <a href="https://www.clawpack.org/riemann_book/html/Burgers.html">Clawpack 的 Burgers Riemann 问题</a> 与 <a href="https://www.clawpack.org/riemann_book/html/Nonconvex_scalar.html">非凸标量守恒律</a>。</p>
+    </div>
     <p class="section-kicker">Scope</p>
     <h2>适用范围与验证</h2>
     <div class="grid2">
       <div class="card">
-        <h3>这里做对了什么</h3>
-        <p>特征线公式、<i>t</i>* 公式、Rankine–Hugoniot 速度与 Lax 熵条件都是<b>精确结论</b>；特征线族、剖面与激波轨迹是<b>数值绘制</b>（RK4 与二分求根），不是逐点解析。</p>
-        <p>变系数 c(x)=x 的指数解 x=ξe^t 在页面上解析给出；一般 c(x,t) 用 RK4 数值积分，误差随步长下降。</p>
-        <p>页面不实现完整的熵 Riemann 求解器，也不处理真正多值解的"守恒修正"；多值区只如实显示多个分支，并明确标注古典解已失效。</p>
+        <h3>解析模型与绘图范围</h3>
+        <p>本页用解析特征映射绘图，正弦剖面在映射的单调区间内用二分求根。线性和阶梯剖面使用各自的闭式关系。</p>
+        <p>变系数示例 c(x)=x 采用解析解 x=ξe^t；验证脚本另用 RK4 积分核对这个结果。</p>
+        <p>实验一展示自由延长的特征分支。实验三对二次和三次通量给出阶梯初值的熵解波形。三次通量跨越零点时可能出现复合波，激波端点满足割线与切线相接。</p>
       </div>
       <div class="card">
         <h3>验证方式</h3>
-        <p>运行 <code>node topics/first-order-characteristics/source/verify.cjs</code>，共 20 项检查：常数/变系数特征线、沿特征守恒、源项积分、冲击时刻公式、Rankine–Hugoniot 速度、Lax 熵条件、多值分支检测、单文件结构与内核无 DOM 依赖。</p>
+        <p>运行 <code>node topics/first-order-characteristics/source/verify.cjs</code>，检查覆盖常数/变系数特征线、沿特征守恒、源项积分、冲击时刻公式、Rankine–Hugoniot 速度、Lax 熵条件、折叠和聚焦分支、三次通量的复合波、等状态、单文件结构与内核无 DOM 依赖。</p>
         <p>检查脚本从 <code>index.html</code> 抽取 <code>&lt;script id="core"&gt;</code> 的数学内核，在 Node 中独立执行。</p>
         <p><a href="source/README.md">源码与验证说明 →</a> · <a href="README.md">专题说明 →</a></p>
       </div>
@@ -239,12 +248,12 @@ const CharCore = (function () {
     for (let i = 0; i <= n; i++) { const xi = a + (b - a) * i / n; m = Math.min(m, du0(xi)); }
     return m < 0 ? -1 / m : Infinity;
   }
-  function rhSpeed(F, uL, uR) { return (F(uR) - F(uL)) / (uR - uL); }
+  function rhSpeed(F, uL, uR) { return uL === uR ? null : (F(uR) - F(uL)) / (uR - uL); }
   function laxEntropy(F, uL, uR) {
     const s = rhSpeed(F, uL, uR);
     const dL = (F(uL + 1e-6) - F(uL - 1e-6)) / 2e-6;
     const dR = (F(uR + 1e-6) - F(uR - 1e-6)) / 2e-6;
-    return { s: s, dL: dL, dR: dR, ok: dL >= s && s >= dR };
+    return { s: s, dL: dL, dR: dR, ok: s !== null && dL >= s && s >= dR };
   }
   function branches(u0, x, t, a, b, n) {
     a = a === undefined ? -8 : a; b = b === undefined ? 8 : b; n = n === undefined ? 2500 : n;
@@ -258,14 +267,15 @@ const CharCore = (function () {
         if (fm === 0) { out.push(mid); return; }
         if ((flo < 0) === (fm < 0)) { lo = mid; flo = fm; } else { hi = mid; }
       }
-      out.push(0.5 * (lo + hi));
+      const xi = (lo + hi) / 2;
+      if (Math.abs(xi + t * u0(xi) - x) < 1e-9) out.push(xi);
     }
     let prevXi = a, prevF = a + t * u0(a) - x;
     if (Math.abs(prevF) < 1e-12) out.push(a);
     for (let i = 1; i <= n; i++) {
       const xi = a + (b - a) * i / n;
       const f = xi + t * u0(xi) - x;
-      if (Math.abs(f) < 1e-12) { emit(prevXi, xi); }
+      if (Math.abs(f) < 1e-12) { out.push(xi); }
       else if (prevF * f < 0) { emit(prevXi, xi); }
       prevXi = xi; prevF = f;
     }
@@ -275,7 +285,96 @@ const CharCore = (function () {
     const bs = branches(u0, x, t);
     return bs.map(function (xi) { return u0(xi); });
   }
-  return { rk4: rk4, charX: charX, shockTime: shockTime, rhSpeed: rhSpeed, laxEntropy: laxEntropy, branches: branches, fieldAt: fieldAt };
+  const period = 2 * Math.PI;
+
+  function profileValues(shape, x, t, amplitude) {
+    if (shape === 'step') {
+      const values = [];
+      if (x < amplitude * t) values.push(amplitude);
+      if (x >= 0) values.push(0);
+      return values;
+    }
+    if (shape === 'linear') {
+      const scale = 1 - amplitude * t / 4;
+      if (Math.abs(scale) < 1e-12) return x === 0 ? [-2, -1, 0, 1, 2] : [];
+      return [-amplitude * x / (4 * scale)];
+    }
+
+    const mu = amplitude * t;
+    if (mu === 0) return [-amplitude * Math.sin(x)];
+    // |x − ξ| ≤ μ. Split this interval at every stationary point of the map.
+    const a = x - mu - 1e-9, b = x + mu + 1e-9;
+    const cuts = [a, b];
+    if (mu > 1) {
+      const angle = Math.acos(1 / mu);
+      for (let k = Math.floor(a / period); k <= Math.ceil(b / period); k++) {
+        for (const point of [k * period - angle, k * period + angle]) {
+          if (point > a && point < b) cuts.push(point);
+        }
+      }
+    }
+    cuts.sort((left, right) => left - right);
+    const u0 = (xi) => -amplitude * Math.sin(xi);
+    const roots = [];
+    for (let i = 1; i < cuts.length; i++) {
+      const segment = branches(u0, x, t, cuts[i - 1], cuts[i], 1);
+      for (const root of segment) {
+        if (!roots.length || Math.abs(root - roots[roots.length - 1]) > 1e-8) roots.push(root);
+      }
+    }
+    return roots.map(u0);
+  }
+
+  function overlapBands(shape, t, amplitude, left, right) {
+    if (shape === 'step') return [[0, amplitude * t]];
+    const mu = t * amplitude;
+    if (shape === 'linear' || mu <= 1) return [];
+    const angle = Math.acos(1 / mu);
+    const width = mu * Math.sin(angle) - angle;
+    const bands = [];
+    for (let k = Math.ceil((left - width) / period); k <= Math.floor((right + width) / period); k++) {
+      const center = k * period;
+      bands.push([Math.max(left, center - width), Math.min(right, center + width)]);
+    }
+    return bands;
+  }
+
+  const fluxes = {
+    quad: { value: (u) => u * u / 2, derivative: (u) => u },
+    cubic: { value: (u) => u * u * u / 3, derivative: (u) => u * u }
+  };
+
+  function riemann(type, uL, uR) {
+    const { value, derivative } = fluxes[type];
+    const dL = derivative(uL), dR = derivative(uR);
+    const s = rhSpeed(value, uL, uR);
+    const wave = { s, dL, dR, shock: null, fan: null };
+    if (s === null) return wave;
+
+    if (type === 'quad') {
+      if (uL > uR) wave.shock = s;
+      else wave.fan = [dL, dR];
+      return wave;
+    }
+
+    // The cubic flux is odd. Reflecting both states leaves wave speeds unchanged.
+    const left = uL < uR ? uL : -uL;
+    const right = uL < uR ? uR : -uR;
+    if (left >= 0) {
+      wave.fan = [dL, dR];
+    } else {
+      // For a < 0 the chord from a to −a/2 is tangent at the right endpoint.
+      const tangentState = -left / 2;
+      if (right <= tangentState) wave.shock = s;
+      else {
+        wave.shock = derivative(tangentState);
+        wave.fan = [wave.shock, dR];
+      }
+    }
+    return wave;
+  }
+
+  return { rk4, charX, shockTime, rhSpeed, laxEntropy, branches, fieldAt, profileValues, overlapBands, riemann, fluxes };
 })();
 </script>
 
@@ -317,29 +416,27 @@ const CharCore = (function () {
   }
 
   const shapes = {
-    sine: { u0: function (x, A) { return -A * Math.sin(x); }, du0: function (x, A) { return -A * Math.cos(x); }, label: 'u₀ = −A sin x' },
-    linear: { u0: function (x, A) { return -A * x / 4; }, du0: function (x) { return -0.25; }, label: 'u₀ = −A x/4' },
-    step: { u0: function (x, A) { return x < 0 ? A : 0; }, du0: function () { return -Infinity; }, label: 'u₀ = A(1 − H(x))' }
+    sine: { u0: (x, A) => -A * Math.sin(x), critical: (A) => 1 / A },
+    linear: { u0: (x, A) => -A * x / 4, critical: (A) => 4 / A },
+    step: { u0: (x, A) => x < 0 ? A : 0, critical: () => 0 }
   };
   const state = { shape: 'sine', A: 1, t: 0.4, playing: false };
 
   function drawFan() {
     const cv = $('fan'), f = fit(cv), ctx = f.ctx, h = f.h, w = f.w;
-    const xr = [-6, 6], tmax = Math.max(0.6, Math.min(2.4, (C.shockTime(shapes[state.shape].u0.bind(null), shapes[state.shape].du0.bind(null)) || 1.2) * 1.7)), tr = [0, tmax];
+    const xr = [-6, 6], tr = [0, Number($('time').max)];
     ctx.clearRect(0, 0, w, h);
     const b = box(w, h, xr, tr); grid(ctx, b, xr, tr, 'x', 't');
-    const sh = shapes[state.shape];
-    const u0 = function (x) { return sh.u0(x, state.A); };
-    const du0 = function (x) { return sh.du0(x, state.A); };
-    // 交叠区：采样网格里多值的地方涂粉
-    ctx.fillStyle = 'rgba(236,72,153,.13)';
-    for (let i = 0; i < 120; i++) {
-      for (let j = 0; j < 60; j++) {
-        const x = xr[0] + (xr[1] - xr[0]) * (i + 0.5) / 120;
-        const t = tr[0] + (tr[1] - tr[0]) * (j + 0.5) / 60;
-        if (C.branches(u0, x, t, -6, 6, 260).length > 1) {
-          ctx.fillRect(px(b, x) - 3, py(b, t) - 3, 6, 6);
-        }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+    const shape = shapes[state.shape];
+    const u0 = (x) => shape.u0(x, state.A);
+    // Shade each horizontal slice from the envelope of the characteristic map.
+    ctx.fillStyle = 'rgba(236,72,153,.22)';
+    for (let row = 0; row < 120; row++) {
+      const bottom = tr[1] * row / 120, top = tr[1] * (row + 1) / 120;
+      for (const [left, right] of C.overlapBands(state.shape, (top + bottom) / 2, state.A, ...xr)) {
+        ctx.fillRect(px(b, left), py(b, top), px(b, right) - px(b, left), py(b, bottom) - py(b, top) + 0.5);
       }
     }
     // 特征线族
@@ -354,15 +451,16 @@ const CharCore = (function () {
       ctx.stroke();
     }
     // 当前时刻
-    ctx.strokeStyle = 'var(--gold)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
     ctx.beginPath(); ctx.moveTo(b.x0, py(b, state.t)); ctx.lineTo(b.x1, py(b, state.t)); ctx.stroke(); ctx.setLineDash([]);
     // t*
-    const tst = C.shockTime(u0, du0, -6, 6, 800);
-    if (isFinite(tst) && tst < tr[1]) {
+    const tst = shape.critical(state.A);
+    if (tst > 0 && tst <= tr[1]) {
       ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 5]);
       ctx.beginPath(); ctx.moveTo(b.x0, py(b, tst)); ctx.lineTo(b.x1, py(b, tst)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#c4b5fd'; ctx.textAlign = 'left'; ctx.fillText('t* = ' + tst.toFixed(2), b.x0 + 6, py(b, tst) - 6);
     }
+    ctx.restore();
   }
 
   function drawProfile() {
@@ -379,57 +477,66 @@ const CharCore = (function () {
       ctx.textAlign = 'center'; ctx.fillText(x.toFixed(1), X, b.y1 + 15);
     }
     ctx.strokeStyle = 'rgba(150,175,215,.3)'; ctx.beginPath(); ctx.moveTo(b.x0, py2(0)); ctx.lineTo(b.x1, py2(0)); ctx.stroke();
-    const sh = shapes[state.shape];
-    const u0 = function (x) { return sh.u0(x, state.A); };
     const N = 320;
-    ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2; ctx.beginPath();
-    let started = false;
-    for (let i = 0; i <= N; i++) {
+    const samples = Array.from({ length: N + 1 }, (_, i) => {
       const x = xr[0] + (xr[1] - xr[0]) * i / N;
-      const vals = C.fieldAt(u0, x, state.t);
-      if (vals.length === 1) {
-        const X = px2(x), Y = py2(vals[0]);
-        if (!started) { ctx.moveTo(X, Y); started = true; } else ctx.lineTo(X, Y);
-      } else { started = false; }
+      return { x, values: C.profileValues(state.shape, x, state.t, state.A) };
+    });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip();
+    ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2; ctx.beginPath();
+    let previous = null;
+    for (const { x, values } of samples) {
+      if (values.length !== 1) { previous = null; continue; }
+      const value = values[0];
+      if (previous === null || (state.shape === 'step' && previous !== value)) {
+        ctx.moveTo(px2(x), py2(value));
+      } else {
+        ctx.lineTo(px2(x), py2(value));
+      }
+      previous = value;
     }
     ctx.stroke();
-    // 多值分支点
     ctx.fillStyle = 'rgba(236,72,153,.85)';
-    for (let i = 0; i <= N; i++) {
-      const x = xr[0] + (xr[1] - xr[0]) * i / N;
-      const vals = C.fieldAt(u0, x, state.t);
-      if (vals.length > 1) {
-        for (let k = 0; k < vals.length; k++) {
-          ctx.beginPath(); ctx.arc(px2(x), py2(vals[k]), 1.6, 0, Math.PI * 2); ctx.fill();
-        }
+    for (const { x, values } of samples) {
+      if (values.length < 2) continue;
+      for (const value of values) {
+        ctx.beginPath(); ctx.arc(px2(x), py2(value), 1.6, 0, Math.PI * 2); ctx.fill();
       }
     }
+    ctx.restore();
     ctx.fillStyle = '#9fb0cc'; ctx.textAlign = 'left'; ctx.fillText('x', b.x1 - 10, b.y1 + 15); ctx.fillText('u', 12, 16);
   }
 
   function updateLabels() {
-    const sh = shapes[state.shape];
-    const u0 = function (x) { return sh.u0(x, state.A); };
-    const du0 = function (x) { return sh.du0(x, state.A); };
-    let mn = Infinity, mx = -Infinity;
-    for (let x = -6; x <= 6; x += 0.05) { mn = Math.min(mn, u0(x)); mx = Math.max(mx, u0(x)); }
-    $('mSlope').textContent = mn.toFixed(2) + ' … ' + mx.toFixed(2);
-    const tst = C.shockTime(u0, du0, -6, 6, 800);
-    $('mTstar').textContent = isFinite(tst) ? tst.toFixed(3) : '∞（无交叠）';
-    $('mRatio').textContent = isFinite(tst) ? (state.t / tst).toFixed(2) : '—';
-    let multi = 0;
-    for (let x = -6; x <= 6; x += 0.5) { if (C.fieldAt(u0, x, state.t).length > 1) multi++; }
-    $('mBranch').textContent = multi > 0 ? '多值区间存在' : '单值（古典解）';
-    const s1 = $('st1');
+    const shape = shapes[state.shape];
+    const maxSpeed = state.A * (state.shape === 'linear' ? 1.5 : 1);
+    const minSpeed = state.shape === 'step' ? 0 : -maxSpeed;
+    $('mSlope').textContent = minSpeed.toFixed(2) + ' … ' + maxSpeed.toFixed(2);
+    const critical = shape.critical(state.A);
+    $('mTstar').textContent = critical.toFixed(3);
+    $('mRatio').textContent = critical > 0 ? (state.t / critical).toFixed(2) : '—';
+    const status = $('st1');
+    status.className = 'status warn';
     if (state.shape === 'step') {
-      s1.className = 'status warn';
-      s1.innerHTML = '<b>阶梯初值：</b>间断处特征线立即重合，t* = 0；古典解在 t>0 立刻失效，这不适合用"特征线相交"来解释，需要守恒律的激波理论（见实验三）。';
-    } else if (isFinite(tst) && state.t > tst) {
-      s1.className = 'status warn';
-      s1.innerHTML = '<b>已越过 t*：</b>同一 x 上有 ' + C.fieldAt(u0, 0, state.t).length + ' 条以上特征线落点，剖面多值。粉色区就是"古典解失效"的范围。';
+      $('mBranch').textContent = state.t === 0 ? '间断初值' : '重叠分支';
+      status.textContent = '阶梯初值从起点即间断，t* 记作 0。t>0 时，左支覆盖 x<At，右支覆盖 x≥0。两支重叠后由实验三的熵激波替代。';
+    } else if (Math.abs(state.t - critical) < 1e-12) {
+      const linear = state.shape === 'linear';
+      $('mBranch').textContent = linear ? 'x=0 整体聚焦' : '单值，梯度发散';
+      status.textContent = linear
+        ? 't=t* 时所有线性初值的特征线聚在 x=0。剖面仅画出该位置的若干分支点。'
+        : 't=t* 时，正弦特征映射仍单值，但在 x=2πk 处逆映射的导数发散，光滑解到此失效。';
+    } else if (state.t > critical) {
+      const linear = state.shape === 'linear';
+      $('mBranch').textContent = linear ? '聚焦后的单值分支' : '多值区间存在';
+      status.textContent = linear
+        ? '线性映射在焦点之后再次可逆，但这个分支经过了无界梯度，无法延续为跨越 t* 的古典解。'
+        : '正弦特征映射在粉色区域内折叠，同一 x 可对应多个初值。这里展示自由延长的分支。';
     } else {
-      s1.className = 'status good';
-      s1.innerHTML = '<b>仍在古典区内：</b>特征线互不相交，u(x,t)=u₀(ξ) 是唯一光滑解；金色虚线是当前时刻。';
+      $('mBranch').textContent = '单值（古典解）';
+      status.className = 'status good';
+      status.textContent = '在 t<t* 时，特征映射可逆，u(x,t)=u₀(ξ)。金色虚线标出当前时刻。';
     }
   }
 
@@ -444,7 +551,6 @@ const CharCore = (function () {
     }
     ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1.8;
     for (let xi = -3; xi <= 3; xi += 0.5) {
-      if (Math.abs(xi) < 0.05) continue;
       ctx.beginPath();
       for (let k = 0; k <= 30; k++) { const t = tr[1] * k / 30, X = px(b, xi * Math.exp(t)), Y = py(b, t); if (k === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); }
       ctx.stroke();
@@ -477,37 +583,36 @@ const CharCore = (function () {
     ctx.fillStyle = '#9fb0cc'; ctx.textAlign = 'left'; ctx.fillText('沿特征线的位置', 12, 16);
   }
 
-  function drawRH() {
-    const cv = $('rh'), f = fit(cv), ctx = f.ctx, h = f.h, w = f.w;
-    const xr = [-4, 4], tr = [0, 2];
-    ctx.clearRect(0, 0, w, h);
+  function drawRH(wave) {
+    const { ctx, w, h } = fit($('rh'));
+    const xr = [-4, 8], tr = [0, 2];
     const b = box(w, h, xr, tr); grid(ctx, b, xr, tr, 'x', 't');
-    const uL = Number($('uL').value), uR = Number($('uR').value);
-    const flux = $('flux').value === 'quad' ? (function (u) { return u * u / 2; }) : (function (u) { return u * u * u / 3; });
-    const s = C.rhSpeed(flux, uL, uR);
-    const compressing = uL > uR;
-    if (compressing) {
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(px(b, 0), py(b, 0)); ctx.lineTo(px(b, s * tr[1]), py(b, tr[1])); ctx.stroke();
-    } else {
+    const startX = px(b, 0), startY = py(b, 0), topY = py(b, tr[1]);
+    if (wave.fan) {
+      const [left, right] = wave.fan.map((speed) => px(b, speed * tr[1]));
       ctx.fillStyle = 'rgba(167,139,250,.18)';
-      ctx.beginPath(); ctx.moveTo(px(b, 0), py(b, 0));
-      ctx.lineTo(px(b, uL * tr[1]), py(b, tr[1]));
-      ctx.lineTo(px(b, uR * tr[1]), py(b, tr[1]));
+      ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(left, topY); ctx.lineTo(right, topY);
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(px(b, 0), py(b, 0)); ctx.lineTo(px(b, uL * tr[1]), py(b, tr[1])); ctx.moveTo(px(b, 0), py(b, 0)); ctx.lineTo(px(b, uR * tr[1]), py(b, tr[1])); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(left, topY);
+      ctx.moveTo(startX, startY); ctx.lineTo(right, topY); ctx.stroke();
     }
-    // 初值阶梯（画在 t=0 轴上）
-    ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(px(b, xr[0]), py(b, 0) - 6); ctx.lineTo(px(b, 0), py(b, 0) - 6); ctx.moveTo(px(b, 0), py(b, 0) - 6); ctx.lineTo(px(b, xr[1]), py(b, 0) - 6); ctx.stroke();
+    if (wave.shock !== null) {
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(startX, startY);
+      ctx.lineTo(px(b, wave.shock * tr[1]), topY); ctx.stroke();
+    }
+    if (wave.s !== null) {
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath(); ctx.arc(startX, startY, 4, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
-  function drawEntropy() {
+  function drawEntropy(type, uL, uR) {
     const cv = $('entropy'), f = fit(cv), ctx = f.ctx, h = f.h, w = f.w;
-    const uL = Number($('uL').value), uR = Number($('uR').value);
-    const flux = $('flux').value === 'quad' ? (function (u) { return u * u / 2; }) : (function (u) { return u * u * u / 3; });
-    const xr = [-1.8, 2.2], yr = [-1.2, 2.4];
+    const { value: flux, derivative } = C.fluxes[type];
+    const xr = [-1.65, 2.15];
+    const yr = type === 'quad' ? [-0.65, 2.6] : [-1.65, 3.4];
     ctx.clearRect(0, 0, w, h);
     const b = { x0: 50, y0: 22, x1: w - 16, y1: h - 32, xr: xr, yr: yr };
     const px2 = function (x) { return b.x0 + (x - xr[0]) / (xr[1] - xr[0]) * (b.x1 - b.x0); };
@@ -518,45 +623,62 @@ const CharCore = (function () {
     ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2; ctx.beginPath();
     for (let k = 0; k <= 120; k++) { const u = xr[0] + (xr[1] - xr[0]) * k / 120, X = px2(u), Y = py2(flux(u)); if (k === 0) ctx.moveTo(X, Y); else ctx.lineTo(X, Y); }
     ctx.stroke();
-    const s = C.rhSpeed(flux, uL, uR);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (const u of [uL, uR]) {
+      const left = u - 0.12, right = u + 0.12;
+      ctx.moveTo(px2(left), py2(flux(u) - 0.12 * derivative(u)));
+      ctx.lineTo(px2(right), py2(flux(u) + 0.12 * derivative(u)));
+    }
+    ctx.stroke();
     ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(px2(uL), py2(flux(uL))); ctx.lineTo(px2(uR), py2(flux(uR))); ctx.stroke();
     ctx.fillStyle = '#2dd4bf'; [uL, uR].forEach(function (u) { ctx.beginPath(); ctx.arc(px2(u), py2(flux(u)), 4, 0, Math.PI * 2); ctx.fill(); });
   }
 
-  function drawAll() {
-    drawFan(); drawProfile(); drawVarcoef(); drawSource(); drawRH(); drawEntropy();
-    updateLabels();
+  function drawExperimentOne() {
+    drawFan(); drawProfile(); updateLabels();
+  }
+
+  function drawExperimentThree() {
+    const type = $('flux').value;
     const uL = Number($('uL').value), uR = Number($('uR').value);
-    const flux = $('flux').value === 'quad' ? (function (u) { return u * u / 2; }) : (function (u) { return u * u * u / 3; });
-    const e = C.laxEntropy(flux, uL, uR);
-    $('mS').textContent = e.s.toFixed(3);
-    $('mFL').textContent = e.dL.toFixed(3);
-    $('mFR').textContent = e.dR.toFixed(3);
-    const ok = e.dL >= e.s && e.s >= e.dR;
-    $('mEnt').textContent = ok ? '满足' : '不满足';
-    const st3 = $('st3');
-    if (uL > uR) {
-      st3.className = ok ? 'status good' : 'status warn';
-      st3.innerHTML = '<b>压缩阶梯（u_L > u_R）：</b>特征线相向而行，形成激波，速度 s = ' + e.s.toFixed(3) + '。' + (ok ? '割线斜率落在两侧特征速度之间，Lax 熵条件成立，这个激波是 admissible 的。' : 'Lax 熵条件不成立——这组状态不能给出稳定激波，需要更细的熵判据。');
+    const wave = C.riemann(type, uL, uR);
+    drawRH(wave); drawEntropy(type, uL, uR);
+    $('mS').textContent = wave.s === null ? '—' : wave.s.toFixed(3);
+    $('mFL').textContent = wave.dL.toFixed(3);
+    $('mFR').textContent = wave.dR.toFixed(3);
+    const direct = wave.shock !== null && !wave.fan;
+    $('mEnt').textContent = wave.s === null ? '等状态' : direct ? '满足' : '整段无熵激波';
+    const status = $('st3');
+    status.className = 'status';
+    if (wave.s === null) {
+      status.textContent = '两侧状态相同，解保持常数，没有间断。';
+    } else if (wave.fan) {
+      const speeds = wave.fan.map((speed) => speed.toFixed(3)).join(' 至 ');
+      status.textContent = wave.shock === null
+        ? '膨胀扇的两边速度为 ' + speeds + '。扇内状态满足 F′(u)=x/t。'
+        : '先是速度 ' + wave.shock.toFixed(3) + ' 的激波，再接上速度 ' + speeds + ' 的膨胀扇。激波终点处的割线与通量曲线相切。';
     } else {
-      st3.className = 'status';
-      st3.innerHTML = '<b>稀疏阶梯（u_L < u_R）：</b>特征线向两侧散开，不形成激波，而是膨胀扇；用激波公式会得到"非物理"的解，这正是需要熵条件的理由之一。';
+      status.textContent = '熵解含一道激波，速度为 ' + wave.shock.toFixed(3) + '。两侧特征速度夹住该速度，临界时允许一侧相切。';
     }
   }
 
+  function drawAll() {
+    drawExperimentOne(); drawVarcoef(); drawSource(); drawExperimentThree();
+  }
+
   // 事件
-  const shapeSel = $('shape'); shapeSel.addEventListener('change', function () { state.shape = shapeSel.value; drawAll(); });
-  $('amp').addEventListener('input', function (e) { state.A = Number(e.target.value); $('ampOut').textContent = state.A.toFixed(2); drawAll(); });
+  const shapeSel = $('shape'); shapeSel.addEventListener('change', function () { state.shape = shapeSel.value; drawExperimentOne(); });
+  $('amp').addEventListener('input', function (e) { state.A = Number(e.target.value); $('ampOut').textContent = state.A.toFixed(2); drawExperimentOne(); });
   const timeEl = $('time');
-  timeEl.addEventListener('input', function (e) { state.t = Number(e.target.value); $('timeOut').textContent = state.t.toFixed(2); drawAll(); });
-  $('reset').addEventListener('click', function () { state.t = 0; timeEl.value = 0; $('timeOut').textContent = '0.00'; stop(); drawAll(); });
+  timeEl.addEventListener('input', function (e) { state.t = Number(e.target.value); $('timeOut').textContent = state.t.toFixed(2); drawExperimentOne(); });
+  $('reset').addEventListener('click', function () { state.t = 0; timeEl.value = 0; $('timeOut').textContent = '0.00'; stop(); drawExperimentOne(); });
   $('xi').addEventListener('input', function (e) { $('xiOut').textContent = Number(e.target.value).toFixed(2); drawSource(); });
   $('src').addEventListener('input', function (e) { $('srcOut').textContent = Number(e.target.value).toFixed(2); drawSource(); });
   ['uL', 'uR'].forEach(function (id) {
-    $(id).addEventListener('input', function (e) { $(id + 'Out').textContent = Number(e.target.value).toFixed(2); drawAll(); });
+    $(id).addEventListener('input', function (e) { $(id + 'Out').textContent = Number(e.target.value).toFixed(2); drawExperimentThree(); });
   });
-  $('flux').addEventListener('change', drawAll);
+  $('flux').addEventListener('change', drawExperimentThree);
 
   let raf = null, last = 0;
   function tick(ts) {
@@ -567,13 +689,14 @@ const CharCore = (function () {
     state.t = Math.min(tmax, state.t + dt * 1.1);
     timeEl.value = state.t;
     $('timeOut').textContent = state.t.toFixed(2);
-    if (state.t >= tmax) { state.t = 0; }
-    drawAll();
+    drawExperimentOne();
+    if (state.t >= tmax) { stop(); return; }
     raf = requestAnimationFrame(tick);
   }
   function stop() { state.playing = false; last = 0; if (raf) cancelAnimationFrame(raf); raf = null; $('play').textContent = '播放'; }
   $('play').addEventListener('click', function () {
     if (state.playing) { stop(); return; }
+    if (state.t >= Number(timeEl.max)) state.t = 0;
     state.playing = true; $('play').textContent = '暂停'; last = 0; raf = requestAnimationFrame(tick);
   });
 

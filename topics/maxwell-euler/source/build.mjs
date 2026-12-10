@@ -27,7 +27,9 @@ const BODY_FILES = [
 const JS_FILES = ['src/app_core.js', 'src/app_maxwell.js', 'src/app_waves.js', 'src/app_euler.js', 'src/app_selftest.js'];
 
 const css = rd('src/style.css');
-const body = BODY_FILES.map(f => '<!-- ======== ' + f + ' ======== -->\n' + rd(f)).join('\n');
+const body = BODY_FILES.map(f => '<!-- ======== ' + f + ' ======== -->\n' + rd(f)).join('\n')
+  .replace(/<table class="data(?: small)?">[\s\S]*?<\/table>/g,
+    table => '<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">\n' + table + '\n</div>');
 const js = JS_FILES.map(f => '/* ======== ' + f + ' ======== */\n' + rd(f)).join('\n');
 
 /* ------------------------- validation ------------------------- */

@@ -23,13 +23,13 @@
   .grid{display:grid;gap:14px}
   .lab{grid-template-columns:minmax(0,1.62fr) minmax(320px,1fr)}
   .three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
-  @media (max-width:1080px){.lab,.three{grid-template-columns:1fr}}
+  @media (max-width:1080px){.lab,.three{grid-template-columns:minmax(0,1fr)}}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .panel h4{margin:0 0 8px;font-size:14px;color:var(--tx2);font-weight:600;letter-spacing:.4px}
   canvas{display:block;width:100%;border-radius:8px;background:#0b0f14}
   #cv-string{height:400px}
   #cv-energy,#cv-identity,#cv-stability{height:250px}
-  .ctrls{display:grid;grid-template-columns:110px 1fr 62px;gap:8px 10px;align-items:center;font-size:13px}
+  .ctrls{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 62px;gap:8px 10px;align-items:center;font-size:13px}
   .ctrls label{color:var(--tx2)}
   .ctrls output{text-align:right;font-variant-numeric:tabular-nums;color:var(--acc)}
   input[type=range]{width:100%;accent-color:#4da3ff}
@@ -55,7 +55,10 @@
   .note .tag{display:inline-block;font-size:12px;color:#0d1117;background:var(--gold);
              border-radius:5px;padding:1px 8px;margin-right:8px;font-weight:700;vertical-align:2px}
   .key{background:#1b2430;border:1px dashed #35507a;border-radius:8px;padding:6px 12px;margin:10px 0}
+  .thm,.pf,.note,.key{overflow-x:auto}
+  mjx-container[jax="SVG"][display="true"]{min-width:0!important;max-width:100%;overflow-x:auto;overflow-y:hidden}
   table{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0}
+  .table-scroll{overflow-x:auto}
   th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
   th{background:var(--panel2);color:var(--tx2);font-weight:600}
   td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -67,6 +70,12 @@
        padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:13px;white-space:pre-wrap}
   footer{color:var(--tx2);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding-top:14px}
   a{color:var(--acc)}
+  @media (max-width:600px){
+    .wrap{padding-right:12px;padding-left:12px}
+    .ctrls{grid-template-columns:minmax(0,90px) minmax(0,1fr) 48px}
+    mjx-container[jax="SVG"][display="true"]{text-align:left!important}
+    p,li,.thm,.pf,.note,.key{overflow-wrap:anywhere}
+  }
 </style>
 <script>
   window.MathJax = {
@@ -161,6 +170,16 @@
   即不同算法收敛到同一个解 —— 与定理 2 的“解唯一”一致。</p>
 </div>
 
+<h2>复现实验</h2>
+<div class="note">
+  <ol>
+    <li>将摩擦和外源都设为 0，选择单模态初位移及零初速度。总能量保持水平，动能与势能交换。再将摩擦设为 0.4，观察总能量下降。</li>
+    <li>保留摩擦并将外源幅度调大。对比能量图与恒等式图，关注外力做功何时超过摩擦耗散；这时总能量可以上升。</li>
+    <li>将波速取 0.4，长度取 2，初始形状取单模态。临界摩擦为 $2\pi a/l\approx1.26$。比较 $c=0.4$ 和 $c=2$；后者的基模过阻尼，返回平衡可以更慢。</li>
+  </ol>
+  <p>定理中的古典解要求初值、边界与源项在端点相容。实验里的三角拨弦在尖点不可导，页面使用有限正弦展开近似它。</p>
+</div>
+
 <h2>二、数学证明</h2>
 
 <div class="thm">
@@ -168,7 +187,7 @@
   设 $a&gt;0,\ c&gt;0$，$f$ 连续。求古典解 $u\in C^{2}\big([0,l]\times[0,T]\big)$：
   $$u_{tt}=a^{2}u_{xx}-c\,u_{t}+f(x,t)\quad (0&lt;x&lt;l,\ 0&lt;t\le T),$$
   $$u(0,t)=u(l,t)=0,\qquad u(x,0)=\varphi(x),\quad u_t(x,0)=\psi(x).$$
-  证明：(1) 能量递减；(2) 解唯一；(3) 解对初值 $(\varphi,\psi)$ 与对 $f$ 连续依赖（稳定）。
+  在源项为零时证明能量递减，并在古典解类中证明唯一性和对初值、源项的连续依赖。能量估计以解已经存在为前提。
 </div>
 
 <h3>1. 能量恒等式：证明的发动机</h3>
@@ -188,7 +207,7 @@ $$E(t)=\frac12\int_0^l\Big(u_t^{2}+a^{2}u_x^{2}\Big)\,dx .$$
 </div>
 <div class="key">
   <b>物理意义：</b> $c\int_0^l u_t^{2}\,dx$ 就是摩擦耗散功率；$(\star)$ 说明能量的减少量恰好等于耗散掉的能量，
-  没有别的来源。当 $f\equiv 0$ 时 $\dfrac{dE}{dt}=-c\displaystyle\int_0^l u_t^{2}\,dx\le 0$。
+  有外源时，功率 $\int_0^l f u_t\,dx$ 可补充或移走能量。当 $f\equiv 0$ 时 $\dfrac{dE}{dt}=-c\displaystyle\int_0^l u_t^{2}\,dx\le 0$。
 </div>
 
 <h3>2. 定理 1（能量单调递减，且非平凡时严格递减）</h3>
@@ -284,14 +303,14 @@ $$\int_0^l v^{2}\,dx\le\frac{l^{2}}{\pi^{2}}\int_0^l v_x^{2}\,dx .$$
   $H'\le-cE+\frac{c^{2}}{2}\cdot\frac{l}{\pi a}E=-c(1-\gamma)E\le-\frac{c(1-\gamma)}{1+\gamma}H=-\kappa H$，
   其中 $\kappa=\dfrac{c(1-\gamma)}{1+\gamma}$。于是当 $\gamma&lt;1$（即 $cl&lt;2\pi a$，阻尼不太强）时
   $$E(t)\le\frac{1+\gamma}{1-\gamma}E(0)\,e^{-\kappa t}\qquad(\gamma=\tfrac{cl}{2\pi a}&lt;1).$$
-  这与模态图像一致：每个模态满足 $T_n''+cT_n'+a^{2}k_n^{2}T_n=0$，其解为 $e^{-ct/2}\times$ 振荡，
-  模态能量 $\sim e^{-ct}$；实验台 (c) 中对数能量曲线的渐近斜率确实约为 $-c$。
+  每个模态满足 $T_n''+cT_n'+a^{2}k_n^{2}T_n=0$。欠阻尼时，位移是 $e^{-ct/2}$ 乘上振荡因子，能量带 $e^{-ct}$ 包络，瞬时斜率会振荡。临界阻尼时位移还带一次多项式；过阻尼时，两个实衰减率一般由较慢的分支主导。
 </div>
 
 <h3>7. 数值验证（两个互相独立的求解器）</h3>
 <p>为了确认以上推导（以及页面上的动画确实在解这个方程），我们用两种完全不同的方法求解：
-<b>模态解析解</b>（正弦特征函数展开 + 每模态解析传播子，本质是精确解）与
+<b>模态解析解</b>（有限正弦展开 + 每模态解析传播子；有外源时还使用求积）与
 <b>显式有限差分</b>（leapfrog + 中心阻尼，二阶格式，$r=a\Delta t/\Delta x=0.9$）。检查结果：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="阻尼弦数值验证结果">
 <table>
   <tr><th>检查项</th><th>结果</th><th>说明</th></tr>
   <tr><td>$c=0$：能量守恒</td><td class="n ok">相对漂移 7.3e−14（模态）/ 1.7e−14（差分离散能量）</td><td>无摩擦时格式本身不耗散</td></tr>
@@ -307,6 +326,7 @@ $$\int_0^l v^{2}\,dx\le\frac{l^{2}}{\pi^{2}}\int_0^l v_x^{2}\,dx .$$
   <tr><td>Lyapunov 界 $E(t)\le\frac{1+\gamma}{1-\gamma}E(0)e^{-\kappa t}$</td><td class="n ok">max 比值 0.917（$\gamma=0.0637,\ \kappa=0.3521$）</td><td>注记 6 的指数衰减（用 $|G|\le\frac{l}{\pi a}E$ 的更锐常数）</td></tr>
   <tr><td>观测衰减率</td><td class="n ok">$\ln(E_0/E(t))/t\approx0.4005\approx c$</td><td>与模态图像一致</td></tr>
 </table>
+</div>
 <figure>
   <img src="figures/fig1_decay.png" alt="能量递减与耗散恒等式">
   <figcaption>图 1：(a) 弦的形状随时间的衰减；(b) 时空图，能量沿特征线往返并被摩擦耗散；

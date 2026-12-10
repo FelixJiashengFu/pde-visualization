@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="二维与三维波动：Huygens 原理与柱面波的尾巴。三维球面波 f(r−ct)/r 经过后精确静止，二维点源脉冲经过后留下持续尾巴；五点显式格式的 CFL 条件 cΔt/Δx ≤ 1/√2 与离散能量。">
+<meta name="description" content="二维与三维波动：Huygens 原理与柱面波的尾巴。三维紧支集扰动经过后可严格归零，二维自由空间波经过峰值后仍留有尾部；五点显式格式的 CFL 条件 cΔt/Δx ≤ 1/√2 与离散能量。">
 <title>二维与三维波动：Huygens 原理与柱面波的尾巴</title>
 <style>
 :root{--bg:#0b1020;--canvas:#0a0e27;--panel:rgba(22,31,57,.79);--line:#344462;--text:#edf4ff;--muted:#aebbd4;--soft:#cbd5e1;--cyan:#2dd4bf;--pink:#ec4899;--gold:#fbbf24;--violet:#a78bfa;--blue:#77a6ff;--orange:#fb923c}
@@ -43,6 +43,7 @@ canvas.plot{display:block;width:100%;height:360px;background:var(--canvas);borde
 .status{margin-top:13px;padding:12px 15px;border-radius:12px;background:#0f1c33;border:1px solid #2b4466;color:var(--soft);font-size:.9rem}.status b{color:var(--gold)}
 .status.warn{border-color:#b45353;background:#2a1520}.status.good{border-color:#2f6f5e;background:#0f2a24}
 footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(--muted);font-size:.86rem}
+.hero-grid>*,.grid2>*,.grid3>*,.viz-grid>*{min-width:0}.eq{max-width:100%}
 @media(max-width:900px){.grid2,.grid3,.viz-grid,.viz-grid.even,.hero-grid{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -53,7 +54,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <div>
         <p class="eyebrow">Wave equation · Huygens principle · 2D vs 3D</p>
         <h1>二维与三维波动：<br><em>Huygens 原理与柱面波的尾巴</em></h1>
-        <p class="lead">同一个点状 Gaussian 扰动：在三维，波是一层干净的球壳，壳过去之后空间<b>精确</b>恢复静止（强 Huygens 原理）；在二维，波前过后<b>仍有持续的尾巴</b>，像水面上扩散的涟漪久久不平。右图是二维波场此刻的快照：金色环为波前（紫色虚线 r = ct），环内的青色底色就是尾巴。</p>
+        <p class="lead">三维自由空间的波动方程具有强 Huygens 性质，紧支集扰动扫过观测点后信号严格归零。二维的解仍可收到来自波锥内部的贡献。实验使用相同的局域高斯初位移，右图的青色区域可见二维的负位移尾部，紫色虚线标出参考波前 r = ct。</p>
         <p class="sub">长度、时间与波速都用无量纲单位。所有图形在浏览器内实时计算（二维用五点显式格式，对照用精确公式），单文件、可离线打开。</p>
         <nav class="nav">
           <a href="#model">方程与条件</a>
@@ -62,12 +63,13 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
           <a href="#exp3">实验三 · 1/r 衰减与能量</a>
           <a href="#read">读数与解释</a>
           <a href="#scope">限制与验证</a>
+          <a href="#exercises">复现实验</a>
           <a href="../../index.html">← 专题目录</a>
         </nav>
       </div>
       <div class="hero-viz">
         <canvas id="heroCanvas" aria-label="二维波场热图快照"></canvas>
-        <p class="cap" id="heroCap">二维点源脉冲 t = 3.40：金环 = 波前，青色 = 尾巴</p>
+        <p class="cap" id="heroCap">二维高斯初位移 t = 3.40：金环 = 波前，青色 = 尾巴</p>
       </div>
     </div>
   </section>
@@ -82,13 +84,13 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
         <h3>弦：脉冲过后归零</h3>
         <p class="eq"><i>u</i><sub><i>tt</i></sub> = <i>c</i><sup>2</sup><i>u</i><sub><i>xx</i></sub>,&nbsp; <i>u</i> = ½[<i>φ</i>(<i>x</i>−<i>ct</i>) + <i>φ</i>(<i>x</i>+<i>ct</i>)]</p>
         <p class="symbol-note"><b>读法：</b>初值 <i>φ</i> 一分为二，左右各带一半振幅传走；当 <i>x</i>±<i>ct</i> 都离开 <i>φ</i> 的支集，<i>u</i> 严格为 0。</p>
-        <p>一维是“强 Huygens”的：后方无尾巴，但脉冲会被劈成两半，振幅不衰减。</p>
+        <p>这是零初速度时的结论。一般初速度会在 d’Alembert 公式中贡献区间积分，一维波动方程通常没有强 Huygens 性质。</p>
       </article>
       <article class="card">
         <span class="tag">二维 · Poisson 下降</span>
         <h3>膜：整个圆盘都在贡献</h3>
         <p class="eq"><i>u</i> = ∂<sub><i>t</i></sub> <span class="frac"><span>1</span><span>2π<i>c</i></span></span> ∬<sub>|<i>y</i>−<i>x</i>|&lt;<i>ct</i></sub> <span class="frac"><span><i>φ</i>(<i>y</i>)</span><span>√(<i>c</i><sup>2</sup><i>t</i><sup>2</sup> − |<i>y</i>−<i>x</i>|<sup>2</sup>)</span></span> d<i>y</i></p>
-        <p class="symbol-note"><b>读法：</b>积分区域是<b>整个圆盘</b>|y−x|&lt;ct，而不是圆周。圆盘内每一点的初值都按 1/√(c²t²−ρ²) 加权贡献，波前过后圆盘仍盖住初始扰动，所以 <i>u</i> 不归零。</p>
+        <p class="symbol-note"><b>读法：</b>积分区域是<b>整个圆盘</b>|y−x|&lt;ct，而不是圆周。圆盘内每一点的初值都按 1/√(c²t²−ρ²) 加权贡献，波前过后圆盘仍盖住初始扰动，因此可以留下尾部。</p>
         <p>初值面积为 V 的脉冲，尾巴渐近为 <code>−V/(2π c²t²)</code>；Gaussian 时 V = 2πσ²，即 <code>−σ²/(c²t²)</code>。</p>
       </article>
       <article class="card">
@@ -96,14 +98,14 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
         <h3>空间：球壳过去就静止</h3>
         <p class="eq"><i>u</i><sub><i>tt</i></sub> = <i>c</i><sup>2</sup>(<i>u</i><sub><i>rr</i></sub> + <span class="frac"><span>2</span><span><i>r</i></span></span><i>u</i><sub><i>r</i></sub>),&nbsp; <i>u</i> = <span class="frac"><span><i>f</i>(<i>r</i>−<i>ct</i>)</span><span><i>r</i></span></span></p>
         <p class="symbol-note"><b>读法：</b>令 <i>w</i> = <i>ru</i>，则 <i>w</i><sub><i>tt</i></sub> = <i>c</i><sup>2</sup><i>w</i><sub><i>rr</i></sub> 是一维方程；外行波 <i>w</i> = <i>f</i>(<i>r</i>−<i>ct</i>) 形状不变，只有 1/<i>r</i> 衰减。</p>
-        <p>对 Gaussian 初值 <i>u</i>₀、<i>u</i><sub><i>t</i></sub>=0：<code>u = [(r+ct)u₀(r+ct) + (r−ct)u₀(r−ct)]/(2r)</code>，壳外 <i>u</i> 恒为 0。</p>
+        <p>对 Gaussian 初值 <i>u</i>₀、<i>u</i><sub><i>t</i></sub>=0：<code>u = [(r+ct)u₀(r+ct) + (r−ct)u₀(r−ct)]/(2r)</code>，其中 u₀ 按偶函数延拓，r=0 取极限。高斯在全空间非零，远离峰值后只剩迅速衰减的高斯尾部。</p>
       </article>
     </div>
     <div class="grid2" style="margin-top:16px">
       <div class="card">
         <h3>本页的初值与区域</h3>
         <p class="eq"><i>u</i>(<b>x</b>,0) = e<sup>−|<b>x</b>|<sup>2</sup>/(2<i>σ</i><sup>2</sup>)</sup>,&nbsp; <i>u</i><sub><i>t</i></sub>(<b>x</b>,0) = 0</p>
-        <p class="symbol-note"><b>三维、二维、一维使用同一个 Gaussian 初值与同一个 <i>c</i>：</b>三维与一维是精确公式，二维用上面的 Poisson 积分（化成含 Bessel I₀ 的一维积分，数值求积）。二维网格计算区域为 [−6, 6]²，边界 <i>u</i> = 0（Dirichlet，t &gt; 6/c 后会看到反射）。</p>
+        <p class="symbol-note"><b>三维、二维、一维使用同一个 Gaussian 初值与同一个 <i>c</i>：</b>三维与一维是精确公式，二维用上面的 Poisson 积分（化成含 Bessel I₀ 的一维积分，数值求积）。二维网格计算区域为 [−6, 6]²，并将边界节点设为 0。高斯初值下 t≈6/c 是主波到达边界的参考时刻，反射随后逐渐进入内部。</p>
       </div>
       <div class="card">
         <h3>二维五点显式格式与离散能量</h3>
@@ -112,7 +114,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
         <p class="symbol-note"><b>读法：</b>ν 是 CFL 数。一维允许 ν ≤ 1，二维因为两个方向同时耦合，界缩到 1/√2 ≈ 0.707；超过后最高频的“棋盘模”每步被放大，能量指数发散。</p>
       </div>
     </div>
-    <div class="conclusion"><strong>一句话：</strong>奇数维（3, 5, …）的波只在球壳 r = ct 上传播，偶数维（2, 4, …）的波填满整个圆盘 r ≤ ct。二维的“尾巴”不是数值误差，而是方程本身的性质。</div>
+    <div class="conclusion"><strong>一句话：</strong>在奇数空间维 n≥3，自由空间波方程的点源基本解支撑在波锥表面。偶数维的基本解在波锥内部也有支撑。二维的尾部可直接从 Poisson 积分看出。</div>
   </section>
 
   <section id="exp1">
@@ -134,12 +136,12 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
         <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>u &gt; 0（波前环）</span><span><i class="swatch" style="background:var(--cyan)"></i>u &lt; 0（环内尾巴）</span><span><i class="swatch" style="background:var(--violet)"></i>波前 r = ct（虚线圆）</span></div>
       </div>
       <div class="card viz-card">
-        <div class="viz-title"><h3>沿 y = 0 的切片 u(x, 0, t)</h3><span>网格解 vs 精确解</span></div>
+        <div class="viz-title"><h3>沿 y = 0 的切片 u(x, 0, t)</h3><span>网格解与自由空间参考</span></div>
         <canvas class="plot" id="slice" style="height:300px"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>五点格式网格解</span><span><i class="swatch" style="background:var(--gold)"></i>精确解（Poisson 积分）</span><span><i class="swatch" style="background:var(--violet)"></i>±ct</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>五点格式网格解</span><span><i class="swatch" style="background:var(--gold)"></i>自由空间参考（Poisson 求积）</span><span><i class="swatch" style="background:var(--violet)"></i>±ct</span></div>
         <div class="readout two">
           <div class="metric"><label>时刻 t / 波前半径 ct</label><strong id="m1t">—</strong></div>
-          <div class="metric"><label>中心值 u(0,t)：网格 / 精确</label><strong id="m1c">—</strong></div>
+          <div class="metric"><label>中心值 u(0,t)：网格 / 参考</label><strong id="m1c">—</strong></div>
           <div class="metric"><label>最大 |u|</label><strong id="m1m">—</strong></div>
           <div class="metric"><label>ν / ν_max（ν_max = 1/√2）</label><strong id="m1n">—</strong></div>
         </div>
@@ -159,12 +161,12 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <p class="symbol-note" style="flex:2 1 260px;margin:0">波速 c 与宽度 σ 沿用实验一的滑块；蓝色竖线是实验一当前时刻 t。每幅图按自身峰值归一，峰值的绝对大小见图内标注。</p>
     </div>
     <div class="card viz-card">
-      <div class="viz-title"><h3>同一 Gaussian 初值、同一 c：三种维数在 r₀ 处看到的信号</h3><span>阴影区 = 脉冲已经过去</span></div>
+      <div class="viz-title"><h3>同一 Gaussian 初值、同一 c：三种维数在 r₀ 处看到的信号</h3><span>阴影区 = 距参考波前 6σ 以上</span></div>
       <canvas class="plot xl" id="series"></canvas>
-      <div class="legend"><span><i class="swatch" style="background:var(--orange)"></i>一维 d'Alembert</span><span><i class="swatch" style="background:var(--pink)"></i>二维（精确 Poisson 积分）</span><span><i class="swatch" style="background:var(--cyan)"></i>三维 u = f(r−ct)/r 型</span><span><i class="swatch" style="background:var(--gold)"></i>二维渐近尾 −σ²/(c²t²)</span><span><i class="swatch" style="background:var(--blue)"></i>实验一的 t</span></div>
+      <div class="legend"><span><i class="swatch" style="background:var(--orange)"></i>一维 d'Alembert</span><span><i class="swatch" style="background:var(--pink)"></i>二维（Poisson 求积）</span><span><i class="swatch" style="background:var(--cyan)"></i>三维 u = f(r−ct)/r 型</span><span><i class="swatch" style="background:var(--gold)"></i>二维渐近尾 −σ²/(c²t²)</span><span><i class="swatch" style="background:var(--blue)"></i>实验一的 t</span></div>
     </div>
     <div class="readout">
-      <div class="metric"><label>前沿到达 t = r₀/c；脉冲过完 t ≥</label><strong id="m2a">—</strong></div>
+      <div class="metric"><label>参考波前 r₀/c / 尾部统计起点</label><strong id="m2a">—</strong></div>
       <div class="metric"><label>一维 尾部 RMS / 峰值</label><strong id="m2d1">—</strong></div>
       <div class="metric"><label>二维 尾部 RMS / 峰值</label><strong id="m2d2">—</strong></div>
       <div class="metric"><label>三维 尾部 RMS / 峰值</label><strong id="m2d3">—</strong></div>
@@ -218,19 +220,31 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
     </div>
   </section>
 
+  <section id="exercises">
+    <h2>复现实验</h2>
+    <div class="card">
+      <ol>
+        <li>实验一用 c=1、σ=0.35 和稳定的 ν=0.50，跳到 t≈3.4。对比两条中心切片，确认网格与自由空间参考都给出负的中心位移。切换线性标度后，尾部仍在，视觉上会变淡。</li>
+        <li>实验二保持 r₀=3。阴影从 t=(3+6×0.35)/1=5.1 开始。比较 1D、2D、3D 三行的相对 RMS，并用二维金色线检查晚时渐近。</li>
+        <li>实验三分别选 ν=0.50 与 0.80。稳定时，放大能量图可比较朴素能量和时间居中的守恒能量；超出 CFL 界后切回对数坐标观察增长。</li>
+      </ol>
+      <p>可查看二维圆盘积分与三维球面平均的推导。Lawrence C. Evans《Partial Differential Equations》第 2 版 §2.4.1</p>
+    </div>
+  </section>
+
   <section id="scope">
     <p class="section-kicker">Scope</p>
     <h2>适用范围与验证</h2>
     <div class="grid2">
       <div class="card">
         <h3>这里做对了什么</h3>
-        <p><b>精确结论：</b>f(r−ct)/r 是三维径向波动方程的解；三维与一维的 Gaussian 初值解析式；二维 Poisson 积分（本页用 Simpson 求积与缩放 Bessel 函数，数值精度约 10⁻⁷）；二维尾巴的渐近式 −σ²/(c²t²)；五点格式的 CFL 界 1/√2 与时间居中守恒能量的代数守恒。</p>
-        <p><b>数值近似：</b>热图、切片、能量曲线来自二维五点格式（二阶精度，121×121 网格），数值色散使切片与精确解在波前略有差异；“朴素能量”只近似守恒（ν ≤ 0.5 时偏离 &lt; 2%）。</p>
-        <p><b>教学示意：</b>三维只画球对称解；柱面波尾巴衰减的 1/t² 与 1/t 之分取决于是初值扰动还是持续点源；Dirichlet 边界反射不属于自由空间波。</p>
+        <p><b>解析结论：</b>f(r−ct)/r 在 r&gt;0 解三维径向波动方程。二维 Poisson 公式给出尾部渐近式 −σ²/(c²t²)。五点格式的 CFL 界为 1/√2，时间居中离散能量具有代数守恒恒等式。</p>
+        <p><b>数值近似：</b>热图、切片、能量曲线来自二维五点格式（二阶精度，121×121 网格）。自由空间对照值来自 Simpson 求积和缩放 Bessel 函数近似，积分略去 9σ 以外的高斯贡献。数值色散也会使网格切片与参考值在波前出现差异。“朴素能量”只近似守恒（ν ≤ 0.5 时偏离 &lt; 2%）。</p>
+        <p><b>教学示意：</b>三维只画球对称解；当初位移积分非零、初速度为零时，二维固定点的主导尾部为 1/t²。二维初速度脉冲积分非零时，其 Poisson 积分项按 1/t 衰减。Dirichlet 反射只出现在有限网格。</p>
       </div>
       <div class="card">
         <h3>验证方式</h3>
-        <p>运行 <code>node topics/wave-huygens/source/verify.cjs</code>，共 28 项检查：f(r−ct)/r 满足径向波动方程、1/r 衰减、三维与一维壳后归零而二维尾部 RMS 为正、二维精确解满足方程且尾部渐近 −σ²/(c²t²)、网格解对精确解的误差随加密下降、CFL 界内稳定与超界发散、能量守恒与漂移、径向对称性、单文件结构与内核无 DOM 依赖。</p>
+        <p>运行 <code>node topics/wave-huygens/source/verify.cjs</code>，共 28 项检查：f(r−ct)/r 满足径向波动方程、1/r 衰减、三维紧支集初值壳后严格归零，一维零初速度与三维的高斯尾部远小于二维尾部、二维精确解满足方程且尾部渐近 −σ²/(c²t²)、网格解对精确解的误差随加密下降、CFL 界内稳定与超界发散、能量守恒与漂移、径向对称性、单文件结构与内核无 DOM 依赖。</p>
         <p>检查脚本从 <code>index.html</code> 抽取 <code>&lt;script id="core"&gt;</code> 的数学内核，在 Node 中独立执行。</p>
         <p><a href="source/README.md">源码与验证说明 →</a> · <a href="README.md">专题说明 →</a></p>
       </div>
@@ -515,7 +529,7 @@ const WaveHuygensCore = (function () {
       st.innerHTML = '<b>t = ' + g.t.toFixed(2) + '：</b>波前环半径 ≈ ct = ' + (S.c * g.t).toFixed(2) + '；环内并未恢复静止，中心 u(0,t) = ' + uc.toFixed(4) + '（精确值 ' + ue.toFixed(4) + '，渐近 −σ²/(ct)² = ' + (-S.sigma * S.sigma / Math.pow(S.c * g.t, 2)).toFixed(4) + '）。这就是柱面波的尾巴。';
     } else {
       st.className = 'status';
-      st.innerHTML = '<b>t = ' + g.t.toFixed(2) + '：</b>波前已碰到 Dirichlet 边界 |x|=|y|=6 并开始反射，自由空间的精确解与网格解此后不再可比；尾巴已被反射波混合。';
+      st.innerHTML = '<b>t = ' + g.t.toFixed(2) + '：</b>主波已到达方形边界 |x|=6 或 |y|=6，反射逐渐进入网格内部。比较自由空间参考与网格时，先检查差异出现在哪里。';
     }
   }
   function redraw1() {
@@ -577,7 +591,7 @@ const WaveHuygensCore = (function () {
       ctx.fillText(p.name + '   峰值 ' + D.peak[p.k].toFixed(4), b.x0 + 8, b.y0 + 15);
       ctx.fillStyle = '#c4b5fd'; ctx.textAlign = 'right';
       const tailTxt = p.k === '2d' ? '尾巴：RMS = ' + (100 * D.tail['2d']).toFixed(1) + '% 峰值，仍在缓慢衰减' : '脉冲已过：u ≈ 0（RMS ' + sci(D.tail[p.k]) + ' 峰值）';
-      ctx.fillText(tailTxt, b.x1 - 8, b.y0 + 15);
+      if(w>=570)ctx.fillText(tailTxt, b.x1 - 8, b.y0 + 15);
     });
     ctx.fillStyle = '#9fb0cc'; ctx.textAlign = 'right'; ctx.font = '11px system-ui,sans-serif'; ctx.fillText('t', w - 8, h - 8);
     ctx.textAlign = 'left'; ctx.fillText(lin ? '纵轴 u/峰值（线性）' : '纵轴 u/峰值（对称对数）；竖虚线 t = r₀/c 前沿到达', left + 4, h - 8);
@@ -588,7 +602,7 @@ const WaveHuygensCore = (function () {
     $('m2a').textContent = (D.r0 / S.c).toFixed(2) + ' ； ' + D.tPass.toFixed(2);
     $('m2d1').textContent = sci(D.tail['1d']); $('m2d2').textContent = sci(D.tail['2d']); $('m2d3').textContent = sci(D.tail['3d']);
     const st = $('st2'); st.className = 'status good';
-    st.innerHTML = '<b>r₀ = ' + D.r0.toFixed(1) + '：</b>t ≥ ' + D.tPass.toFixed(2) + '（脉冲中心已过 6σ）之后，二维信号仍有 ' + (100 * D.tail['2d']).toFixed(1) + '% 峰值的尾巴，并贴近金色渐近线 −σ²/(c²t²)；三维与一维的尾部仅为 ' + sci(D.tail['3d']) + ' 与 ' + sci(D.tail['1d']) + '（Gaussian 截断量级）。<b>三维波过去后，r₀ 处什么也感觉不到；二维波过去后，r₀ 处的水面还在缓慢起伏。</b>';
+    st.innerHTML = '<b>r₀ = ' + D.r0.toFixed(1) + '：</b>t ≥ ' + D.tPass.toFixed(2) + '（ct 比 r₀ 大至少 6σ）之后，二维信号仍有 ' + (100 * D.tail['2d']).toFixed(1) + '% 峰值的尾巴，随时间向金色渐近线 −σ²/(c²t²) 靠近。三维与一维的相对尾部为 ' + sci(D.tail['3d']) + ' 与 ' + sci(D.tail['1d']) + '，来自高斯初值残余。';
   }
 
   // ---------- 实验三 ----------

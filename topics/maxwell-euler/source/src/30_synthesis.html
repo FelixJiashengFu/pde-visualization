@@ -44,6 +44,14 @@ $$\underbrace{\partial_t\vv{q}+\nabla\!\cdot\!\vv{F}(\vv{q})=0}_{\text{守恒律
 <p>特别值得一提：Klein–Gordon 方程 $\phi_{tt}=c^2\nabla^2\phi-m^2\phi$ 与波动方程只差一个零阶项，但它的平面波解给出<c>有质量 ⇒ 有色散</c>的色散关系
 $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来自"零质量"</b>——这是 §13.1 里 $c=1/\sqrt{\eps_0\mu_0}$ 之外另一个深刻的结论。</p>
 
+<h2 id="s-reproduce">复现实验</h2>
+<ol>
+  <li>实验 7 设 $n_1=1$、$n_2=1.5$，把入射角移到约 $56.3^\circ$。检查 $R_p$ 的极小值与 $\arctan(n_2/n_1)$。再交换两个折射率，观察约 $41.8^\circ$ 的全反射临界角。</li>
+  <li>实验 8 保持库朗数 $S=0.50$，将介质板的 $\eps_r$ 从 1 调到 4，比较读数中的反射功率比与首次透射振幅比。</li>
+  <li>激波管固定相同时刻，改用更细的网格，比较密度曲线的稀疏扇、接触间断和右行激波。分辨哪一段近似常值，哪一段受数值耗散展宽。</li>
+</ol>
+<p class="small">最新一轮推荐常数和一维 Euler 黎曼问题可分别查阅 NIST 2022 CODATA 推荐值与 Clawpack Riemann Book 的 Euler 章。</p>
+
 <h2 id="s-verify"><span class="num">§5</span>数值验证报告</h2>
 
 <p class="lead">这一页上的每一个结论都可以被独立检验。为此，全部数值内核集中在一个文件 <code>physics.js</code> 里，
@@ -54,7 +62,7 @@ $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来�
   <tr><td>高斯通量积分</td><td>超椭球面元中点求积（48×96）</td><td>$\mathcal{O}(h^2)$，误差 $\sim3\times10^{-4}$</td><td>与解析值 $Q/\eps_0$ 比较；球面、立方体面、两种半径</td></tr>
   <tr><td>磁偶极子通量</td><td>球面/超椭球面元求积</td><td>$\sim10^{-16}$（归一化后）</td><td>与 $\nabla\!\cdot\!\vv{B}=0$ 的预言 0 比较</td></tr>
   <tr><td>一维 FDTD（Yee）</td><td>交错网格 + Mur 一阶吸收边界</td><td>空间二阶；$S\le1$ 稳定</td><td>脉冲速度 vs $c$；$R,T$ vs 菲涅耳；细化网格误差降 4 倍</td></tr>
-  <tr><td>HLL 有限体积</td><td>HLL 近似黎曼通量 + 一阶迎风</td><td>一阶；正性保持</td><td>Sod 平台值 vs Toro 参考值；质量/能量守恒到 $10^{-15}$；网格收敛</td></tr>
+  <tr><td>HLL 有限体积</td><td>HLL 近似黎曼通量 + 一阶迎风</td><td>一阶；检查 Sod 预设下的密度和压力为正</td><td>Sod 平台值 vs Toro 参考值；质量/能量守恒到 $10^{-15}$；网格收敛</td></tr>
   <tr><td>点涡动力学</td><td>四阶龙格–库塔</td><td>$\mathcal{O}(\Delta t^4)$</td><td>哈密顿量漂移 $<10^{-8}$；涡对平移速度 vs 解析值</td></tr>
   <tr><td>特征线/破波时间</td><td>相邻特征线首次相交扫描</td><td>—</td><td>与解析式 $2/[(\gamma+1)Ak]$ 比较（相对误差 $10^{-6}$）</td></tr>
 </table>
@@ -87,7 +95,7 @@ $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来�
 
 <footer>
   <p><b>Maxwell 方程组与 Euler 方程组 · 可视化讲解</b> — 对应 Strauss《Partial Differential Equations: An Introduction》§13.1 电磁学、§13.2 流体与声学。</p>
-  <p class="small">数值内核 <code>physics.js</code> 与页面共享；全部常数取 CODATA-2018；Sod 参考值取自 E. F. Toro, <i>Riemann Solvers and Numerical Methods for Fluid Dynamics</i>。
+  <p class="small">数值内核 <code>physics.js</code> 与页面共享；真空介电常数、真空磁导率和真空阻抗参考 CODATA 2022；Sod 参考值取自 E. F. Toro, <i>Riemann Solvers and Numerical Methods for Fluid Dynamics</i>。
   本页为教学材料，公式与物理结论均按标准约定（SI 单位制、$\mathrm{e}^{-i\omega t}$ 之外不涉及符号约定）给出。</p>
 </footer>
 

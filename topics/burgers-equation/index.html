@@ -28,7 +28,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <p>无粘时，每个点沿自己的速度前进；后方的快波追上慢波，特征线交叠，古典解失效。加入粘性后，交叠被抹成有限宽度的激波。本页把这三件事放在同一套坐标里。</p>
   <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、速度、时间和粘性系数都是无量纲教学单位。</p>
   <nav class="nav" aria-label="页内导航">
-    <a href="#problem">方程与结论</a><a href="#exp1">实验一 · 特征线</a><a href="#exp2">实验二 · 粘性激波</a><a href="#exp3">实验三 · 网格收敛</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
+    <a href="#problem">方程与结论</a><a href="#exp1">实验一 · 特征线</a><a href="#exp2">实验二 · 粘性激波</a><a href="#exp3">实验三 · 网格收敛</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="#practice">实验指南</a><a href="../../index.html">← 专题目录</a>
   </nav>
 </header>
 <main class="wrap">
@@ -48,7 +48,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <div class="eq">u<sub>t</sub> + u u<sub>x</sub> = ν u<sub>xx</sub>,&nbsp;&nbsp; ν&gt;0</div>
       <p class="symbol-note"><b>ν</b> 是粘性系数；右侧二阶扩散把陡峭梯度抹平。它不是外加的“数值 smoothing”，而是方程本身的一项。</p>
       <div class="eq">φ<sub>t</sub>=νφ<sub>xx</sub>,&nbsp;&nbsp; u=−2ν <span class="frac"><span>φ<sub>x</sub></span><span>φ</span></span></div>
-      <p class="symbol-note"><b>Cole–Hopf 变换</b>把非线性 Burgers 方程变成线性热方程。对阶梯初值，变换后的解可以直接积分，得到实验二的双曲正切剖面。</p>
+      <p class="symbol-note"><b>Cole–Hopf 变换</b>把非线性 Burgers 方程变成线性热方程。对阶梯初值，变换后的势函数是两个半轴上的指数函数。分别做热核卷积，可得到含两个互补误差函数的精确解。</p>
     </div>
   </div>
   <div class="grid3" style="margin-top:16px">
@@ -63,7 +63,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <h2>实验一：特征线交叠——古典解在哪里失效</h2>
   <div class="card">
     <div class="controls">
-      <div class="control sel"><label for="b1-profile">初始速度 u₀(x)</label><select id="b1-profile"><option value="compression">压缩正弦 −sin x</option><option value="asymmetric">非对称压缩 −sin x−0.35sin 2x</option><option value="expansion">线性稀疏 x/π</option></select></div>
+      <div class="control sel"><label for="b1-profile">初始速度 u₀(x)</label><select id="b1-profile"><option value="compression">压缩正弦 −sin x</option><option value="asymmetric">双频压缩 −sin x−0.35sin 2x</option><option value="expansion">线性稀疏 x/π</option></select></div>
       <div class="control range"><label for="b1-time">时间 t <output id="b1-time-o">0.45</output></label><input id="b1-time" type="range" min="0" max="1.4" step="0.01" value="0.45"></div>
       <div class="control range"><label for="b1-xi">追踪初始标记 ξ <output id="b1-xi-o">−1.10</output></label><input id="b1-xi" type="range" min="-4.2" max="4.2" step="0.01" value="-1.1"></div>
       <div class="btns"><button id="b1-play">▶ 播放</button><button class="ghost" id="b1-reset">重置</button></div>
@@ -116,8 +116,8 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     </div>
     <div class="readout">
       <div class="metric"><span class="metric-label">激波速度 s=(uL+uR)/2</span><strong id="b2-r-speed">—</strong></div>
-      <div class="metric"><span class="metric-label">过渡尺度 δ=4ν/(uL−uR)</span><strong id="b2-r-width">—</strong></div>
-      <div class="metric"><span class="metric-label">max |uₓ|</span><strong id="b2-r-grad">—</strong></div>
+      <div class="metric"><span class="metric-label">行波过渡尺度 δ=4ν/(uL−uR)</span><strong id="b2-r-width">—</strong></div>
+      <div class="metric"><span class="metric-label">中心梯度 |uₓ(st,t)|</span><strong id="b2-r-grad">—</strong></div>
       <div class="metric"><span class="metric-label">当前粘性 ν</span><strong id="b2-r-nu">—</strong></div>
     </div>
     <div class="status" id="b2-status" aria-live="polite"></div>
@@ -162,9 +162,9 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <div class="steps">
     <div class="card step"><span class="step-num">1</span><h3>守恒形式</h3><p>因为 u u<sub>x</sub>=(u²/2)<sub>x</sub>，无粘 Burgers 方程可写成 u<sub>t</sub>+f(u)<sub>x</sub>=0，其中 f(u)=u²/2。非线性输运与守恒律由此连在一起。</p></div>
     <div class="card step"><span class="step-num">2</span><h3>特征线</h3><p>在光滑区域沿 dx/dt=u 求导：du/dt=u<sub>t</sub>+u u<sub>x</sub>=0。因此 u 沿特征线不变，初始标记 ξ 满足 x=ξ+t u₀(ξ)。要恢复 u(x,t)，只需反解这个方程。</p></div>
-    <div class="card step"><span class="step-num">3</span><h3>首次交叠</h3><p>X′(ξ)=1+t u₀′(ξ)。若 min u₀′=−m&lt;0，则 t*=1/m。对 u₀=−sin x，m=1，所以 t*=1；非对称预设的最小导数为 −1.7，所以 t*=1/1.7。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>首次交叠</h3><p>X′(ξ)=1+t u₀′(ξ)。若 min u₀′=−m&lt;0，则 t*=1/m。对 u₀=−sin x，m=1，所以 t*=1；双频预设的最小导数为 −1.7，所以 t*=1/1.7。</p></div>
     <div class="card step"><span class="step-num">4</span><h3>熵激波</h3><p>交叠后参数曲线出现多个 u 对应同一 x，古典解不存在。守恒律的弱解用 Rankine–Hugoniot 条件 s[u]=[f]，对 Burgers 得 s=(u<sub>L</sub>+u<sub>R</sub>)/2；还需熵条件排除非物理分支。</p></div>
-    <div class="card step"><span class="step-num">5</span><h3>Cole–Hopf</h3><p>令 u=−2ν φ<sub>x</sub>/φ，代入有粘方程可化为 φ<sub>t</sub>=νφ<sub>xx</sub>。对压缩阶梯，积分 ∂<sub>x</sub>log φ=−u/(2ν) 得 φ∝e<sup>−stx/(2ν)</sup> cosh((u<sub>L</sub>−u<sub>R</sub>)(x−st)/(4ν))，再求导就得到双曲正切。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>Cole–Hopf</h3><p>令 u=−2ν∂<sub>x</sub>log φ，选择归一化使 φ<sub>t</sub>=νφ<sub>xx</sub>。阶梯初值对应 φ(x,0)=e<sup>−u<sub>L</sub>x/(2ν)</sup>（x&lt;0）与 e<sup>−u<sub>R</sub>x/(2ν)</sup>（x&gt;0）。对这两个半轴分别与热核卷积：每项配方后都是指数乘 erfc。求导时两个高斯端点项相消，速度是两侧状态以卷积项为权重的平均。</p></div>
     <div class="card step"><span class="step-num">6</span><h3>有限体积</h3><p>把区域分成 N 个单元，用 Godunov 数值通量近似 f(u)=u²/2，再加中心扩散通量 −ν(u<sub>R</sub>−u<sub>L</sub>)/Δx。守恒更新为 u<sub>i</sub><sup>n+1</sup>=u<sub>i</sub><sup>n</sup>−(Δt/Δx)(F<sub>i+1/2</sub>−F<sub>i−1/2</sub>)。</p></div>
   </div>
 </section>
@@ -180,7 +180,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <tr><td>X(ξ,t)</td><td>特征映射</td><td>X=ξ+t u₀(ξ)；X′≤0 表示不同特征线开始交叉。</td></tr>
       <tr><td>t*</td><td>最早交叠时刻</td><td>t*=−1/min u₀′（当 min u₀′&lt;0）；否则不形成古典激波。</td></tr>
       <tr><td>uL, uR, s</td><td>左状态、右状态、激波速度</td><td>s=(uL+uR)/2；压缩激波要求 uL&gt;uR。</td></tr>
-      <tr><td>ν, δ</td><td>粘性系数、过渡尺度</td><td>δ=4ν/(uL−uR) 是双曲正切的自变量尺度，不等于固定的 10%–90% 宽度。</td></tr>
+      <tr><td>ν, δ</td><td>粘性系数、过渡尺度</td><td>δ=4ν/(uL−uR) 是充分演化后的双曲正切行波尺度；阶梯初值的早期剖面由热核平滑，宽度随时间变化。</td></tr>
       <tr><td>φ</td><td>Cole–Hopf 势函数</td><td>φ<sub>t</sub>=νφ<sub>xx</sub>，且 u=−2ν φ<sub>x</sub>/φ；φ 只确定到正因子。</td></tr>
       <tr><td>Δx, Δt, CFL</td><td>网格与时间步长</td><td>本页有限体积格式采用 CFL=max|u|Δt/Δx≤0.45。</td></tr>
       <tr><td>F<sub>i+1/2</sub></td><td>界面数值通量</td><td>Godunov 对流通量加中心扩散通量，跨单元界面守恒更新。</td></tr>
@@ -194,12 +194,24 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <div class="card">
     <ul class="limit-list">
       <li><b>古典解 vs 弱解：</b>实验一只展示特征线交叠前的古典解和交叠后的多值参数曲线；t≥t* 后没有把它误画成单值解。熵弱解需要用激波或稀疏波拼接，本页不实现完整 Riemann 求解器。</li>
-      <li><b>精确 vs 数值：</b>实验二的双曲正切和 Cole–Hopf 势函数是解析结论；t=0 保留原始阶梯。实验三是有限体积数值近似，误差在单元中心与精确解比较。</li>
+      <li><b>精确 vs 数值：</b>实验二由 Cole–Hopf 热核卷积给出阶梯初值的解析解。双曲正切对应充分演化后的行波。实验三按单元平均值与解析解比较，L¹ 误差为各单元绝对差乘以 Δx 后求和。</li>
       <li><b>阶梯初值：</b>实验二、三针对压缩阶梯 uL&gt;uR。若 uL&lt;uR，无粘极限是稀疏波而不是移动激波，不能直接套用本页的激波公式。</li>
       <li><b>边界：</b>有限体积实验在 [−5,5] 使用固定的两侧状态作为 ghost cell；计算时间内激波没有碰到边界，因此可将其与无穷直线上的精确解比较。</li>
       <li><b>稳定性：</b>Godunov 通量加中心扩散是本教学格式；更一般的问题可能需要通量限制器、隐式扩散或专用边界条件。</li>
     </ul>
     <div class="conclusion"><strong>一句话：</strong>Burgers 方程把“波速依赖振幅”这件事直接画出来：压缩让特征线相撞，粘性把相撞处抹成激波，而守恒的有限体积格式让计算机也能稳定地追踪它。</div>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>实验指南与资料</h2>
+  <div class="card">
+    <ol>
+      <li>将时间停在 t=0.70，依次选择压缩正弦、双频压缩、线性稀疏。对照预测的 t* 与最小特征斜率，找出此时已经折叠的曲线。</li>
+      <li>在实验二选“强压缩”、ν≈0.2，比较 t=0.01 与 t=1.20 的中心梯度。粉线给出 x=st，早期的光滑层会减陡并趋向粘性行波。</li>
+      <li>在实验三固定 t=0.70，比较 ν=0.05 与 0.005。将行波尺度 4ν/(u<sub>L</sub>−u<sub>R</sub>) 与最细网格的 Δx=10/160 对照，再解释两组误差。</li>
+    </ol>
+    <p><a href="https://doi.org/10.1090/qam/42889">Cole，On a Quasi-Linear Parabolic Equation Occurring in Aerodynamics（1951）</a> · <a href="https://faculty.washington.edu/rjl/book.html">LeVeque，Finite Volume Methods for Hyperbolic Problems（2002）</a></p>
   </div>
 </section>
 </main>
@@ -236,21 +248,44 @@ const BurgersCore=(()=>{
     const xi=(lo+hi)/2;
     return{xi,u:p.f(xi)};
   }
-  function exactViscous(x,t,nu,uL,uR){
-    if(t<=0)return x<0?uL:(x>0?uR:(uL+uR)/2);
-    const c=(uL+uR)/2,A=uL-uR,z=x-c*t;
-    return c-A/2*Math.tanh(A*z/(4*nu));
+  // log(erfc(z)/2), including positive tails too small to represent directly.
+  function logHalfErfc(z){
+    if(z>=3){
+      let fraction=z;
+      for(let k=80;k>=1;k--)fraction=z+(k/2)/fraction;
+      return -z*z-Math.log(2*Math.sqrt(PI)*fraction);
+    }
+    if(z<=-3)return Math.log1p(-Math.exp(logHalfErfc(-z)));
+    let term=z,sum=z;
+    for(let k=1;k<=100;k++){
+      term*=2*z*z/(2*k+1);
+      sum+=term;
+      if(Math.abs(term)<=1e-17*Math.abs(sum))break;
+    }
+    const erf=2*Math.exp(-z*z)*sum/Math.sqrt(PI);
+    return Math.log1p(-erf)-Math.LN2;
   }
-  function logCosh(y){const a=Math.abs(y);return a+Math.log1p(Math.exp(-2*a))-Math.LN2}
+  const stepValue=(x,uL,uR)=>x<0?uL:x>0?uR:(uL+uR)/2;
+  function coleHopfParts(x,t,nu,uL,uR){
+    const width=Math.sqrt(4*nu*t);
+    const left=uL*(uL*t-2*x)/(4*nu)+logHalfErfc((x-uL*t)/width);
+    const right=uR*(uR*t-2*x)/(4*nu)+logHalfErfc((uR*t-x)/width);
+    const scale=Math.max(left,right);
+    return{left:Math.exp(left-scale),right:Math.exp(right-scale),scale};
+  }
+  function exactViscous(x,t,nu,uL,uR){
+    if(t<=0)return stepValue(x,uL,uR);
+    const {left,right}=coleHopfParts(x,t,nu,uL,uR);
+    // Boundary terms from differentiating the two Gaussian tails cancel.
+    return (uL*left+uR*right)/(left+right);
+  }
   function logColeHopf(x,t,nu,uL,uR){
-    if(t<=0)return x<0?-uL*x/(2*nu):(x>0?-uR*x/(2*nu):0);
-    const c=(uL+uR)/2,A=uL-uR,z=x-c*t;
-    return -c*z/(2*nu)+logCosh(A*z/(4*nu));
+    if(t<=0)return -x*stepValue(x,uL,uR)/(2*nu);
+    const {left,right,scale}=coleHopfParts(x,t,nu,uL,uR);
+    return scale+Math.log(left+right);
   }
   function coleHopfLogDerivative(x,t,nu,uL,uR){
-    if(t<=0)return x<0?-uL/(2*nu):(x>0?-uR/(2*nu):-(uL+uR)/(4*nu));
-    const c=(uL+uR)/2,A=uL-uR,z=x-c*t;
-    return -c/(2*nu)+A/(4*nu)*Math.tanh(A*z/(4*nu));
+    return -exactViscous(x,t,nu,uL,uR)/(2*nu);
   }
   function normalizedColeHopf(count,t,nu,uL,uR,L=5){
     const logs=new Float64Array(count);let max=-Infinity;
@@ -271,15 +306,27 @@ const BurgersCore=(()=>{
   }
   function solveViscous({N=80,nu=0.05,uL=1.5,uR=-0.5,t=0.7,L=5}){
     const dx=2*L/N,x=new Float64Array(N);let u=new Float64Array(N);
-    for(let i=0;i<N;i++){x[i]=-L+(i+0.5)*dx;u[i]=x[i]<0?uL:uR}
+    for(let i=0;i<N;i++){
+      x[i]=-L+(i+0.5)*dx;
+      const fractionLeft=Math.max(0,Math.min(1,(0.5*dx-x[i])/dx));
+      u[i]=fractionLeft*uL+(1-fractionLeft)*uR;
+    }
     const maxSpeed=Math.max(Math.abs(uL),Math.abs(uR),1);
     const dtMax=Math.min(0.45*dx/maxSpeed,nu>0?0.4*dx*dx/nu:Infinity,nu>0?0.9*dx*dx/(maxSpeed*dx+2*nu):Infinity);
     let time=0,steps=0,lastDt=dtMax;
     while(time<t-1e-14){const dt=Math.min(dtMax,t-time);u=fvStep(u,dx,dt,nu,uL,uR);time+=dt;lastDt=dt;steps++}
-    return{x,u,t:time,steps,dt:lastDt,cfl:maxSpeed*lastDt/dx};
+    return{x,u,dx,t:time,steps,dt:lastDt,cfl:maxSpeed*lastDt/dx};
   }
   function l1Error(result,nu,uL,uR){
-    let sum=0;for(let i=0;i<result.u.length;i++)sum+=Math.abs(result.u[i]-exactViscous(result.x[i],result.t,nu,uL,uR));return sum/result.u.length;
+    const {x,u,dx,t}=result;
+    let sum=0;
+    for(let i=0;i<u.length;i++){
+      const left=logColeHopf(x[i]-dx/2,t,nu,uL,uR);
+      const right=logColeHopf(x[i]+dx/2,t,nu,uL,uR);
+      const exactAverage=-2*nu*(right-left)/dx;
+      sum+=dx*Math.abs(u[i]-exactAverage);
+    }
+    return sum;
   }
   return{presets,charX,charSlope,shockTime,classicalAt,exactViscous,logColeHopf,coleHopfLogDerivative,normalizedColeHopf,godunovFlux,fvStep,solveViscous,l1Error};
 })();
@@ -341,13 +388,15 @@ function render2(){
   syncOutput('b2-nu','b2-nu-o',fmt(nu,3));syncOutput('b2-time','b2-time-o',fmt(t,2));
   const xs=Array.from({length:801},(_,i)=>-5+10*i/800),us=xs.map(x=>B.exactViscous(x,t,nu,uL,uR));
   const f=frame($('b2-u'),{x:[-5,5],y:[uR-.3,uL+.3],xl:'x',yl:'u'});stepPath(f,uL,uR);f.clip();polyline(f,xs,us,C.gold,2.5);f.unclip();
-  const shockX=c*t;f.ctx.save();f.ctx.strokeStyle=C.pink;f.ctx.lineWidth=1.5;f.ctx.setLineDash([5,5]);f.ctx.beginPath();f.ctx.moveTo(f.X(shockX),f.p.t);f.ctx.lineTo(f.X(shockX),f.p.t+f.ph);f.ctx.stroke();f.ctx.restore();label(f,'激波',f.X(shockX)+7,f.p.t+14,C.pink);
+  const shockX=c*t;f.ctx.save();f.ctx.strokeStyle=C.pink;f.ctx.lineWidth=1.5;f.ctx.setLineDash([5,5]);f.ctx.beginPath();f.ctx.moveTo(f.X(shockX),f.p.t);f.ctx.lineTo(f.X(shockX),f.p.t+f.ph);f.ctx.stroke();f.ctx.restore();label(f,'过渡中心',f.X(shockX)+7,f.p.t+14,C.pink);
   const count=401,phi=B.normalizedColeHopf(count,t,nu,uL,uR),pxs=Array.from({length:count},(_,i)=>-5+10*i/(count-1)),deriv=pxs.map(x=>B.coleHopfLogDerivative(x,t,nu,uL,uR));
   const maxDeriv=Math.max(...deriv.map(Math.abs),1e-12),pf=frame($('b2-phi'),{x:[-5,5],y:[-.08,1.08],xl:'x',yl:'归一化值'});
   polyline(pf,pxs,[...phi],C.cyan,2.4);polyline(pf,pxs,deriv.map(v=>.5+.45*v/maxDeriv),C.violet,1.8,[5,4]);
-  setText('b2-r-speed',fmt(c,3));setText('b2-r-width',fmt(4*nu/A,4));setText('b2-r-grad',t===0?'∞（阶梯）':sci(A*A/(8*nu)));setText('b2-r-nu',fmt(nu,4));
+  const h=Math.min(4*nu/A,Math.sqrt(nu*t))*1e-3;
+  const gradient=t===0?Infinity:(B.exactViscous(shockX-h,t,nu,uL,uR)-B.exactViscous(shockX+h,t,nu,uL,uR))/(2*h);
+  setText('b2-r-speed',fmt(c,3));setText('b2-r-width',fmt(4*nu/A,4));setText('b2-r-grad',t===0?'∞（阶梯）':sci(gradient));setText('b2-r-nu',fmt(nu,4));
   const status=$('b2-status');status.classList.toggle('warn',nu<.015);
-  status.innerHTML=t===0?'<b>t=0：</b>显示原始压缩阶梯。任意 t&gt;0 后，热核型扩散立即把间断变成有限宽度的光滑剖面。':`<b>当前状态：</b>激波位于 x=${fmt(shockX,3)}，以 s=${fmt(c,3)} 向右移动；ν=${fmt(nu,4)}，过渡尺度 δ=${fmt(4*nu/A,4)}。ν 越小，最大梯度越大。`;
+  status.innerHTML=t===0?'<b>t=0：</b>显示原始压缩阶梯。任意 t&gt;0 后，热核型扩散立即把间断变成有限宽度的光滑剖面。':`<b>当前状态：</b>激波位于 x=${fmt(shockX,3)}，以 s=${fmt(c,3)} 向右移动；ν=${fmt(nu,4)}，行波尺度 δ=${fmt(4*nu/A,4)}。保持 ν 不变，比较早期与后期的中心梯度。`;
 }
 
 function render3(){

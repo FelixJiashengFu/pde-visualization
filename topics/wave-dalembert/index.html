@@ -27,7 +27,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <p>一维波动方程 u<sub>tt</sub> = c²u<sub>xx</sub> 的解可以完全写出来：两列形状不变、以速度 c 反向奔跑的行波之和。本页把这件事拆开看——行波分解、特征线上的依赖域与影响域，以及有限弦端点处的“镜像反射”和能量守恒。</p>
   <p class="sub">全部图形在浏览器内由精确公式实时计算，单文件、可离线打开。长度、时间、位移都是无量纲教学单位。</p>
   <nav class="nav" aria-label="页内导航">
-    <a href="#problem">方程与结论</a><a href="#exp1">实验一 · 行波分解</a><a href="#exp2">实验二 · 特征线</a><a href="#exp3">实验三 · 反射与能量</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
+    <a href="#problem">方程与结论</a><a href="#exp1">实验一 · 行波分解</a><a href="#exp2">实验二 · 特征线</a><a href="#exp3">实验三 · 反射与能量</a><a href="#derivation">推导</a><a href="#exercises">复现实验</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
   </nav>
 </header>
 <main class="wrap">
@@ -72,7 +72,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <div class="metric"><label>时刻 t</label><strong id="w1-r-t">—</strong></div>
       <div class="metric"><label>两波包中心 ±ct</label><strong id="w1-r-ct">—</strong></div>
       <div class="metric"><label>max u(·,t)</label><strong id="w1-r-max">—</strong></div>
-      <div class="metric"><label>位移积分 ∫u dx</label><strong id="w1-r-int">—</strong></div>
+      <div class="metric"><label>图窗内的位移积分 ∫₋₆⁶u dx</label><strong id="w1-r-int">—</strong></div>
     </div>
     <div class="status" id="w1-status" aria-live="polite"></div>
   </div>
@@ -87,7 +87,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <div class="viz-card card">
         <div class="viz-title"><h3>x–t 平面上的 u(x,t)</h3><span>横轴 x，纵轴 t（向上）；橙 = 正位移，蓝 = 负位移</span></div>
         <canvas id="w2-xt" class="plot tall" role="img" aria-label="x-t 平面热图，叠加特征线与依赖域三角形"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>过 (x₀,t₀) 的特征线 x ± ct = 常数</span><span><i class="swatch box" style="background:#2dd4bf40"></i>依赖域</span><span style="color:#cbd5e1"><i class="swatch dash"></i>初值支集的影响域边界</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>过 (x₀,t₀) 的特征线 x ± ct = 常数</span><span><i class="swatch box" style="background:#2dd4bf40"></i>依赖域</span><span style="color:#cbd5e1"><i class="swatch dash"></i>影响域外边界（高斯按 |x| ≤ 1.5 示意）</span></div>
       </div>
       <div class="viz-card card">
         <div class="viz-title"><h3>t = 0 上：u(x₀,t₀) 用到了哪些初值</h3><span>横轴 x</span></div>
@@ -131,10 +131,10 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       </div>
     </div>
     <div class="readout">
-      <div class="metric"><label>时刻 t / 周期 2L/c</label><strong id="w3-r-t">—</strong></div>
+      <div class="metric"><label>时刻 t / 振动周期 2L/c</label><strong id="w3-r-t">—</strong></div>
       <div class="metric"><label>总能量 E(t)</label><strong id="w3-r-E">—</strong></div>
       <div class="metric"><label>|E(t) − E(0)| / E(0)</label><strong id="w3-r-dE">—</strong></div>
-      <div class="metric"><label>左端 u(0,t) / 右端 u(L,t)</label><strong id="w3-r-end">—</strong></div>
+      <div class="metric"><label id="w3-r-bc">左端 u(0,t) / 右端 u(L,t)</label><strong id="w3-r-end">—</strong></div>
     </div>
     <div class="status" id="w3-status" aria-live="polite"></div>
   </div>
@@ -153,6 +153,18 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   </div>
 </section>
 
+<section id="exercises">
+  <h2>复现实验</h2>
+  <div class="card">
+    <ol>
+      <li>实验一设 φ=0、ψ 为方块、c=1。等到 t≥0.7 后，原点位移恰为 0.7，因为积分区间覆盖了整个单位高的方块。换成 ψ=0、φ 为方块后，原点在 t&gt;0.7 时回到平衡。</li>
+      <li>实验二沿同一条 x−ct=常数 的特征线移动观测点。比较右图的两个端点和阴影积分，分辨保持不变的初始位移采样与不断变化的速度贡献。</li>
+      <li>实验三选“两端自由”和“击弦”，比较 t=0、8、16。图形的斜率与能量曲线会复现，整条位移曲线却每 8 个时间单位上移同样的高度。这来自初速度的非零平均值。</li>
+    </ol>
+    <p>可沿着 d'Alembert 公式和反射法复习推导。<a href="https://www.math.toronto.edu/ivrii/PDE-textbook/Chapter2/S2.3.html">Victor Ivrii《Partial Differential Equations》§2.3</a></p>
+  </div>
+</section>
+
 <section id="symbols">
   <div class="section-kicker">Symbols</div>
   <h2>数学符号速查表</h2>
@@ -166,7 +178,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <tr><td>x ± ct</td><td>特征变量</td><td>沿直线 x + ct = 常数 左行波不变；沿 x − ct = 常数 右行波不变。</td></tr>
       <tr><td>[x₀−ct₀, x₀+ct₀]</td><td>依赖区间</td><td>决定 u(x₀,t₀) 的全部初值所在区间。</td></tr>
       <tr><td>E(t)</td><td>能量</td><td>½∫(u<sub>t</sub>² + c²u<sub>x</sub>²)dx：动能 + 弹性势能。</td></tr>
-      <tr><td>L, 2L/c</td><td>弦长、周期</td><td>实验三 L = 4；两端固定或两端自由时，解是周期 2L/c 的函数。</td></tr>
+      <tr><td>L, 2L/c</td><td>弦长、周期</td><td>实验三 L = 4。振动部分以 2L/c 为周期。两端自由且初始平均速度非零时，位移还叠加随时间线性增长的空间常数。</td></tr>
       <tr><td>p, w</td><td>脉冲位置、宽度</td><td>实验三初值为 e<sup>−((x−p)/w)²</sup> 的镜像和。</td></tr>
     </tbody>
   </table></div>
@@ -177,11 +189,11 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <h2>限制与小结</h2>
   <div class="card">
     <ul class="limit-list">
-      <li><b>精确 vs 近似：</b>所有曲线都由 d'Alembert 公式逐点精确计算；高斯冲量的原函数用误差函数（逼近式相对误差 &lt;1.2×10⁻⁷）。能量积分用 800 点中点公式，读数里 10⁻¹⁰ 量级以下的漂移是数值积分误差。</li>
+      <li><b>精确 vs 近似：</b>曲线根据 d'Alembert 公式采样。高斯冲量使用误差函数近似，能量使用中点求积，极小漂移反映求积和浮点误差。</li>
       <li><b>方块、三角初值</b>不是经典 C² 解：d'Alembert 公式给出的是弱解（广义解），跳跃和尖角沿特征线传播。实验三只用光滑高斯脉冲，因为跳跃初值的能量为无穷大。</li>
-      <li><b>实验三的初值</b>是高斯脉冲的镜像和，它在端点处严格满足边界条件；在 [0,L] 内与单个高斯的差别小于 e<sup>−(0.8/0.4)²</sup> ≈ 0.018（最坏参数）而通常远小于此。</li>
+      <li><b>实验三的初值</b>是高斯脉冲的镜像和，端点的奇偶对称性保证相应的边界条件，代码将无穷镜像和截到机器精度。在最靠近端点且最宽的预设下，最近的镜像相对峰高约为 e<sup>−(0.8/0.4)²</sup> ≈ 0.018。</li>
       <li><b>自由端 + 速度冲量：</b>两端自由时总动量守恒且不为零，弦会整体漂移（u 的平均值线性增长），这是模型的正确行为，不是数值误差。</li>
-      <li>本页只讨论一维、常系数、无阻尼的情形。带摩擦的弦见本库的“受摩擦阻尼的弦”专题；高维波动方程的 Huygens 原理（三维中依赖域只是球面）本页未涉及。</li>
+      <li>本页只讨论一维、常系数、无阻尼的情形。可接着比较<a href="../damped-wave/">受摩擦阻尼的弦</a>的能量耗散，以及<a href="../wave-huygens/">高维波动方程</a>中初速度对波后信号的影响。</li>
     </ul>
     <div class="conclusion"><strong>一句话：</strong>波动方程的一切都写在两族特征线 x ± ct = 常数 上：信息沿它们以有限速度 c 传播、奇点沿它们原样传播、边界处靠镜像折回，而能量始终守恒。</div>
   </div>
@@ -216,12 +228,13 @@ const WaveCore=(()=>{
     const img=(h,x)=>{let s=0;for(let k=-K;k<=K;k++){const sh=2*k*Lw;s+=h(x-p-sh)+sg*h(x+p-sh)}return s};
     const ap=kind==='disp'?A:0,av=kind==='vel'?A:0;
     const phi=x=>ap*img(g,x),psi=x=>av*img(g,x),Psi=x=>av*img(Gi,x);
+    const meanVelocity=bc==='free'?av*w*SQPI/Lw:0;
     const dphi=x=>{let s=0;for(let k=-K;k<=K;k++){const sh=2*k*Lw;s+=dg(x-p-sh)+sg*dg(x+p-sh)}return ap*s};
     const U=(x,t)=>0.5*(phi(x-c*t)+phi(x+c*t))+(Psi(x+c*t)-Psi(x-c*t))/(2*c);
     const Ut=(x,t)=>0.5*c*(dphi(x+c*t)-dphi(x-c*t))+0.5*(psi(x+c*t)+psi(x-c*t));
     const Ux=(x,t)=>0.5*(dphi(x-c*t)+dphi(x+c*t))+(psi(x+c*t)-psi(x-c*t))/(2*c);
     function energy(t,M=800){let K2=0,P2=0;const h=Lw/M;for(let i=0;i<M;i++){const x=(i+.5)*h,a=Ut(x,t),b=Ux(x,t);K2+=a*a*h;P2+=c*c*b*b*h}return{kin:K2/2,pot:P2/2,tot:(K2+P2)/2}}
-    return{phi,psi,U,Ut,Ux,energy,period:2*Lw/c};}
+    return{phi,psi,U,Ut,Ux,energy,period:2*Lw/c,meanVelocity};}
   return{erf,phiPresets,psiPresets,parts,u,finite};
 })();
 </script>
@@ -258,14 +271,14 @@ function sh(){return{phi:Wv.phiPresets[$('w1-phi').value],psi:Wv.psiPresets[$('w
 let p1=false;
 function w1Draw(){const S=sh(),t=+$('w1-t').value;$('w1-co').textContent=S.c.toFixed(2);$('w1-to').textContent=t.toFixed(2);
   const R=[],L=[],V=[],U=[],F=[];for(const x of XS){const q=Wv.parts(S.phi,S.psi,S.c,x,t);R.push(q.R);L.push(q.L);V.push(q.V);U.push(q.u);F.push(S.phi.f(x))}
-  const f=frame($('w1-u'),{x:[-6,6],y:[-0.25,1.25],xl:'x',yl:'u'});f.clip();
+  const f=frame($('w1-u'),{x:[-6,6],y:[-0.25,Math.max(1.25,1.1*Math.max(...U))],xl:'x',yl:'u'});f.clip();
   if(S.pk!=='none')polyline(f,XS,F,'#cbd5e1',1.3,[5,5],.45);
   polyline(f,XS,U,C.gold,2.8);if(S.pk!=='none'){polyline(f,XS,R,C.cyan,1.6,[7,5]);polyline(f,XS,L,C.pink,1.6,[7,5])}if(S.sk!=='none')polyline(f,XS,V,C.violet,1.7,[7,5]);
   const ct=S.c*t;for(const s of[-1,1]){if(Math.abs(ct)<6&&S.pk!=='none'){f.ctx.fillStyle=s>0?C.cyan:C.pink;f.ctx.beginPath();f.ctx.moveTo(f.X(s*ct),f.Y(-0.2));f.ctx.lineTo(f.X(s*ct)-5,f.Y(-0.2)+8);f.ctx.lineTo(f.X(s*ct)+5,f.Y(-0.2)+8);f.ctx.fill()}}f.unclip();
-  let mx=-1e9,I=0;for(let i=0;i<U.length;i++){mx=Math.max(mx,U[i]);I+=U[i]*(12/(XS.length-1))}
+  let mx=-1e9,I=0;for(let i=0;i<U.length;i++){mx=Math.max(mx,U[i]);I+=(i===0||i===U.length-1?0.5:1)*U[i]*(12/(XS.length-1))}
   $('w1-r-t').textContent=t.toFixed(2);$('w1-r-ct').textContent='±'+ct.toFixed(2);$('w1-r-max').textContent=fmt(mx,3);$('w1-r-int').textContent=fmt(I,3)+(Math.abs(ct)>4.5?'（部分已跑出画面）':'');
-  let m='';if(S.pk!=='none')m+=`<b>位移部分：</b>初始形状分成两半（青色、粉色虚线），各以速度 c = ${S.c.toFixed(2)} 向右、向左平移，此刻中心在 ±${ct.toFixed(2)}。${S.pk==='box'?'方块的跳跃没有被抹平：它沿特征线原样移动。':S.pk==='tri'?'三角的尖角沿特征线原样移动，不会变圆。':'两半在 t ≈ '+(1.5/S.c).toFixed(2)+' 之后完全分开。'}`;
-  if(S.sk!=='none'){const tot=S.sk==='gauss'?0.5*Math.sqrt(Math.PI):1.4;m+=` <b>速度部分：</b>(1/2c)∫ψ 在依赖区间覆盖整个冲量后达到平台高度 (1/2c)∫ψ = ${(tot/(2*S.c)).toFixed(3)}，并以两条前沿向外扩张——一维弦被敲击后不会回到原位。`}
+  let m='';if(S.pk!=='none')m+=`<b>位移部分：</b>初始形状分成两半（青色、粉色虚线），各以速度 c = ${S.c.toFixed(2)} 向右、向左平移，此刻中心在 ±${ct.toFixed(2)}。${S.pk==='box'?'方块的跳跃没有被抹平：它沿特征线原样移动。':S.pk==='tri'?'三角的尖角沿特征线原样移动，不会变圆。':'两半的中心继续分离，重叠的高斯尾部迅速变小。'}`;
+  if(S.sk!=='none'){const tot=S.sk==='gauss'?0.5*Math.sqrt(Math.PI):1.4;const plateau=S.sk==='gauss'?'随着依赖区间覆盖越来越多的高斯冲量，平台高度趋近':'当依赖区间覆盖整个方块冲量后，平台高度达到';m+=` <b>速度部分：</b>${plateau} (1/2c)∫ψ = ${(tot/(2*S.c)).toFixed(3)}。对这里总积分非零的初速度，固定位置在脉冲过去后仍有位移。`}
   if(!m)m='φ 与 ψ 都为零，解恒为零（唯一性）。';$('w1-status').innerHTML=m}
 ['w1-phi','w1-psi','w1-c'].forEach(id=>$(id).addEventListener('input',()=>{w1Draw();w2Recompute()}));$('w1-t').addEventListener('input',w1Draw);
 $('w1-play').addEventListener('click',()=>{p1=!p1;$('w1-play').textContent=p1?'❚❚ 暂停':'▶ 播放';if(p1&&+$('w1-t').value>=4)$('w1-t').value=0;if(p1)requestAnimationFrame(t1)});
@@ -285,7 +298,8 @@ function w2Draw(){const S=sh(),{x0,t0}=E2,c=S.c,a=x0-c*t0,b=x0+c*t0;const f=fram
   const ps=XS.map(S.psi.f),ph=XS.map(S.phi.f);const inI=XS.map((x,i)=>x>=a&&x<=b?ps[i]:0);fillUnder(g,XS,inI,C.violet,.35);polyline(g,XS,ps,C.violet,2);polyline(g,XS,ph,C.gold,2.4);
   for(const e of[a,b]){g.ctx.fillStyle=C.cyan;g.ctx.beginPath();g.ctx.arc(g.X(e),g.Y(S.phi.f(e)),5.5,0,7);g.ctx.fill()}g.unclip();
   const q=Wv.parts(S.phi,S.psi,c,x0,t0);$('w2-r-pt').textContent=`(${x0.toFixed(2)}, ${t0.toFixed(2)})`;$('w2-r-phi').textContent=fmt(q.R+q.L,4);$('w2-r-psi').textContent=fmt(q.V,4);$('w2-r-u').textContent=fmt(q.u,4);
-  $('w2-status').innerHTML=`<b>读图：</b>依赖区间是 [${a.toFixed(2)}, ${b.toFixed(2)}]，长度 2ct₀ = ${(2*c*t0).toFixed(2)}。φ 只在两个端点（青色圆点）被用到；ψ 在整个区间上积分（紫色阴影面积 ÷ 2c）。区间以外随意改动初值，u(x₀,t₀) 都不会变——这就是有限传播速度。左图虚线楔形之外，扰动尚未到达，u 恰好为零${S.sk!=='none'?'；楔形内部、两列波之间的平台是 ψ 留下的“永久位移”':''}。`}
+  const wedge=S.pk==='gauss'||S.sk==='gauss'?'高斯初值在全轴有支集，虚线仅标示从 |x| ≤ 1.5 出发的影响范围。':S.pk==='none'&&S.sk==='none'?'初值全为零。':'紧支集初值在虚线楔形之外没有影响。';
+  $('w2-status').innerHTML=`<b>读图：</b>依赖区间是 [${a.toFixed(2)}, ${b.toFixed(2)}]，长度 2ct₀ = ${(2*c*t0).toFixed(2)}。φ 只在两个端点（青色圆点）被用到；ψ 在整个区间上积分（紫色阴影面积 ÷ 2c）。区间以外随意改动初值，u(x₀,t₀) 都不会变——这就是有限传播速度。${wedge}${S.sk!=='none'?'两列波之间的平台来自 ψ 的积分。':''}`}
 onDrag($('w2-xt'),(px,py)=>{const f=frame($('w2-xt'),{x:[-6,6],y:[0,TT]});E2.x0=Math.max(-6,Math.min(6,f.IX(px)));E2.t0=Math.max(0,Math.min(TT,f.IY(py)));w2Draw()});
 /* ===== 实验三 ===== */
 const E3={hist:[],ghost:true,playing:false,F:null};const Lw=4;
@@ -299,9 +313,13 @@ function w3Draw(){const F=E3.F,t=+$('w3-t').value;$('w3-to').textContent=t.toFix
   label(f,'镜像',f.X(-2),f.p.t+8,'#cbd5e199','center','top');label(f,'镜像',f.X(6),f.p.t+8,'#cbd5e199','center','top');label(f,'弦 [0, L]',f.X(2),f.p.t+8,C.gold,'center','top');f.unclip();
   const H=E3.hist,em=Math.max(...H.map(h=>h.tot))*1.15;const g=frame($('w3-E'),{x:[0,16],y:[0,em],xl:'t',yl:'E'});const ts=H.map(h=>h.t);polyline(g,ts,H.map(h=>h.kin),C.pink,1.8);polyline(g,ts,H.map(h=>h.pot),C.cyan,1.8);polyline(g,ts,H.map(h=>h.tot),C.gold,2.6);
   g.ctx.strokeStyle='#ffffff88';g.ctx.setLineDash([3,4]);g.ctx.beginPath();g.ctx.moveTo(g.X(t),g.p.t);g.ctx.lineTo(g.X(t),g.p.t+g.ph);g.ctx.stroke();g.ctx.setLineDash([]);for(let k=1;k*8<=16;k++)label(g,`${k}T`,g.X(8*k)-3,g.p.t+g.ph-4,'#aebbd4','right');
-  const e=F.energy(t,2000);$('w3-r-t').textContent=`${t.toFixed(2)} / ${F.period.toFixed(0)}`;$('w3-r-E').textContent=fmt(e.tot,5);$('w3-r-dE').innerHTML=fmtS(Math.abs(e.tot-E3.E0)/E3.E0);const z=v=>Math.abs(v)<1e-12?'0':fmt(v,3);$('w3-r-end').textContent=`${z(F.U(0,t))} / ${z(F.U(Lw,t))}`;
-  const fixed=$('w3-bc').value==='fixed',vel=$('w3-kind').value==='vel';
-  $('w3-status').innerHTML=`<b>${fixed?'固定端':'自由端'}：</b>灰色镜像是${fixed?'奇':'偶'}延拓得到的脉冲，它们${fixed?'上下翻转':'不翻转'}地在弦外“排队”。镜像脉冲穿过端点进入弦内时，看起来就是原脉冲的反射——${fixed?'固定端反射后位移变号':'自由端反射后位移同号，且在端点处叠加成两倍高度'}。总能量 E 在整个过程中保持 ${fmt(E3.E0,4)}；动能和势能来回交换：脉冲与它的镜像重叠时，${fixed?'位移相消、速度加倍，这段弦被拉平，能量暂时全是动能（粉色尖峰）':'速度相消、位移加倍，能量暂时全是势能（青色尖峰）'}；两个脉冲在弦内相遇时也会出现尖峰（同号相遇 → 势能，异号相遇 → 动能）。${!fixed&&vel?' 注意：两端自由时总动量守恒，被敲击的弦整体缓慢漂移。':''} 经过一个周期 T = 2L/c = ${F.period.toFixed(0)}，弦回到初始状态。`}
+  const e=F.energy(t,2000);$('w3-r-t').textContent=`${t.toFixed(2)} / ${F.period.toFixed(0)}`;$('w3-r-E').textContent=fmt(e.tot,5);$('w3-r-dE').textContent=fmtS(Math.abs(e.tot-E3.E0)/E3.E0);
+  const fixed=$('w3-bc').value==='fixed',boundaryValue=fixed?F.U:F.Ux;
+  const z=v=>Math.abs(v)<1e-12?'0':fmt(v,3);
+  $('w3-r-bc').textContent=fixed?'左端 u(0,t) / 右端 u(L,t)':'左端 uₓ(0,t) / 右端 uₓ(L,t)';
+  $('w3-r-end').textContent=`${z(boundaryValue(0,t))} / ${z(boundaryValue(Lw,t))}`;
+  const recurrence=F.meanVelocity===0?'一个周期后弦回到初始状态。':`每个周期结束时振动形状复现，平均位移增加 ${fmt(F.meanVelocity*F.period,3)}。`;
+  $('w3-status').innerHTML=`<b>${fixed?'固定端':'自由端'}：</b>${fixed?'奇延拓的镜像带负号，位移脉冲反射后翻转。':'偶延拓的镜像和原脉冲同号，位移脉冲反射后同号。'} 总能量 E = ${fmt(E3.E0,4)}。动能和势能的交换可在右图分别查看。振动周期 T = 2L/c = ${F.period.toFixed(0)}。${recurrence}`;}
 ['w3-bc','w3-kind','w3-p','w3-w'].forEach(id=>$(id).addEventListener('input',w3Make));$('w3-t').addEventListener('input',w3Draw);
 $('w3-ghost').addEventListener('click',()=>{E3.ghost=!E3.ghost;$('w3-ghost').textContent=E3.ghost?'隐藏镜像':'显示镜像';$('w3-ghost').setAttribute('aria-pressed',E3.ghost);w3Draw()});
 $('w3-play').addEventListener('click',()=>{E3.playing=!E3.playing;$('w3-play').textContent=E3.playing?'❚❚ 暂停':'▶ 播放';if(E3.playing&&+$('w3-t').value>=16)$('w3-t').value=0;if(E3.playing)requestAnimationFrame(t3)});

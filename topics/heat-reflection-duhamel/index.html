@@ -30,7 +30,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
   <p>热核 S(x,t) 只会解"整条直线、没有热源"的热方程。可实际问题常常有一个端点（杆的一端接冰水，或者包着绝热层），还有一直在加热的热源。本页用两个经典技巧把这两种情形都还原成热核：<b>反射法</b>在端点外面放一个"镜像"初温，让端点条件自动成立；<b>Duhamel 原理</b>把持续的热源切成一片片薄片，每一片都当作新的初值交给热核，再把结果叠起来。</p>
   <p class="sub">全部图形在浏览器内实时计算；本页不依赖外部库，可离线打开。取扩散系数 k=1（一般的 k 只需把 t 换成 kt）。内容对应 Strauss《Partial Differential Equations: An Introduction》3.1 与 3.3 节。</p>
   <nav class="nav" aria-label="页内导航">
-    <a href="#reflection">思路一 · 反射法</a><a href="#exp1">实验一 · 端点处的镜子</a><a href="#duhamel">思路二 · Duhamel 原理</a><a href="#exp2">实验二 · 把热源切成薄片</a><a href="#exp3">实验三 · 与差分解对拍</a><a href="#symbols">符号表</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
+    <a href="#reflection">思路一 · 反射法</a><a href="#exp1">实验一 · 端点处的镜子</a><a href="#duhamel">思路二 · Duhamel 原理</a><a href="#exp2">实验二 · 把热源切成薄片</a><a href="#exp3">实验三 · 与差分解对拍</a><a href="#symbols">符号表</a><a href="#limits">限制与验证</a><a href="#practice">实验指南</a><a href="../../index.html">← 专题目录</a>
   </nav>
 </header>
 <main class="wrap">
@@ -136,7 +136,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
       <div class="viz-card card">
         <div class="viz-title"><h3>每一片的贡献叠成 u(x,t)</h3><span>横轴 x（−10 到 10），纵轴温度</span></div>
         <canvas id="d-prof" class="plot tall" role="img" aria-label="Duhamel 薄片贡献逐层叠加的温度剖面"></canvas>
-        <div class="legend"><span><i class="swatch box" style="background:#2dd4bf"></i>较早的薄片（扩散得更宽）</span><span><i class="swatch box" style="background:#ec4899"></i>较晚的薄片（还很窄）</span><span><i class="swatch" style="background:#fbbf24"></i>Duhamel 积分（精确到 10⁻⁹）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>当前热源形状 f(x,t)</span></div>
+        <div class="legend"><span><i class="swatch box" style="background:#2dd4bf"></i>较早的薄片（扩散得更宽）</span><span><i class="swatch box" style="background:#ec4899"></i>较晚的薄片（还很窄）</span><span><i class="swatch" style="background:#fbbf24"></i>Duhamel 积分（400 段 Simpson）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>当前热源形状 f(x,t)</span></div>
       </div>
       <div class="viz-card card">
         <div class="viz-title"><h3>时空图 u(x,s)，0 ≤ s ≤ t</h3><span>横轴 x，纵轴时间向上；橙热蓝冷</span></div>
@@ -159,7 +159,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
   <div class="section-kicker">Experiment 3</div>
   <h2>实验三：两种技巧叠用，再与 Crank–Nicolson 差分解对拍</h2>
   <div class="card">
-    <p>半直线 x&gt;0 上同时有端点条件、初温 φ（高斯，中心 2，σ=0.4）和一个不动的热源（高斯，中心 1.5，σ=0.3，A=1，一直开着）。"精确解"由反射法 + Duhamel 公式给出：每一片的空间积分是截断高斯的闭式（含误差函数），时间积分用 4000 段 Simpson。差分解用 Crank–Nicolson 格式，在 [0, 14] 上取步长 h，时间步 Δt = h，远端取 u(14,t)=0（那里的真解小于 10⁻⁷）。</p>
+    <p>半直线 x&gt;0 上同时有端点条件、初温 φ（高斯，中心 2，σ=0.4）和一个不动的热源（高斯，中心 1.5，σ=0.3，A=1，一直开着）。半解析参考解由反射法 + Duhamel 公式给出：每一片的空间积分是截断高斯的闭式（含误差函数），时间积分用 4000 段 Simpson。差分解用 Crank–Nicolson 格式，在 [0, 14] 上取步长 h，将 [0,T] 等分为 ⌈T/h⌉ 步（Δt≤h），远端取 u(14,t)=0（那里的真解小于 10⁻⁷）。</p>
     <div class="controls">
       <div class="control sel"><label for="c-bc">端点条件</label>
         <select id="c-bc"><option value="dirichlet">Dirichlet：u(0,t)=0</option><option value="neumann">Neumann：uₓ(0,t)=0</option></select>
@@ -176,12 +176,12 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
     </div>
     <div class="viz-grid">
       <div class="viz-card card">
-        <div class="viz-title"><h3>T 时刻的剖面：精确解与差分解</h3><span>横轴 x（0 到 8），纵轴温度</span></div>
+        <div class="viz-title"><h3>T 时刻的剖面：参考解与差分解</h3><span>横轴 x（0 到 8），纵轴温度</span></div>
         <canvas id="c-prof" class="plot" role="img" aria-label="精确解与 Crank–Nicolson 差分解的剖面对比"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:#77a6ff"></i>反射法 + Duhamel 精确解</span><span><i class="swatch box" style="background:#fbbf24"></i>差分解（选中的 h）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>初温 φ</span></div>
+        <div class="legend"><span><i class="swatch" style="background:#77a6ff"></i>反射法 + Duhamel 参考解</span><span><i class="swatch box" style="background:#fbbf24"></i>差分解（选中的 h）</span><span style="color:#cbd5e1"><i class="swatch dash"></i>初温 φ</span></div>
       </div>
       <div class="viz-card card">
-        <div class="viz-title"><h3>最大误差随网格加密（双对数）</h3><span>h = 0.2, 0.1, 0.05, 0.025，Δt = h</span></div>
+        <div class="viz-title"><h3>最大误差随网格加密（双对数）</h3><span>h = 0.2, 0.1, 0.05, 0.025，Δt ≤ h</span></div>
         <canvas id="c-conv" class="plot" role="img" aria-label="差分解最大误差关于步长的双对数收敛图"></canvas>
         <div class="legend"><span><i class="swatch" style="background:#2dd4bf"></i>max|u<sub>差分</sub> − u<sub>精确</sub>|</span><span style="color:#8ea3c0"><i class="swatch dash"></i>参考斜率 2</span></div>
       </div>
@@ -193,7 +193,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
       <div class="metric"><span class="metric-label">端点值（差分 / 精确）</span><strong id="c-end">–</strong></div>
     </div>
     <div class="status" id="c-status" aria-live="polite">–</div>
-    <p class="caption">两种完全不同的算法——一个是把热核积分算出来，一个是在网格上一步步推进——在最细网格（h=0.025）上的最大差只有 10⁻⁵ 量级，并且误差按 h² 缩小，这是"反射法 + Duhamel"这套公式写对了的独立证据。Crank–Nicolson 对任意 Δt 都稳定（放大因子 |G| ≤ 1），这里取 Δt = h 只是为了让时间误差与空间误差同阶。</p>
+    <p class="caption">两种完全不同的算法——一个是把热核积分算出来，一个是在网格上一步步推进——在公共采样网格 x=0,0.2,…,8 上可直接比较两种方法。Crank–Nicolson 的模态放大因子满足 |G|≤1。取 Δt≤h 可令时间误差 O(Δt²) 与空间误差 O(h²) 同阶或更小。</p>
   </div>
 </section>
 
@@ -211,7 +211,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
       <tr><td>M₁</td><td>一阶矩</td><td>∫<sub>0</sub><sup>∞</sup>yφ(y)dy；Dirichlet 时 Q(t) ≈ M₁/√(πt)（t→∞）。</td></tr>
       <tr><td>f(x,t)</td><td>热源密度</td><td>单位时间、单位长度注入的热量；本页取高斯形状，振幅 A、宽度 σ、速度 v、开启时长 τ。</td></tr>
       <tr><td>Duhamel 公式</td><td>Duhamel's principle</td><td>u = ∫<sub>0</sub><sup>t</sup>(S(·,t−s) * f(·,s))ds：把源项拆成时刻 s 出现的"初温"，各自扩散 t−s 后叠加。</td></tr>
-      <tr><td>h, Δt</td><td>空间步长、时间步长</td><td>Crank–Nicolson 格式的网格参数；本页取 Δt = h，误差 O(h² + Δt²)。</td></tr>
+      <tr><td>h, Δt</td><td>空间步长、时间步长</td><td>Crank–Nicolson 格式的网格参数；本页令 Δt ≤ h，光滑情形下误差为 O(h² + Δt²)。</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -228,6 +228,18 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
       <li><b>验证：</b>运行 <code>node source/verify.cjs</code>，它从本页抽取 <code>&lt;script id="core"&gt;</code> 里的 <code>HalfLineHeatCore</code>，核对：误差函数精度、热核归一化、两种端点条件、反射公式与数值卷积一致、Q(t) 的闭式与渐近、dQ/dt = −u<sub>x</sub>(0,t)、Neumann 热量守恒、Duhamel 公式代回方程的残差、中心温度闭式、切片中点和的二阶收敛、Crank–Nicolson 的二阶收敛与离散热量平衡，以及单文件结构。</li>
     </ul>
     <div class="conclusion"><strong>一句话：</strong>热核只会解"整条直线、没有热源"的问题；反射法用对称性把端点变没，Duhamel 原理用线性叠加把热源变成一串初值——两招合起来，半直线带源问题也只是热核的加权积分。</div>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>实验指南与资料</h2>
+  <div class="card">
+    <ol>
+      <li>设初温为方块、d=0.50，选择接近 t=1 的时刻。分别记录端点温度、梯度和热量比，再切换端点条件。对照 u(0,t)=0 与 uₓ(0,t)=0 分别限制了哪个读数。</li>
+      <li>把热源时长设为 1，时间从 0.5 拖到 3。关闭后注入热量应保持不变，峰值会下降。保持最终时刻固定，比较 M=10、20、40 的误差，观察是否进入中点公式的二阶区间。</li>
+      <li>在实验三固定 T=1，分别打开和关闭热源，记录最细两张网格的误差 E。计算 log₂(E(h)/E(h/2))，与读数核对，再将 T 改为 1.25 检查时间网格取整的影响。</li>
+    </ol>
+    <p><a href="https://www.math.toronto.edu/ivrii/PDE-textbook/Chapter3/S3.2.html">Ivrii，Partial Differential Equations，扩散方程</a> · <a href="https://dlmf.nist.gov/7">NIST DLMF，第 7 章误差函数</a></p>
   </div>
 </section>
 </main>
@@ -393,7 +405,7 @@ const HalfLineHeatCore = (() => {
     const neu = o.left === 'neumann';
     if (!neu) u[0] = 0;
     u[J] = 0;
-    const N = Math.round(o.T / o.dt), dt = o.T / N, r = dt / (h * h);
+    const N = Math.max(1, Math.ceil(o.T / o.dt - 1e-12)), dt = o.T / N, r = dt / (h * h);
     const j0 = neu ? 0 : 1, m = J - j0;           // 未知量 u_{j0} … u_{J−1}
     const a = new Float64Array(m), b = new Float64Array(m), c = new Float64Array(m), d = new Float64Array(m);
     const cp = new Float64Array(m), dp = new Float64Array(m);

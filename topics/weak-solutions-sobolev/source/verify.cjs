@@ -116,10 +116,10 @@ check('有尖角函数 u=|x−0.5| 的残差在 m=1..8 上均 < 1e-9（仍属于
   for (let m = 1; m <= 8; m++) assert(Math.abs(C.weakDerivResidual('kink', m)) < 1e-9);
 });
 check('跳跃函数 u=Heaviside(x−0.5) 的候选 w=0 残差 = −sin(mπ/2)（不属于 H¹）', () => {
-  for (let m = 1; m <= 8; m++) close(C.weakDerivResidual('jump', m), -Math.sin((m * PI) / 2), 5e-3);
+  for (let m = 1; m <= 8; m++) close(C.weakDerivResidual('jump', m), -Math.sin((m * PI) / 2), 1e-9);
 });
-check('跳跃函数在奇数 m 上残差绝对值恒为 1（偏离 0 的决定性证据）', () => {
-  for (const m of [1, 3, 5, 7]) close(Math.abs(C.weakDerivResidual('jump', m)), 1, 5e-3);
+check('跳跃函数在奇数 m 上残差绝对值恒为 1（候选导数 w=0）', () => {
+  for (const m of [1, 3, 5, 7]) close(Math.abs(C.weakDerivResidual('jump', m)), 1, 1e-9);
 });
 
 /* ---------- Lax–Milgram 常数 ---------- */
@@ -136,7 +136,7 @@ check('单文件离线：无外部脚本 / 样式 / CDN / 字体请求', () => {
   assert(!/<script[^>]+src\s*=/i.test(html), '存在 <script src>');
   assert(!/<link[^>]+href\s*=\s*["']https?:/i.test(html), '存在外部 link');
   assert(!/@import|url\(\s*["']?https?:/i.test(html), '存在外部 @import / url()');
-  assert(!/(?:src|href)\s*=\s*["']https?:\/\//i.test(html), '存在外部 src/href');
+  assert(!/<(?!a\b)[a-z][^>]*\b(?:src|href)\s*=\s*["']https?:\/\//i.test(html), '存在自动加载的外部资源');
 });
 check('数值内核不依赖 DOM：无 document / window / requestAnimationFrame', () => {
   assert(!/\bdocument\b/.test(src));

@@ -17,15 +17,15 @@ Poisson 核为 `Pρ(ψ)=(1−ρ²)/(1−2ρcosψ+ρ²)`，真正的角度权重�
 
 ## 浏览器检查与预览图
 
-要求 Node.js、Playwright 和 Chromium。可在临时环境中安装依赖：
+从仓库根目录安装锁定的 Playwright 版本和 Chromium，再运行专题测试。
 
 ```sh
-npm install --no-save playwright
+npm ci
 npx playwright install chromium
-node tests/browser.cjs
+node topics/harmonic-functions/source/tests/browser.cjs
 ```
 
-如果使用已安装的 Google Chrome，通过环境变量 `CHROME_EXECUTABLE` 指定可执行文件；如果 Playwright 在外部公共依赖目录，通过 `PLAYWRIGHT_MODULE` 指定模块的绝对路径。测试不会访问网络，生成 `../preview.png`，并将浏览器验收结果写入 `tests/browser-results.json`。
+如果使用已安装的 Chrome，可设置 `CHROME_EXECUTABLE`，所选浏览器需要允许打开本地文件。可通过 `PLAYWRIGHT_MODULE` 指定外部 Playwright 模块的绝对路径。设置 `PDE_UPDATE_BROWSER_EVIDENCE=1` 时，测试会更新专题预览图和 `tests/browser-results.json`。
 
 `tests/math.cjs` 使用独立求积验证页面涉及的数学式。浏览器测试检查静态注解数量、可点击注解、五组即时说明、具体读数和移动屏幕尺寸；展开全部推导后也检查文档横向溢出。有限精度的数值检查不代替理论证明。
 
@@ -35,4 +35,4 @@ node tests/browser.cjs
 
 ## CI 入口
 
-`node verify.cjs` 运行 `tests/math.cjs` 的 12 项数学检查，再检查单文件页面没有外部资源、根目录已登记，共 15 项。`tests/browser.cjs` 需要 Playwright 与浏览器，CI 不运行，结果保存在 `tests/browser-results.json`。
+`node verify.cjs` 运行 `tests/math.cjs` 的 12 项数学检查，再核对单文件页面和目录登记，共 15 项。根目录的 `npm run test:browser` 同时运行全站离线检查和本专题浏览器检查。CI 使用同一命令。

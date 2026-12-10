@@ -117,6 +117,12 @@ check('谱右端项在孤子上给出 u_t = -c u_x（与精确 RHS 一致）', (
   const h = 1e-5, ex = Float64Array.from(g.x, x => -c * (K.soliton(x + h, 0, c, 0) - K.soliton(x - h, 0, c, 0)) / (2 * h));
   const rhs = K.spectralRHS(u, g.dx);
   assert(maxErr(rhs, ex) < 1e-6, '误差 ' + maxErr(rhs, ex));
+  // At N=12 the mode m=4 sits on the strict 2/3 cutoff. Squaring it
+  // without filtering the inputs would fold its 8th harmonic back to -4.
+  const grid = K.periodicGrid(Math.PI, 12);
+  const unresolved = Float64Array.from(grid.x, x => Math.cos(4 * x));
+  const linear = Float64Array.from(grid.x, x => -64 * Math.sin(4 * x));
+  assert(maxErr(K.spectralRHS(unresolved, grid.dx), linear) < 1e-9, 'cutoff mode aliased');
 });
 check('二孤子（Hirota）满足 KdV：PDE 残差 < 1e-4·尺度', () => {
   for (const [k1, k2] of [[1.2, 0.8], [1.5, 0.7], [1, 0.5]]) for (const t of [-1, 0, 0.6]) for (const x of [-3, -1, 0.5, 2.4]) {

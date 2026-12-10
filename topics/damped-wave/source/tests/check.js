@@ -8,7 +8,7 @@ const path = require("path");
 const out = [];
 const rec = (name, ok, detail) => {
   out.push({ check: name, pass: !!ok, detail });
-  console.log((ok ? "  [PASS] " : "  [FAIL] ") + name + "  " + detail);
+  if (require.main === module) console.log((ok ? "  [PASS] " : "  [FAIL] ") + name + "  " + detail);
 };
 
 const l = 1, a = 1;
@@ -36,13 +36,18 @@ const sampleOnGrid = (sim) => { const u = new Float64Array(grid.length); for (le
   const s = new DW.ModalSolver(base);
   const E0 = s.energy();
   const T = 12, dt = 0.004, n = Math.round(T / dt);
-  const hist = [{ t: 0, E: E0, D: s.dissipation() }];
-  for (let i = 0; i < n; i++) { s.step(dt); hist.push({ t: s.t, E: s.energy(), D: s.dissipation() }); }
+  let minDrop = Infinity, maxIncrease = 0, previous = E0;
+  for (let i = 0; i < n; i++) {
+    s.step(dt);
+    const energy = s.energy();
+    minDrop = Math.min(minDrop, E0 - energy);
+    maxIncrease = Math.max(maxIncrease, energy - previous);
+    previous = energy;
+  }
   const resid = Math.abs(E0 - base.c * s.Adiss - s.energy()) / E0;
   rec("能量恒等式 E(0) - c∫∫u_t²dxds = E(t)", resid < 1e-4, "相对残差 " + resid.toExponential(2));
-  let minDrop = Infinity, mono = true;
-  for (const h of hist) { if (h.t > 0) minDrop = Math.min(minDrop, E0 - h.E); if (h.E > E0 * (1 + 1e-14)) mono = false; }
-  rec("E(t) 单调不增，且 t>0 时严格下降", mono && minDrop > 0, "最小降幅/E(0) = " + (minDrop / E0).toExponential(3));
+  rec("E(t) 单调不增，且 t>0 时严格下降", maxIncrease <= 1e-14 * E0 && minDrop > 0,
+    "最小降幅/E(0) = " + (minDrop / E0).toExponential(3) + "，相邻样本最大回升/E(0) = " + (maxIncrease / E0).toExponential(3));
 }
 
 /* ---------- 1b. 瞬时恒等式 dE/dt = -c∫u_t²（光滑初值 + 细步长） ---------- */
@@ -58,12 +63,12 @@ const sampleOnGrid = (sim) => { const u = new Float64Array(grid.length); for (le
     worst = Math.max(worst, Math.abs(dEdt - rhs));
     scale = Math.max(scale, Math.abs(rhs));
   }
-  rec("瞬时恒等式 dE/dt = -c∫u_t²dx（数值微分）", worst / scale < 5e-4, "最大相对偏差 " + (worst / scale).toExponential(2) + "（含 O(h) 数值微分误差）");
+  rec("瞬时恒等式 dE/dt = -c∫u_t²dx（数值微分）", worst / scale < 5e-4, "最大相对偏差 " + (worst / scale).toExponential(2) + "（含 O(h²) 数值微分误差）");
 
   // 严格递减的正确性：E(t) < E(0)
-  let drop = 0;
-  for (let i = 0; i < 200; i++) { s.step(0.01); drop = Math.max(drop, s.energy0 - s.energy()); }
-  rec("非平凡初值下 E(t) 严格小于 E(0)", drop > 0, "t=2 时降幅 " + drop.toExponential(3));
+  for (let i = 0; i < 200; i++) s.step(0.01);
+  const drop = s.energy0 - s.energy();
+  rec("非平凡初值下 E(t) 严格小于 E(0)", drop > 0, "t=" + s.t.toFixed(1) + " 时降幅 " + drop.toExponential(3));
 }
 
 /* ---------- 2. Poincaré 不等式（稳定性常数的来源） ---------- */
@@ -190,7 +195,9 @@ const sampleOnGrid = (sim) => { const u = new Float64Array(grid.length); for (le
     "|u100-u200|=" + e1.toExponential(2) + ", |u200-u400|=" + e2.toExponential(2) + ", |u400-u800|=" + e3.toExponential(2));
 }
 
-console.log("\n" + out.filter((o) => !o.pass).length + " 项失败 / 共 " + out.length + " 项");
-fs.writeFileSync(path.join(__dirname, "report.json"), JSON.stringify(out, null, 2));
-// 有任何一项失败都以非零退出码结束，供 ../verify.cjs 与 CI 判定
-process.exitCode = out.some((o) => !o.pass) ? 1 : 0;
+if (require.main === module) {
+  console.log("\n" + out.filter((o) => !o.pass).length + " 项失败 / 共 " + out.length + " 项");
+  fs.writeFileSync(path.join(__dirname, "report.json"), JSON.stringify(out, null, 2));
+  process.exitCode = out.some((o) => !o.pass) ? 1 : 0;
+}
+module.exports = out;
