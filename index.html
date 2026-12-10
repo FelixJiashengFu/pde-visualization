@@ -26,7 +26,10 @@
       font: 16px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
     }
     a { color: var(--blue); }
+    [hidden] { display: none !important; }
     .shell { width: min(1180px, calc(100% - 36px)); margin: auto; }
+    .skip-link { position: absolute; top: 12px; left: 12px; z-index: 2; padding: 8px 14px; background: var(--panel); transform: translateY(-160%); }
+    .skip-link:focus { transform: none; }
     .topbar { border-bottom: 1px solid var(--border); background: #0b1220e8; }
     .topbar .shell { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
     .brand { color: var(--text); font-weight: 800; letter-spacing: .04em; text-decoration: none; }
@@ -42,15 +45,20 @@
     .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 31px 0 0; }
     .stat { padding: 9px 14px; border: 1px solid var(--border); border-radius: 99px; color: var(--muted); font-size: 13px; background: #ffffff08; }
     .stat strong { color: var(--text); }
-    .controls { display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 25px 0; border-top: 1px solid var(--border); }
-    .controls h2 { margin: 0; font-size: 22px; }
-    .search {
-      width: min(370px, 100%); padding: 11px 14px;
+    .catalog-heading { margin: 0; padding: 25px 0 14px; border-top: 1px solid var(--border); font-size: 22px; }
+    .controls { display: grid; grid-template-columns: minmax(180px, 420px) minmax(175px, 250px) auto; gap: 12px; align-items: end; }
+    .filter-field { display: grid; gap: 5px; min-width: 0; color: var(--muted); font-size: 14px; }
+    .filter-input, .reset-filters {
+      min-height: 44px; min-width: 0; padding: 9px 12px;
       border: 1px solid var(--border); border-radius: 10px;
-      background: var(--panel); color: var(--text); font: inherit;
+      background: var(--panel); color: var(--text); font-family: inherit; font-size: 16px; line-height: 1.3;
     }
-    .search::placeholder { color: var(--muted); }
-    .search:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    .filter-input { width: 100%; }
+    .filter-input::placeholder { color: var(--muted); }
+    .reset-filters { justify-self: start; cursor: pointer; }
+    .reset-filters:hover { border-color: var(--blue); }
+    .result-count { margin: 10px 0 15px; color: var(--muted); font-size: 14px; }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
     .category-nav { display: flex; gap: 9px; flex-wrap: wrap; margin: 0 0 31px; }
     .category-nav a {
       padding: 7px 12px; border: 1px solid var(--border); border-radius: 99px;
@@ -72,16 +80,18 @@
     .card-body { padding: 20px 22px 22px; }
     .tag { display: inline-block; padding: 3px 9px; border: 1px solid #317e76; border-radius: 99px; color: var(--mint); font-size: 12px; }
     .card h4 { margin: 13px 0 8px; font-size: 22px; line-height: 1.35; }
-    .equation { margin: 0; color: #c3d8ec; font-family: ui-monospace, "Cascadia Code", monospace; font-size: 13px; }
+    .equation { margin: 0; color: #c3d8ec; font-family: ui-monospace, "Cascadia Code", monospace; font-size: 13px; overflow-wrap: anywhere; }
     .card p:not(.equation) { color: var(--muted); font-size: 14px; }
     .links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 17px; font-size: 14px; font-weight: 700; }
     .links a:first-child { display: inline-block; padding: 9px 14px; border-radius: 9px; color: #07121e; background: var(--blue); text-decoration: none; }
     .links a:first-child:hover { background: #9ed2ff; }
-    .empty-category { border: 1px dashed var(--border); border-radius: 12px; padding: 21px; color: var(--muted); background: #ffffff04; font-size: 14px; }
-    #no-results { display: none; margin: 0 0 45px; padding: 24px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); }
+    #no-results { margin: 0 0 45px; padding: 24px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); }
     .about { margin: 65px 0 45px; padding: 26px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel-2); }
     .about h2 { margin: 0 0 8px; font-size: 21px; }
     .about p { margin: 0; color: var(--muted); }
+    .about p + p { margin-top: 12px; }
+    .routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; padding: 0; list-style: none; }
+    .routes h3 { margin: 0 0 3px; font-size: 16px; }
     footer { border-top: 1px solid var(--border); padding: 22px 0 40px; color: var(--muted); font-size: 13px; }
     @media (max-width: 760px) {
       .hero { padding: 48px 0 37px; }
@@ -89,15 +99,28 @@
       .card img { height: 190px; }
       .topbar .shell { padding: 13px 0; }
     }
+    @media (max-width: 600px) {
+      .topbar .shell { flex-wrap: wrap; gap: 7px 18px; }
+      .controls { grid-template-columns: minmax(0, 1fr) auto; }
+      .filter-field:first-child { grid-column: 1 / -1; }
+      .routes { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .card { transition: none; }
+      .card:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#topics">跳到专题目录</a>
   <div class="topbar">
     <div class="shell">
       <a class="brand" href="index.html">PDE<span>/</span>Visualization</a>
       <nav aria-label="主导航">
         <a href="#topics">专题</a>
-        <a href="#about">如何添加</a>
+        <a href="#learning">学习路线</a>
+        <a href="#offline">离线使用</a>
         <a href="https://github.com/FelixJiashengFu/pde-visualization">GitHub 仓库 ↗</a>
       </nav>
     </div>
@@ -107,25 +130,32 @@
     <section class="hero" aria-labelledby="page-title">
       <p class="eyebrow">Interactive PDE atlas</p>
       <h1 id="page-title">让偏微分方程<br><em>动起来。</em></h1>
-      <p class="lead">按方程类型整理交互实验、数学说明和数值验证。每个专题都可独立打开；需要在线依赖的专题会明确标注。</p>
+      <p class="lead">按方程类型整理交互实验、数学说明和数值验证。挑一个现象开始，调参数观察变化，再用公式和误差检验解释结果。</p>
       <div class="stats" aria-label="专题概况">
         <span class="stat"><strong id="topic-count">21</strong> 个已收录专题</span>
         <span class="stat">6 个分类方向</span>
-        <span class="stat">单文件 · 可独立打开</span>
+        <span class="stat">全部专题可离线打开</span>
       </div>
     </section>
 
-    <div class="controls" id="topics">
-      <h2>专题目录</h2>
-      <input class="search" id="topic-search" type="search" placeholder="搜索方程、现象或方法…" aria-label="搜索专题">
-    </div>
+    <h2 class="catalog-heading" id="topics" tabindex="-1">专题目录</h2>
+    <form class="controls" id="catalog-filters" role="search" aria-labelledby="topics" hidden>
+      <label class="filter-field">关键词
+        <input class="filter-input" id="topic-search" type="search" placeholder="例如：波动 能量、CFL、Fourier">
+      </label>
+      <label class="filter-field">分类
+        <select class="filter-input" id="topic-category"><option value="">全部分类</option></select>
+      </label>
+      <button class="reset-filters" id="topic-clear" type="reset">清除筛选</button>
+    </form>
+    <p class="result-count" id="topic-results" role="status" hidden></p>
     <nav class="category-nav" aria-label="方程分类">
       <a href="#hyperbolic">双曲型 · 波动与振动</a>
       <a href="#parabolic">抛物型 · 热与扩散</a>
       <a href="#elliptic">椭圆型 · 势场与平衡</a>
       <a href="#nonlinear">非线性与耦合</a>
       <a href="#analysis">分析工具 · 级数与收敛</a>
-        <a href="#numerical">数值方法 · 稳定性与求解</a>
+      <a href="#numerical">数值方法 · 稳定性与求解</a>
     </nav>
 
     <section class="group" id="hyperbolic" aria-labelledby="hyperbolic-title">
@@ -257,7 +287,6 @@
           </div>
         </article>
       </div>
-      <div class="empty-category" hidden>专题待加入</div>
     </section>
 
     <section class="group" id="elliptic" aria-labelledby="elliptic-title">
@@ -267,7 +296,7 @@
         <article class="card" data-search="调和函数 Laplace 拉普拉斯 矩形 长方体 立方体 分离变量 傅里叶 正弦 双曲正弦 最大值原理 Strauss 6.1 6.2 椭圆型 harmonic rectangles cubes">
           <img src="topics/laplace-rectangles-cuboids/preview.png" alt="矩形调和解的二维热图与三维曲面示意，金色线表示施加边界值的顶边" loading="lazy">
           <div class="card-body">
-            <span class="tag">Strauss 6.1–6.2 · 需联网</span>
+            <span class="tag">Strauss 6.1–6.2 · 二维热图与三维曲面</span>
             <h4>调和函数：矩形与长方体</h4>
             <p class="equation">Δu = 0 · 分离变量 · 最大值原理</p>
             <p>调节边长与边界正弦模态，比较二维热图和三维曲面；切换到长方体，观察不同高度的水平切片与高频衰减。</p>
@@ -368,7 +397,7 @@
             <span class="tag">交互实验 · 数值验证</span>
             <h4>Turing 斑图：Gray–Scott 反应扩散与图灵失稳</h4>
             <p class="equation">uₜ = DᵤΔu − uv² + F(1−u) · vₜ = D_vΔv + uv² − (F+k)v</p>
-            <p>扩散本该抹平一切，却能让均匀态失稳、自发长出斑点与条纹；看二维演化、线性色散关系与（F,k）参数相图。</p>
+            <p>用有限幅度的局部扰动生成 Gray–Scott 斑点与条纹，再用色散关系检查不同均匀态在小扰动下的稳定性。</p>
             <div class="links">
               <a href="topics/turing-patterns/index.html">打开专题 →</a>
               <a href="topics/turing-patterns/README.md">说明与源码</a>
@@ -385,7 +414,7 @@
         <article class="card" data-search="幂级数 收敛半径 收敛圆 比值判别法 逐项积分 逐项求导 复变函数 级数 柯西 阿达马 水墨 power series radius of convergence">
           <img src="topics/power-series-radius/preview.png" alt="水墨远山题头、标题“三个幂级数，一个收敛圆”与题目中的三个幂级数" loading="lazy">
           <div class="card-body">
-            <span class="tag">水墨图解 · 完整证明 · 需联网</span>
+            <span class="tag">水墨图解 · 完整证明</span>
             <h4>幂级数同径图解</h4>
             <p class="equation">Σaₙzⁿ · Σaₙzⁿ⁺¹/(n+1) · Σnaₙzⁿ⁻¹ ⇒ R = 1/|l|</p>
             <p>系数之比极限存在时，幂级数与其逐项积分、逐项求导有相同的收敛半径。看三条比值线汇成一线，再拖动 z 进出收敛圆。</p>
@@ -444,40 +473,160 @@
       </div>
     </section>
 
-    <div id="no-results" role="status">没有找到匹配的专题。试试“波动”“能量”或“稳定性”。</div>
+    <p id="no-results" hidden>没有找到匹配的专题。试试减少关键词，或切换到全部分类。</p>
+
+    <section class="about" id="learning" aria-labelledby="learning-title">
+      <h2 id="learning-title">学习路线</h2>
+      <ul class="routes">
+        <li>
+          <h3>刚开始学 PDE</h3>
+          <p><a href="topics/first-order-characteristics/index.html">一阶特征线</a> → <a href="topics/wave-dalembert/index.html">一维波动</a> → <a href="topics/heat-equation/index.html">热方程</a>。比较同一类局部初值如何被输运、传播和扩散。</p>
+        </li>
+        <li>
+          <h3>从边界数据到稳态</h3>
+          <p><a href="topics/fourier-series/index.html">傅里叶级数</a> → <a href="topics/laplace-rectangles-cuboids/index.html">矩形与长方体</a> → <a href="topics/poisson-green/index.html">Poisson 与格林函数</a>。比较边界模态延伸与域内点源响应。</p>
+        </li>
+        <li>
+          <h3>从数值稳定到收敛</h3>
+          <p><a href="topics/numerical-schemes/index.html">放大因子与 CFL</a> → <a href="topics/laplace-iterative/index.html">迭代解法</a> → <a href="topics/weak-solutions-sobolev/index.html">Galerkin 有限元</a>。分别识别时间步稳定性、迭代速度和网格误差。</p>
+        </li>
+        <li>
+          <h3>追踪非线性结构</h3>
+          <p><a href="topics/burgers-equation/index.html">Burgers 激波</a> → <a href="topics/kdv-soliton/index.html">KdV 孤立子</a> → <a href="topics/turing-patterns/index.html">Gray–Scott 斑图</a>。比较黏性、色散和反应扩散给出的不同演化。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="about" id="offline" aria-labelledby="offline-title">
+      <h2 id="offline-title">离线使用</h2>
+      <p>只看一个专题时，在卡片上选择「下载 HTML」，再用浏览器打开保存的文件。保留目录和预览图时，下载仓库 ZIP，解压后打开根目录的 <code>index.html</code>。<a href="https://github.com/FelixJiashengFu/pde-visualization/archive/refs/heads/main.zip">下载仓库 ZIP</a></p>
+      <p>公式使用网页内嵌资源或浏览器原生排版。个别三维视图需要 WebGL。仓库源码和外部参考链接需要网络。</p>
+    </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
       <h2 id="about-title">继续扩展这个专题库</h2>
-      <p>新专题放入 <code>topics/简短英文名称/</code>，独立网页命名为 <code>index.html</code>。可编辑源码、图片与验证脚本留在各自的 <code>source/</code> 内；随后在本目录和 <a href="README.md">README</a> 中补上分类与链接。</p>
+      <p>在 <code>topics/</code> 下为新专题建目录，提供单文件 <code>index.html</code>、预览图和说明。将可编辑源码与验证脚本放入 <code>source/</code>，再按 <a href="README.md">README 中的贡献指南</a>登记并运行项目检查。</p>
     </section>
   </main>
 
   <footer><div class="shell">PDE Visualization · 可独立打开的偏微分方程交互专题</div></footer>
   <script>
+    const filters = document.getElementById("catalog-filters");
     const search = document.getElementById("topic-search");
-    const groups = [...document.querySelectorAll(".group")];
-    const allCards = [...document.querySelectorAll(".card")];
-    document.getElementById("topic-count").textContent = allCards.length;
-    for (const group of groups) {
-      const count = group.querySelectorAll(".card").length;
-      group.querySelector(".group-count").textContent = count + " 个专题";
-      const empty = group.querySelector(".empty-category");
-      if (empty) empty.hidden = count !== 0;
+    const category = document.getElementById("topic-category");
+    const results = document.getElementById("topic-results");
+    const empty = document.getElementById("no-results");
+    const categoryNav = document.querySelector(".category-nav");
+
+    function normalize(text) {
+      return text.normalize("NFKD").toLowerCase()
+        .replace(/\p{Mark}/gu, "")
+        .replace(/['’]/g, "")
+        .replace(/[‐‑‒–—−-]/g, " ")
+        .replace(/\s+/g, " ").trim();
     }
-    search.addEventListener("input", () => {
-      const query = search.value.trim().toLocaleLowerCase();
-      let matches = 0;
-      for (const group of groups) {
-        let inGroup = 0;
-        for (const card of group.querySelectorAll(".card")) {
-          const found = card.dataset.search.toLocaleLowerCase().includes(query);
-          card.hidden = !found;
-          if (found) { inGroup++; matches++; }
-        }
-        group.hidden = !!query && inGroup === 0;
-      }
-      document.getElementById("no-results").style.display = matches ? "none" : "block";
+
+    const groups = [...document.querySelectorAll(".group")].map(section => {
+      const name = section.querySelector("h3").textContent;
+      category.add(new Option(name, section.id));
+      return {
+        section,
+        badge: section.querySelector(".group-count"),
+        anchor: categoryNav.querySelector(`[href="#${section.id}"]`),
+        cards: [...section.querySelectorAll(".card")].map(card => {
+          const links = card.querySelector(".links");
+          const launch = links.querySelector("a");
+          const download = document.createElement("a");
+          download.href = launch.getAttribute("href");
+          download.download = launch.pathname.split("/").at(-2) + ".html";
+          download.className = "download-topic";
+          download.textContent = "下载 HTML";
+          download.setAttribute("aria-label", `下载 ${card.querySelector("h4").textContent} 的 HTML`);
+          links.append(download);
+          return {
+            element: card,
+            text: normalize([
+              name, card.dataset.search,
+              ...[...card.querySelectorAll("h4, p")].map(node => node.textContent),
+            ].join(" ")),
+          };
+        }),
+      };
     });
+    const total = groups.reduce((sum, group) => sum + group.cards.length, 0);
+    document.getElementById("topic-count").textContent = total;
+
+    function renderFilters() {
+      const terms = normalize(search.value).split(" ").filter(Boolean);
+      let matches = 0;
+      for (const { section, badge, anchor, cards } of groups) {
+        const categoryMatches = !category.value || section.id === category.value;
+        let visible = 0;
+        for (const { element, text } of cards) {
+          const found = categoryMatches && terms.every(term => text.includes(term));
+          element.hidden = !found;
+          visible += Number(found);
+        }
+        section.hidden = visible === 0;
+        anchor.hidden = section.hidden;
+        badge.textContent = visible === cards.length ? `${visible} 个专题` : `${visible} / ${cards.length} 个专题`;
+        matches += visible;
+      }
+      categoryNav.hidden = matches === 0;
+      empty.hidden = matches > 0;
+      results.textContent = `显示 ${matches} / ${total} 个专题`;
+    }
+
+    function applyFilters() {
+      renderFilters();
+      const url = new URL(location.href);
+      for (const [key, value] of [["q", search.value.trim()], ["category", category.value]]) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      // Some browsers limit history updates on file:// pages and rapid input.
+      try {
+        if (url.href !== location.href) history.replaceState(null, "", url);
+      } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+      }
+    }
+
+    function readFiltersFromUrl() {
+      const params = new URLSearchParams(location.search);
+      search.value = params.get("q") || "";
+      category.value = params.get("category") || "";
+      if (category.selectedIndex < 0) category.value = "";
+      renderFilters();
+    }
+
+    search.addEventListener("input", event => {
+      if (!event.isComposing) applyFilters();
+    });
+    search.addEventListener("compositionend", applyFilters);
+    category.addEventListener("change", applyFilters);
+    filters.addEventListener("submit", event => {
+      event.preventDefault();
+      applyFilters();
+    });
+    filters.addEventListener("reset", event => {
+      event.preventDefault();
+      search.value = "";
+      category.value = "";
+      applyFilters();
+      search.focus();
+    });
+    window.addEventListener("popstate", readFiltersFromUrl);
+
+    if (location.hostname === "felixjiashengfu.github.io") {
+      const sourceUrl = "https://github.com/FelixJiashengFu/pde-visualization/blob/main/";
+      for (const link of document.querySelectorAll('a[href$="README.md"]')) {
+        link.href = sourceUrl + link.getAttribute("href");
+      }
+    }
+    readFiltersFromUrl();
+    filters.hidden = false;
+    results.hidden = false;
   </script>
 </body>
 </html>

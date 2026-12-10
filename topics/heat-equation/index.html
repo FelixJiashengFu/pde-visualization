@@ -27,7 +27,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <p>同一个方程 u<sub>t</sub> = k u<sub>xx</sub>，三种看法：在有界杆上把初温分解成正弦模态、各自指数衰减；在无穷直线上把初温与高斯热核做卷积；在计算机上用显式差分一步步推进，并看清它何时会“炸”。</p>
   <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、时间、温度都是无量纲教学单位。</p>
   <nav class="nav" aria-label="页内导航">
-    <a href="#problem">方程与结论</a><a href="#exp1">实验一 · 分离变量</a><a href="#exp2">实验二 · 热核</a><a href="#exp3">实验三 · 差分稳定性</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
+    <a href="#problem">方程与结论</a><a href="#exp1">实验一 · 分离变量</a><a href="#exp2">实验二 · 热核</a><a href="#exp3">实验三 · 差分稳定性</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="#practice">实验指南</a><a href="../../index.html">← 专题目录</a>
   </nav>
 </header>
 <main class="wrap">
@@ -57,9 +57,9 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     <div class="card">
       <h3>最大值原理与数值稳定性</h3>
       <div class="eq">max<sub>[0,1]×[0,T]</sub> u = max{ 初值的最大值, 边界值的最大值 }</div>
-      <p class="symbol-note">弱最大值原理：热方程的解不会在内部“自己升温”，最大值只出现在初始时刻或边界上。它直接推出解的唯一性和对初值的稳定性。</p>
-      <div class="eq">显式差分稳定 ⇔ r = <span class="frac"><span>kΔt</span><span>Δx²</span></span> ≤ <span class="frac"><span>1</span><span>2</span></span></div>
-      <div class="conclusion"><strong>结论 3（离散最大值原理）：</strong>r ≤ ½ 时新值是旧值的凸组合，离散解同样服从最大值原理；r &gt; ½ 时最高频的锯齿模态每步被放大 |1−4r| 倍。</div>
+      <p class="symbol-note">弱最大值原理：热方程的解不会在内部“自己升温”，初始时刻与空间边界的最大值给出全区域的上界。它直接推出解的唯一性和对初值的稳定性。</p>
+      <div class="eq">整网格的 von Neumann 稳定条件：r = <span class="frac"><span>kΔt</span><span>Δx²</span></span> ≤ <span class="frac"><span>1</span><span>2</span></span></div>
+      <div class="conclusion"><strong>结论 3（离散最大值原理）：</strong>r ≤ ½ 时新值是旧值的凸组合，离散解同样服从最大值原理；r &gt; ½ 时，整网格的 θ=π 模态每步被放大 |1−4r| 倍。有限 Dirichlet 网格只包含 θ=mπ/J（1≤m&lt;J），其最大增益可直接读实验三。</div>
     </div>
   </div>
 </section>
@@ -150,9 +150,9 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     </div>
     <div class="viz-grid">
       <div class="viz-card card">
-        <div class="viz-title"><h3>差分解 vs 级数精确解</h3><span>横轴 x ∈ [0,1]</span></div>
+        <div class="viz-title"><h3>差分解与级数参考解</h3><span>横轴 x ∈ [0,1]</span></div>
         <canvas id="h3-u" class="plot" role="img" aria-label="显式差分数值解与精确解对比"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>精确解（200 项级数）</span><span><i class="swatch box" style="background:var(--gold);border-radius:50%"></i>差分解 u<sub>j</sub><sup>n</sup></span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>级数参考解（200 项）</span><span><i class="swatch box" style="background:var(--gold);border-radius:50%"></i>差分解 u<sub>j</sub><sup>n</sup></span></div>
       </div>
       <div class="viz-card card">
         <div class="viz-title"><h3>放大因子 G(θ) = 1 − 4r sin²(θ/2)</h3><span>横轴频率 θ ∈ [0,π]，纵轴 G</span></div>
@@ -163,7 +163,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     <div class="readout">
       <div class="metric"><label>步数 n / 时刻 t = nΔt</label><strong id="h3-r-n">0</strong></div>
       <div class="metric"><label>Δt</label><strong id="h3-r-dt">—</strong></div>
-      <div class="metric"><label>max |差分解 − 精确解|</label><strong id="h3-r-err">—</strong></div>
+      <div class="metric"><label>max |差分解 − 参考解|</label><strong id="h3-r-err">—</strong></div>
       <div class="metric"><label>max<sub>m</sub> |G(mπ/J)|</label><strong id="h3-r-G">—</strong></div>
     </div>
     <div class="status" id="h3-status" aria-live="polite"></div>
@@ -178,7 +178,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     <div class="card step"><span class="step-num">2</span><h3>边界决定特征值</h3><p>X(0)=X(1)=0 只允许 λ<sub>n</sub> = n²π²、X<sub>n</sub> = sin(nπx)（n=1,2,…）；绝热边界 X′(0)=X′(1)=0 给出 X<sub>n</sub> = cos(nπx)，并多出 λ<sub>0</sub>=0 的常数模态。对应 T<sub>n</sub> = e<sup>−n²π²kt</sup>。</p></div>
     <div class="card step"><span class="step-num">3</span><h3>叠加并用正交性定系数</h3><p>线性方程允许叠加。令 t=0 与 φ 相等，两边乘 sin(mπx) 积分，由 ∫<sub>0</sub><sup>1</sup> sin(nπx)sin(mπx)dx = ½δ<sub>nm</sub> 得 b<sub>m</sub> = 2∫φ sin(mπx)dx。实验一的谱图画的就是这些数乘上衰减因子。</p></div>
     <div class="card step"><span class="step-num">4</span><h3>直线上：卷积与热核</h3><p>在 ℝ 上没有边界、模态变成连续的傅里叶变换：û(ξ,t) = e<sup>−kξ²t</sup> φ̂(ξ)。e<sup>−kξ²t</sup> 的逆变换正是高斯 S(x,t)，乘积变卷积，得到 u = S * φ。方块初值代入后得 u = ½[erf((1−x)/√(4kt)) + erf((1+x)/√(4kt))]，实验二用的就是这个闭式。</p></div>
-    <div class="card step"><span class="step-num">5</span><h3>最大值原理</h3><p>若 u 在内部某点达到严格大于边界与初值的最大值，那里 u<sub>xx</sub> ≤ 0、u<sub>t</sub> ≥ 0；用 v = u + εx² 把不等式变严格即可得出矛盾。推论：两个解之差满足零初边值，所以恒为零——解唯一。实验二的金线（max u）随时间单调不增，正是它的体现。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>最大值原理</h3><p>若 u 在内部某点达到严格大于边界与初值的最大值，那里 u<sub>xx</sub> ≤ 0、u<sub>t</sub> ≥ 0；对 v = u − εt 有 v<sub>t</sub> − kv<sub>xx</sub> = −ε &lt; 0，因此 v 在正时间的内部空间点不可能超过初边值；令 ε→0 即得结论。推论：两个解之差满足零初边值，所以恒为零——解唯一。实验二的金线（max u）随时间单调不增，正是它的体现。</p></div>
     <div class="card step"><span class="step-num">6</span><h3>差分格式的 von Neumann 分析</h3><p>把 u<sub>j</sub><sup>n</sup> = G<sup>n</sup>e<sup>ijθ</sup> 代入 FTCS 格式，得 G = 1 − 4r sin²(θ/2)。θ=π（相邻格点正负交替的锯齿）时 G = 1−4r，|G| ≤ 1 ⇔ r ≤ ½。r ≤ ½ 时新值 = r·左 + (1−2r)·中 + r·右，三个系数非负、和为 1，所以离散最大值原理成立。</p></div>
   </div>
 </section>
@@ -212,10 +212,22 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <li><b>精确 vs 近似：</b>级数解、热核公式和 G(θ) 是精确结论；实验一画的是 N 项部分和（系数用 4000 点中点公式计算），实验二的误差函数用相对误差 &lt;1.2×10⁻⁷ 的逼近式，实验三的“精确解”是 200 项级数。</li>
       <li><b>t = 0 处的 Gibbs 振荡：</b>方块等含跳跃的初值，其部分和在 t=0 有约 9% 的过冲，这是傅里叶级数本身的现象，并非热方程的解。任意 t&gt;0 后振荡迅速消失。</li>
       <li><b>“常数 1 + Dirichlet”：</b>初值与边界在端点不相容，级数在端点处收敛到 0 而不是 1；但对每个 t&gt;0，解仍光滑且满足边界条件。</li>
-      <li><b>无穷传播速度</b>是此模型（Fourier 导热定律）的数学性质；真实材料中极远处温度低于任何测量精度。读数里极小的正数仅说明 u&gt;0，其具体数值受逼近式精度限制。</li>
+      <li><b>无穷传播速度</b>是此模型（Fourier 导热定律）的数学性质；真实材料中极远处温度低于任何测量精度。远处的读数会受到误差函数近似和浮点下溢影响，温度为正由热核公式推出。</li>
       <li><b>差分稳定性</b>只演示了一维、常系数、Dirichlet 边界的 FTCS 格式；隐式格式（如 Crank–Nicolson）对任意 r 都稳定，本页未展示。</li>
     </ul>
     <div class="conclusion"><strong>一句话：</strong>热方程把高频成分以 e<sup>−n²π²kt</sup> 的速度抹掉——这同时解释了解的光滑化、最大值原理（不会产生新的峰），以及为什么显式格式必须用 Δt ∝ Δx² 的小步长。</div>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>实验指南与资料</h2>
+  <div class="card">
+    <ol>
+      <li>选“常数 1”，分别切换两端恒温和两端绝热。把时间拖到右端，比较总热量与零阶模态。绝热时应保持 1，恒温端会带走热量。</li>
+      <li>选“两个模态”，把 N 先设为 5 再设为 6。读出 t=0 与 t&gt;0 的第 6 模态，比较其衰减速率与第 1 模态的 36 倍关系。</li>
+      <li>在差分实验保持 J=40，依次取 r=0.48、0.50、0.52。逐步推进同一个方块初值，对照最大模态增益和空间剖面。再换成单个正弦初值，比较失稳出现的时间。</li>
+    </ol>
+    <p><a href="https://www.math.toronto.edu/ivrii/PDE-textbook/Chapter3/S3.2.html">Ivrii，Partial Differential Equations，扩散方程</a> · <a href="https://dlmf.nist.gov/7">NIST DLMF，第 7 章误差函数</a></p>
   </div>
 </section>
 </main>
@@ -338,8 +350,8 @@ function e2Draw(){const{P,k,t,x0}=e2P();$('h2-ko').textContent=k.toFixed(2);$('h
   const lts=linspace(-3,0.7,120);const mxs=[],uxs=[];for(const lt of lts){const tt=Math.pow(10,lt);let m=-1e9;for(let i=0;i<xs2.length;i+=3)m=Math.max(m,H.lineU(P,xs2[i],tt,k));mxs.push(m);uxs.push(H.lineU(P,x0,tt,k))}
   const g=frame($('h2-hist'),{x:[-3,0.7],y:[-0.05,1.1],xl:'log₁₀ t',yl:'u'});polyline(g,lts,mxs,C.gold,2.4);polyline(g,lts,uxs,C.cyan,2.2);const lt=+$('h2-t').value;g.ctx.strokeStyle=C.pink;g.ctx.beginPath();g.ctx.moveTo(g.X(lt),g.p.t);g.ctx.lineTo(g.X(lt),g.p.t+g.ph);g.ctx.stroke();
   let mx=-1e9;for(const v of u)mx=Math.max(mx,v);const far=H.lineU(P,5,t,k);
-  $('h2-r-s').textContent=fmt(sg,3);$('h2-r-u').textContent=fmt(ux0,4);$('h2-r-max').textContent=fmt(mx,4);$('h2-r-far').innerHTML=far>0?fmtS(far):'0（低于 10⁻³⁰⁰）';
-  const mass=H.lineMass(P);$('h2-status').innerHTML=`<b>读图：</b>粉色钟形是热核 S(x₀−y,t)，它把初温加权平均成 u(x₀,t) = ${fmt(ux0,4)}。钟形宽度 σ = √(2kt) = ${fmt(sg,3)}，随 √t 变宽——热扩散的距离与时间的平方根成正比。金线 max u 随时间单调不增（最大值原理）。${isFinite(mass)?`总热量 ∫u dx 守恒，始终为 ${fmt(mass,4)}。`:'阶跃初值的总热量无穷，但 u 始终介于 0 与 1 之间。'}远处 x = 5 的温度此刻为 ${far>0?fmtS(far):'0'}：数值也许极小，但只要 t&gt;0 就严格为正。`}
+  $('h2-r-s').textContent=fmt(sg,3);$('h2-r-u').textContent=fmt(ux0,4);$('h2-r-max').textContent=fmt(mx,4);$('h2-r-far').innerHTML=far>0?fmtS(far):'低于浮点范围';
+  const mass=H.lineMass(P);$('h2-status').innerHTML=`<b>读图：</b>粉色钟形是热核 S(x₀−y,t)，它把初温加权平均成 u(x₀,t) = ${fmt(ux0,4)}。钟形宽度 σ = √(2kt) = ${fmt(sg,3)}，随 √t 变宽——热扩散的距离与时间的平方根成正比。金线 max u 随时间单调不增（最大值原理）。${isFinite(mass)?`总热量 ∫u dx 守恒，始终为 ${fmt(mass,4)}。`:'阶跃初值的总热量无穷，但 u 始终介于 0 与 1 之间。'}远处 x = 5 的温度此刻为 ${far>0?fmtS(far):'低于浮点范围'}：数值也许极小，但只要 t&gt;0 就严格为正。`}
 ['h2-pre','h2-k','h2-t','h2-x0'].forEach(id=>$(id).addEventListener('input',e2Draw));
 onDrag($('h2-u'),(px)=>{const f=frame($('h2-u'),{x:[-5,5],y:[0,1]});$('h2-x0').value=Math.max(-5,Math.min(5,f.IX(px)));e2Draw()});
 $('h2-play').addEventListener('click',()=>{E2.playing=!E2.playing;$('h2-play').textContent=E2.playing?'❚❚ 暂停':'▶ 播放';if(E2.playing&&+$('h2-t').value>=0.69)$('h2-t').value=-3;if(E2.playing)requestAnimationFrame(e2Tick)});
@@ -356,7 +368,7 @@ function e3Draw(){const r=+$('h3-r').value,J=+$('h3-J').value,dx=1/J,dt=r*dx*dx,
   for(let m=1;m<J;m++){const q=m*Math.PI/J,v=H.G(q,r);gm=Math.max(gm,Math.abs(v));g.ctx.fillStyle=Math.abs(v)>1+1e-12?C.pink:'#cbd5e188';g.ctx.beginPath();g.ctx.arc(g.X(q),g.Y(v),J>40?2:3,0,7);g.ctx.fill()}label(g,'G = −1',g.X(0.05),g.Y(-1)-2,'#2dd4bfcc');
   $('h3-r-n').textContent=`${E3.n} / ${t.toFixed(4)}`;$('h3-r-dt').textContent=fmtS(dt);$('h3-r-err').innerHTML=fmtS(err);$('h3-r-G').textContent=gm.toFixed(4);
   const st=$('h3-status');if(r<=0.5){st.className='status';st.innerHTML=`<b>稳定（r = ${r.toFixed(2)} ≤ ½）：</b>所有网格模态 |G| ≤ 1。新值 = ${r.toFixed(2)}·左 + ${(1-2*r).toFixed(2)}·中 + ${r.toFixed(2)}·右，权重非负，离散最大值原理成立。剩下的误差来自截断：O(Δt + Δx²)。`}
-  else{const grow=Math.abs(1-4*r),nb=Math.log(1e16)/Math.log(gm);st.className='status warn';st.innerHTML=`<b>不稳定（r = ${r.toFixed(2)} &gt; ½）：</b>最高频的锯齿模态 θ ≈ π 的放大因子约为 1−4r = ${(1-4*r).toFixed(2)}，每步被放大约 ${grow.toFixed(2)} 倍并且正负交替。${$('h3-pre').value==='sin'?`sin πx 初值几乎不含这一模态，只有 ~10⁻¹⁶ 的舍入误差；约 ${Math.ceil(nb)} 步后它才长到 O(1)。`:'初值本身就含这一模态，锯齿很快出现。'}中间权重 1−2r = ${(1-2*r).toFixed(2)} &lt; 0，凸组合被破坏。`}}
+  else{const grow=Math.abs(1-4*r),nb=Math.log(1e16)/Math.log(gm);st.className='status warn';st.innerHTML=`<b>不稳定（r = ${r.toFixed(2)} &gt; ½）：</b>最高频附近的模态从 θ=π 得到增益参考 1−4r = ${(1-4*r).toFixed(2)}，每步被放大约 ${grow.toFixed(2)} 倍并且正负交替。${$('h3-pre').value==='sin'?`sin πx 初值几乎不含这一模态，只有 ~10⁻¹⁶ 的舍入误差；约 ${Math.ceil(nb)} 步后它才长到 O(1)。`:'有跳跃或折角的初值通常含若干高频成分，失稳时可观察到锯齿。'}中间权重 1−2r = ${(1-2*r).toFixed(2)} &lt; 0，凸组合被破坏。`}}
 function e3Advance(m){const r=+$('h3-r').value;for(let i=0;i<m;i++){E3.u=H.fdStep(E3.u,r);E3.n++;if(!isFinite(E3.u[1])||Math.abs(E3.u[Math.floor(E3.u.length/2)])>1e12){E3.playing=false;$('h3-play').textContent='▶ 播放';break}}e3Draw()}
 ['h3-r','h3-J','h3-pre'].forEach(id=>$(id).addEventListener('input',e3Reset));$('h3-reset').addEventListener('click',e3Reset);$('h3-step').addEventListener('click',()=>e3Advance(1));
 $('h3-play').addEventListener('click',()=>{E3.playing=!E3.playing;$('h3-play').textContent=E3.playing?'❚❚ 暂停':'▶ 播放';if(E3.playing)requestAnimationFrame(e3Tick)});

@@ -189,7 +189,7 @@ check('单文件离线：无外部脚本 / 样式 / CDN / 字体请求', () => {
   assert(!/<script[^>]+src\s*=/i.test(html), '存在 <script src>');
   assert(!/<link[^>]+href\s*=\s*["']https?:/i.test(html), '存在外部 link');
   assert(!/@import|url\(\s*["']?https?:/i.test(html), '存在外部 @import / url()');
-  assert(!/(?:src|href)\s*=\s*["']https?:\/\//i.test(html), '存在外部 src/href');
+  assert(!/(?:src|href)\s*=\s*["']https?:\/\//i.test(html.replace(/<a\b[^>]*>/gi, '')), '存在外部资源 src/href');
 });
 check('数值内核不依赖 DOM：无 document / window / requestAnimationFrame', () => {
   assert(!/\bdocument\b/.test(src) && !/\bwindow\b/.test(src) && !/requestAnimationFrame/.test(src));

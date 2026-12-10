@@ -26,7 +26,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
 <header class="wrap hero">
   <div class="eyebrow">Weak solutions · 椭圆型 · 势场与平衡</div>
   <h1>弱解与 Sobolev 空间：<br>把方程"摊"开在积分里</h1>
-  <p>经典解要求 u 处处二阶可导，可现实中的 f 往往只是一个 L² 函数，边界也可能有角点——u 根本没资格被求两次导。弱解的办法是退一步：只要求方程在"与任意测试函数做内积"的意义下成立。本页从 H¹ 空间与弱导数出发，推出弱形式，用 Lax–Milgram 定理证明存在唯一性，再用有限元（Galerkin 逼近）把抽象定理落到可计算、可验证收敛阶的数值实验上。</p>
+  <p>经典解要求 u 处处二阶可导，可现实中的 f 往往只是一个 L² 函数，边界也可能有角点——u 根本没资格被求两次导。弱解的办法是退一步：只要求方程在"与任意测试函数做内积"的意义下成立。本页从 H¹ 空间与弱导数出发，推导弱形式，用 Lax–Milgram 定理证明存在唯一性，再用有限元（Galerkin 逼近）把抽象定理落到可计算、可验证收敛阶的数值实验上。</p>
   <p class="sub">全部图形在浏览器内实时计算；本页不依赖外部库，可离线打开。区域固定取 (0,1) 上的 −u''=f，u(0)=u(1)=0。</p>
   <nav class="nav" aria-label="页内导航">
     <a href="#motivation">为什么需要弱解</a><a href="#sobolev">Sobolev 空间与弱导数</a><a href="#weakform">弱形式</a><a href="#laxmilgram">Lax–Milgram 定理</a><a href="#galerkin">实验一 · Galerkin 收敛</a><a href="#poincare">实验二 · Poincaré 常数</a><a href="#symbols">符号表</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
@@ -66,7 +66,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
     <h3>实验零 · 三个函数，三种命运</h3>
     <p>取测试函数族 φ<sub>m</sub>(x)=sin(mπx)（m=1,…,8，在 0 和 1 处自动为零），对三个候选函数分别计算残差 R<sub>m</sub> = ∫uφ'<sub>m</sub> + ∫wφ<sub>m</sub>。若 w 真的是 u 的弱导数，R<sub>m</sub> 应该对所有 m 都是 0（在数值积分精度内）。</p>
     <div class="viz-card card">
-      <div class="viz-title"><h3>残差 R<sub>m</sub>（m=1..8）</h3><span>柱子越贴近 0 线，说明候选导数越"合法"</span></div>
+      <div class="viz-title"><h3>残差 R<sub>m</sub>（m=1..8）</h3><span>有限个测试残差用来校验候选函数</span></div>
       <canvas id="s-resid" class="barplot" role="img" aria-label="三个函数在不同测试函数下的分部积分残差柱状图"></canvas>
       <div class="legend">
         <span><i class="swatch" style="background:#2dd4bf"></i>u=x(1−x)，w=1−2x（光滑）</span>
@@ -74,8 +74,8 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
         <span><i class="swatch" style="background:#ec4899"></i>u=Heaviside(x−0.5)，候选 w=0（跳跃）</span>
       </div>
     </div>
-    <p class="caption">光滑函数和"有尖角但连续"的函数残差都降到 10⁻¹¹ 量级以下（远小于跳跃情形），说明 |x−0.5| 尽管不是处处可导，但<b>仍然在 H¹ 里</b>，弱导数就是那个分段常数的符号函数。跳跃函数 Heaviside(x−0.5) 则完全不同：候选 w=0 的残差恰好等于 −sin(mπ/2)，在奇数 m 上恒为 ±1，<b>不可能通过修改 w 消除</b>（因为真正能抵消跳跃项的只有 δ 函数，它不在 L² 里）——这就是"Heaviside 函数不属于 H¹"的数值证据。</p>
-    <div class="conclusion"><strong>结论：</strong>连续但不光滑（如 |x|）不影响落入 H¹；真正的障碍是<b>跳跃</b>，哪怕只有一个点不连续，也会让函数永远跑出 H¹(0,1)（因为 H¹ 函数在一维里必连续，这是 Sobolev 嵌入定理最简单的版本）。</div>
+    <p class="caption">在 x=0.5 分段积分。对 |x−0.5|，内点边界项因函数连续而抵消，符号函数就是弱导数。对 Heaviside 阶跃，分布导数是 δ<sub>0.5</sub>，无法由 L² 函数表示。图中 w=0 的残差趋近 −sin(mπ/2)。要求对任意测试函数成立的结论来自分部积分。</p>
+    <div class="conclusion"><strong>结论：</strong>连续但不光滑（如 |x|）不影响落入 H¹；真正的内部跳跃无法用修改零测集上的函数值消除。一维 H¹ 的每个几乎处处等价类都有一个连续代表元，孤立点的取值不影响空间归属。</div>
   </div>
 </section>
 
@@ -205,12 +205,18 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
   <div class="card">
     <ul class="limit-list">
       <li><b>区域与边界条件固定：</b>本页只处理一维区间 (0,1) 上的齐次 Dirichlet 问题 −u''=f，u(0)=u(1)=0。多维、非齐次边界、Neumann/Robin 条件的弱形式推导思路相同，但 Poincaré 常数、Sobolev 嵌入指数都会变化，这里不展开。</li>
-      <li><b>精确 vs 数值：</b>离散特征值闭式 (2/h²)(1−cos kπh)、Poincaré/强制性常数 π²/(π²+1) 都是精确值；有限元解的节点值、L²/H¹ 误差使用复合 Simpson 数值积分（每单元 20 个子区间），精度远高于离散化误差本身，不是瓶颈。</li>
-      <li><b>弱导数残差实验的边界效应：</b>跳跃函数在偶数 m 上的残差理论值精确为 0（sin(mπ/2)=0），但数值积分在跳跃点附近会有极小的离散噪声（量级 10⁻³ 左右），不影响奇数 m 上 |残差|≈1 这一决定性结论。</li>
+      <li><b>精确 vs 数值：</b>离散特征值闭式 (2/h²)(1−cos kπh)、Poincaré 常数 1/π²、强制性常数 π²/(π²+1) 都是精确值；有限元解的节点值、L²/H¹ 误差使用复合 Simpson 数值积分（每单元 20 个子区间），精度远高于离散化误差本身，不是瓶颈。</li>
+      <li><b>弱导数残差的积分：</b>在尖角或跳点处分段，对两段分别做 Simpson 求积。偶数 m 的精确残差为零，奇数 m 的绝对值为 1。</li>
       <li><b>一维的特殊性：</b>本页反复用到"H¹(0,1)⊂C⁰[0,1]"（一维 Sobolev 嵌入），这让"边界值 u(0)、u(1) 有意义"这件事变得很容易；在二维、三维中需要更精细的迹定理，结论形式相同但证明更长。</li>
       <li><b>验证：</b>运行 <code>node source/verify.cjs</code>，它会从本页抽取 <code>&lt;script id="core"&gt;</code> 里的 <code>WeakSolutionCore</code>，核对：Thomas 算法与直接求解一致、FEM 收敛阶（L² 为 2、H¹ 为 1）、离散特征值收敛阶为 2、弱导数残差实验的三种情形、Lax–Milgram 两个常数的解析值，以及单文件结构。</li>
     </ul>
-    <div class="conclusion"><strong>一句话：</strong>弱解把"方程成立"从逐点要求降级为积分恒等式，用 Lax–Milgram 换来抽象存在唯一性；Galerkin/有限元把抽象定理变成可计算、可验证收敛阶的具体算法——本页的三组实验分别对应"谁够资格求导""抽象定理成立的两个常数""离散解按什么阶收敛"。</div>
+    <h3>动手比较</h3>
+    <ol>
+      <li>读 m=1、2、3 的粉色柱。用 ∫<sub>1/2</sub><sup>1</sup> φ′<sub>m</sub> = −φ<sub>m</sub>(1/2) 逐项预测符号和大小。</li>
+      <li>选 f≡1，比较 N=8、16、32。有限元节点值与抛物线精确解重合，单元内部仍有误差。把 h 减半时，L² 误差约变为四分之一，H¹ 半范数误差约减半。</li>
+      <li>在 Poincaré 实验比较 N=8 和 16。观察三点差分的最小特征值从下方逼近 π²，并用余弦的 Taylor 展开推导二阶差值。</li>
+    </ol>
+    <p>进一步阅读 <a href="https://ocw.mit.edu/courses/18-156-differential-analysis-ii-partial-differential-equations-and-fourier-analysis-spring-2016/">MIT 18.156 偏微分方程与傅里叶分析</a>。</p>
   </div>
 </section>
 </main>
@@ -321,23 +327,21 @@ const WeakSolutionCore = (() => {
        R_m = ∫ u φ_m' dx + ∫ w φ_m dx
      若 w 是 u 的弱导数，分部积分应给出 R_m ≡ 0（因为边界项 [uφ_m] 恒为 0）。 */
   function weakDerivResidual(caseKind, m, npts = 2000) {
-    let u, w;
-    if (caseKind === "smooth") {
-      u = (x) => x * (1 - x);
-      w = (x) => 1 - 2 * x;
-    } else if (caseKind === "kink") {
-      u = (x) => Math.abs(x - 0.5);
-      w = (x) => Math.sign(x - 0.5); // sign(0)=0，避免在共享节点处制造虚假跳跃
-    } else {
-      // "jump"：候选弱导数取 w=0 a.e.，验证它不满足分部积分
-      u = (x) => (x > 0.5 ? 1 : 0);
-      w = () => 0;
-    }
     const phi = (x) => Math.sin(m * PI * x);
     const phip = (x) => m * PI * Math.cos(m * PI * x);
-    const term1 = sampleSimpson((x) => u(x) * phip(x), 0, 1, npts);
-    const term2 = sampleSimpson((x) => w(x) * phi(x), 0, 1, npts);
-    return term1 + term2;
+    if (caseKind === "smooth") {
+      return sampleSimpson((x) => x * (1 - x) * phip(x) + (1 - 2 * x) * phi(x), 0, 1, npts);
+    }
+
+    // Integrate the one-sided values on each piece, including both endpoints.
+    const intervalsPerHalf = Math.max(2, 2 * Math.ceil(npts / 4));
+    if (caseKind === "kink") {
+      const left = sampleSimpson((x) => (0.5 - x) * phip(x) - phi(x), 0, 0.5, intervalsPerHalf);
+      const right = sampleSimpson((x) => (x - 0.5) * phip(x) + phi(x), 0.5, 1, intervalsPerHalf);
+      return left + right;
+    }
+    // For the jump the candidate w=0 contributes nothing.
+    return sampleSimpson(phip, 0.5, 1, intervalsPerHalf);
   }
 
   /* ---------- Lax–Milgram 的两个常数（对 a(u,v)=∫u'v'，V=H¹₀(0,1)） ----------

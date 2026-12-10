@@ -155,7 +155,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
     </div>
     <div class="readout">
       <div class="metric"><span class="metric-label">边界上 max|<span id="p2-rl-bnd">G</span>|（4×81 点采样）</span><strong id="p2-r-bnd">—</strong></div>
-      <div class="metric"><span class="metric-label" id="p2-rl-src">源点处部分和 G(ξ;ξ)</span><strong id="p2-r-src">—</strong></div>
+      <div class="metric"><span class="metric-label" id="p2-rl-src">源点处截断级数值</span><strong id="p2-r-src">—</strong></div>
       <div class="metric"><span class="metric-label">截断差（探针点，与 M=N=160 比）</span><strong id="p2-r-trunc">—</strong></div>
       <div class="metric"><span class="metric-label">剖面最小值</span><strong id="p2-r-min">—</strong></div>
     </div>
@@ -175,7 +175,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
         <option value="0.0078125">1/128（129×129 点）</option>
       </select></div>
       <div class="btns"><button id="p3-play">▶ 逐级加密</button><button class="ghost" id="p3-reset">重置</button></div>
-      <p class="hint">方程 Δu=1、四边 u=0。左图沿 y=0.5 比较“级数解”与“五点差分解”；右图是同一网格上的 L² 误差随 h 的双对数图，灰虚线是 O(h²) 参考斜率。播放会依次把网格加密一档。</p>
+      <p class="hint">方程 Δu=1、四边 u=0。左图沿 y=0.5 比较“级数解”与“五点差分解”；右图是同一网格上的 网格 RMS 误差随 h 的双对数图，灰虚线是 O(h²) 参考斜率。播放会依次把网格加密一档。</p>
     </div>
     <div class="viz-grid">
       <div class="viz-card card">
@@ -184,15 +184,15 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
         <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>级数解 u（M=N=200）</span><span><i class="swatch box" style="background:var(--gold);border-radius:50%"></i>五点差分解</span><span style="color:#8fa8cf"><i class="swatch dash"></i>u=0 边界</span></div>
       </div>
       <div class="viz-card card">
-        <div class="viz-title"><h3>L² 误差 vs h</h3><span>双对数；灰虚线为 O(h²)</span></div>
+        <div class="viz-title"><h3>网格 RMS 误差 vs h</h3><span>双对数；灰虚线为 O(h²)</span></div>
         <canvas id="p3-err" class="plot" role="img" aria-label="五点差分格式的 L2 误差收敛图"></canvas>
-        <div class="legend"><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>每一档 h 的 L² 误差</span><span style="color:#cbd5e1"><i class="swatch dash"></i>O(h²) 参考线</span><span><i class="swatch" style="background:var(--gold)"></i>当前 h</span></div>
+        <div class="legend"><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>每一档 h 的 网格 RMS 误差</span><span style="color:#cbd5e1"><i class="swatch dash"></i>O(h²) 参考线</span><span><i class="swatch" style="background:var(--gold)"></i>当前 h</span></div>
       </div>
     </div>
     <div class="readout">
       <div class="metric"><span class="metric-label">当前 h / 网格点数</span><strong id="p3-r-h">—</strong></div>
       <div class="metric"><span class="metric-label">内点未知数</span><strong id="p3-r-n">—</strong></div>
-      <div class="metric"><span class="metric-label">L² 误差 ‖u<sub>h</sub>−u‖<sub>2</sub></span><strong id="p3-r-l2">—</strong></div>
+      <div class="metric"><span class="metric-label">网格 RMS 误差 ‖u<sub>h</sub>−u‖<sub>2</sub></span><strong id="p3-r-l2">—</strong></div>
       <div class="metric"><span class="metric-label">观测阶（相邻两档）</span><strong id="p3-r-order">—</strong></div>
     </div>
     <div class="status" id="p3-status" aria-live="polite"></div>
@@ -208,7 +208,9 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
     <div class="card step"><span class="step-num">3</span><h3>半平面：为什么是“减”</h3><p>区域 Ω={y&gt;0} 的边界是直线。把源 ξ=(ξ₁,ξ₂) 关于这条直线反射得 ξ*=(ξ₁,−ξ₂)。对边界上任意点 x，距离 |x−ξ| 与 |x−ξ*| 相等，所以 Φ(x−ξ)−Φ(x−ξ*)=0。而 x 在 Ω 内部时两个距离不等，差不为零。减法既保留了“源在 ξ”的奇性，又刚好在边界上归零。</p></div>
     <div class="card step"><span class="step-num">4</span><h3>圆盘与球：反演点 ξ/|ξ|²</h3><p>单位圆（球）的镜像是反演：ξ*=ξ/|ξ|²，满足 |ξ||ξ*|=1。关键恒等式是：当 |x|=1 时 |x−ξ*| = |x−ξ|/|ξ|。于是二维里把第二项写成 (1/2π)log(|ξ||x−ξ*|)，三维里把它写成 1/(4π|ξ||x−ξ*|)，两项在 |x|=1 上恰好相等、相减归零；而在区域内部，第二项是光滑的调和函数，不引入新奇性。</p></div>
     <div class="card step"><span class="step-num">5</span><h3>表示公式：Green 第二恒等式</h3><p>对 u 与 G(x,·) 用 Green 第二恒等式：∫<sub>Ω</sub>(uΔG−GΔu) = ∮<sub>∂Ω</sub>(u∂<sub>ν</sub>G−G∂<sub>ν</sub>u)。代入 ΔG=δ、Δu=f、G|<sub>∂Ω</sub>=0、u|<sub>∂Ω</sub>=g，左边变成 u(x)−∫Gf，右边只剩 ∮g∂<sub>ν</sub>G，移项即得 u(x)=∫Gf+∮g∂<sub>ν</sub>G。边界项的形状由 ∂<sub>ν</sub>G 决定：上半平面它就是 Poisson 核 (1/π)x₂/((x₁−s)²+x₂²)，对 s 积分等于 1。</p></div>
-    <div class="card step"><span class="step-num">6</span><h3>矩形：特征函数展开与五点格式</h3><p>在 [0,a]×[0,b] 上，−Δ 的特征函数是 sin(mπx/a)sin(nπy/b)，特征值 λ<sub>mn</sub>=(mπ/a)²+(nπ/b)²。把 δ 也按这组正交基展开，就得到 G 的双重正弦级数（分母带负号，因为 Δ=−(−Δ)）。数值上把 Ω 划成正方形网格，用五点格式 Δ<sub>h</sub>u<sub>ij</sub>=(u<sub>i+1,j</sub>+u<sub>i−1,j</sub>+u<sub>i,j+1</sub>+u<sub>i,j−1</sub>−4u<sub>ij</sub>)/h²=f<sub>ij</sub>，再用红黑 SOR 迭代到残差 ~10⁻¹³；截断误差是 O(h²)。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>矩形：特征函数展开与五点格式</h3><p>在 [0,a]×[0,b] 上，−Δ 的特征函数是 sin(mπx/a)sin(nπy/b)，特征值 λ<sub>mn</sub>=(mπ/a)²+(nπ/b)²。把 δ 也按这组正交基展开，就得到 G 的双重正弦级数（分母带负号，因为 Δ=−(−Δ)）。数值上把 Ω 划成正方形网格，使用五点格式。</p>
+      <div class="eq" tabindex="0" role="region" aria-label="五点差分公式">Δ<sub>h</sub>u<sub>ij</sub> = (u<sub>i+1,j</sub> + u<sub>i−1,j</sub> + u<sub>i,j+1</sub> + u<sub>i,j−1</sub> − 4u<sub>ij</sub>) / h² = f<sub>ij</sub></div>
+      <p>红黑 SOR 以单步最大更新量小于 10⁻¹³ 为停止阈值。内点的方程残差用 Δ<sub>h</sub>u−f 另行计算，光滑解的格式截断误差为 O(h²)。</p></div>
   </div>
 </section>
 
@@ -228,7 +230,7 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
       <tr><td>λ<sub>mn</sub></td><td>特征值</td><td>(mπ/a)²+(nπ/b)²；矩形级数分母是 −λ<sub>mn</sub>。</td></tr>
       <tr><td>M, N</td><td>截断阶</td><td>级数在 x、y 方向各保留多少项；页面上取 8–60，默认 40。</td></tr>
       <tr><td>h, N=1/h</td><td>步长；网格数</td><td>五点格式的网格步长；内点未知数 (N−1)²。</td></tr>
-      <tr><td>L² 误差</td><td>均方根误差</td><td>√(mean((u<sub>h</sub>−u)²))，在整张网格（含边界）上取平均。</td></tr>
+      <tr><td>网格 RMS 误差</td><td>均方根误差</td><td>√(mean((u<sub>h</sub>−u)²))，在整张网格（含边界）上取平均。</td></tr>
       <tr><td>O(h²)</td><td>二阶收敛</td><td>log-log 图上斜率 −2 的参考线；五点格式的截断误差阶。</td></tr>
     </tbody>
   </table></div>
@@ -241,12 +243,18 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
     <ul class="limit-list">
       <li><b>精确 vs 数值：</b>基本解、三种镜像格林函数、矩形级数、Poisson 核都是精确结论；热图与剖面是采样出来的图像，颜色按对数压缩。五点差分解、SOR 迭代与“M=N=40 的部分和”是数值近似，误差分别由 h 与截断阶控制。</li>
       <li><b>源点处的奇性：</b>G 在 ξ 处真正发散（二维 log、三维 1/r）。级数截断到 M=N=40 时，源点附近的部分和只有有限值（默认参数下约 −0.65），它不是 G(ξ;ξ)，也不能当成真值。热图与剖面在源点附近都被画框截断。</li>
-      <li><b>反演的限制：</b>圆盘/球要求 0&lt;|ξ|&lt;1；ξ→0 时镜像趋向无穷远，公式退化为 G=Φ。页面把源半径限制在 0.15–0.85（球面截面同理），避免除零与画面外的镜像点。</li>
-      <li><b>三维球只画截面：</b>“单位球”一张图是过源点、过原点的平面截面（z=0），不是三维体渲染；球对称性保证截面足以看清结构，但不能从一张截面读出球面上的所有方向。</li>
+      <li><b>反演的限制：</b>圆盘/球要求 0&lt;|ξ|&lt;1；ξ→0 时镜像趋向无穷远。圆盘中心源的 G=Φ，球心源的 G=Φ+1/(4π)，两式都保持边界值为零。页面把源半径限制在 0.15–0.85（球面截面同理），避免除零与画面外的镜像点。</li>
+      <li><b>三维球只画截面：</b>“单位球”一张图是过源点、过原点的平面截面（z=0），不是三维体渲染；以通过球心和源点的直线为轴，旋转对称性给出其他含轴截面的形状。</li>
       <li><b>数值实验的边界：</b>实验三只解正方形 [0,1]²、四边 u=0、f≡1 的 Dirichlet 问题；不含 g 的边界项，也不含非正方形网格。级数解取 120×120 项作参照；与 400×400 项相比最大相差约 4×10⁻⁷（实测，最坏点靠近边界），远小于所检验的差分误差，但并非严格精确值。</li>
-      <li><b>验证：</b>运行 <code>node source/verify.cjs</code>，它会从本页抽出 <code>&lt;script id="core"&gt;</code> 里的 <code>PoissonCore</code>，做 36 项独立检查：圆周/球面通量、远处调和性、三个边界上的零值、对称性、反演恒等式、Green 表示恒等式、对数奇性斜率、五点格式的相容性与收敛阶，以及单文件结构。</li>
+      <li><b>验证：</b>运行 <code>node source/verify.cjs</code>，它会从本页抽出 <code>&lt;script id="core"&gt;</code> 里的 <code>PoissonCore</code>，检查：圆周/球面通量、远处调和性、三个边界上的零值、对称性、反演恒等式、Green 表示恒等式、对数奇性斜率、五点格式的相容性与收敛阶，以及单文件结构。</li>
     </ul>
-    <div class="conclusion"><strong>一句话：</strong>基本解回答“一个点源留下什么”，镜像法回答“边界怎样被伪装成另一个点源”，而表示公式把这两件事拼成一个可以直接算的积分——本页的三组图分别对应这三句话。</div>
+    <h3>动手比较</h3>
+    <ol>
+      <li>选单位圆盘，移动源点并在 Φ 与 G 间切换，核对 G 的边界读数接近零。用表示公式中的法向导数解释为何圆盘的 Poisson 核为正。</li>
+      <li>在正方形选择点源，比较 M=N=8 和 60 的剖面。记下远离源点的探针变化和源点处部分和的变化，分别解释收敛与对数奇性。</li>
+      <li>选 h=1/16 和 1/32，比较 RMS 误差和方程残差。前者主要反映网格离散误差，后者反映离散方程求解到什么程度。</li>
+    </ol>
+    <p>交叉阅读<a href="../harmonic-functions/index.html">圆盘的 Poisson 公式</a>和<a href="../laplace-iterative/index.html">迭代解的误差读数</a>。教材资料见 <a href="https://ocw.mit.edu/courses/18-303-linear-partial-differential-equations-analysis-and-numerics-fall-2014/">MIT 18.303 线性偏微分方程</a>。</p>
   </div>
 </section>
 </main>
@@ -284,7 +292,7 @@ const PoissonCore=(()=>{
   // 单位球 |x|<1：ξ*=ξ/|ξ|²，第二项为 1/(4π|ξ||x−ξ*|)
   function sphereGreen(x,y,z,xi,eta,zeta){
     const r=Math.hypot(xi,eta,zeta);
-    if(!(r>0))return fundamental3D(x-xi,y-eta,z-zeta);
+    if(r===0)return fundamental3D(x,y,z)+INV4PI; // centered source: constant boundary correction
     const s=mirrorPoint(xi,eta,zeta);
     return -INV4PI/Math.hypot(x-xi,y-eta,z-zeta)+INV4PI/(r*Math.hypot(x-s[0],y-s[1],z-s[2]));
   }
@@ -416,7 +424,15 @@ const PoissonCore=(()=>{
       iterations++;
       if(change<tol)break;
     }
-    return {u:u,nx:nx,ny:ny,h:h,dx:dx,dy:dy,iterations:iterations,change:change};
+    const laplacian = laplacian5(u, nx, ny, dx, dy);
+    let residual = 0;
+    for (let j = 1; j < ny - 1; j++) {
+      for (let i = 1; i < nx - 1; i++) {
+        const k = j * nx + i;
+        residual = Math.max(residual, Math.abs(laplacian[k] - F[k]));
+      }
+    }
+    return {u:u,nx:nx,ny:ny,h:h,dx:dx,dy:dy,iterations:iterations,change:change,residual:residual};
   }
 
   return {PI:PI,fundamental2D:fundamental2D,fundamental3D:fundamental3D,mirrorPoint:mirrorPoint,
@@ -757,7 +773,7 @@ function e2Render(){
   $('p2-rl-bnd').textContent=isG?'G':'u';
   $('p2-leg-bnd').textContent=isG?'G=0':'u=0';
   $('p2-leg-cur').textContent=isG?'G(x,ξ₂;ξ)':'u(x,0.5)';
-  $('p2-rl-src').textContent=isG?'源点处部分和 G(ξ;ξ)':'中心值 u(0.5,0.5)';
+  $('p2-rl-src').textContent=isG?'源点处截断级数值':'中心值 u(0.5,0.5)';
   $('p2-xi').disabled=E2.mode!=='G';$('p2-eta').disabled=E2.mode!=='G';
   let bmax=0;
   for(let k=0;k<NX2;k++){
@@ -822,7 +838,7 @@ function e3RenderErr(){
   const lx=hs.map(h=>Math.log10(h)),ly=es.map(e=>Math.log10(e));
   let lo=Math.min(...ly),hi=Math.max(...ly);
   const padX=0.12,padY=Math.max(0.18,(hi-lo)*0.22);
-  const f=frame($('p3-err'),{x:[lx[lx.length-1]-padX,lx[0]+padX],y:[lo-padY,hi+padY],xl:'log₁₀ h',yl:'log₁₀ L² 误差',xticks:hs.map((h,i)=>[lx[i],'1/'+Math.round(1/h)])});
+  const f=frame($('p3-err'),{x:[lx[lx.length-1]-padX,lx[0]+padX],y:[lo-padY,hi+padY],xl:'log₁₀ h',yl:'log₁₀ 网格 RMS 误差',xticks:hs.map((h,i)=>[lx[i],'1/'+Math.round(1/h)])});
   const xr=[lx[lx.length-1],lx[0]],k0=lx[lx.length-1],y0=ly[ly.length-1];
   polyline(f,xr,[y0,y0+2*(xr[1]-k0)],'#cbd5e1',1.4,[6,5],.62);
   label(f,'O(h²)',f.X(xr[1])-6,f.Y(y0+2*(xr[1]-k0))+14,'rgba(203,213,225,.8)','right','bottom');
@@ -844,8 +860,8 @@ function e3Render(){
   $('p3-r-n').textContent=String((s.nx-2)*(s.ny-2));
   $('p3-r-l2').textContent=fmtS(err);
   $('p3-r-order').textContent=fmt(order,2)+(finer?'':'（用更粗一档）');
-  const msg='<b>读图：</b>青色是级数解（M=N=120 的部分和），金色圆点是五点差分解在 y=0.5 那一行的值。当前 h=1/'+Math.round(1/E3.h)+'，'+s.nx+'×'+s.ny+' 网格，'+(s.nx-2)*(s.ny-2)+' 个内点未知数，红黑 SOR 迭代 '+s.iterations+' 次（残差 '+fmtS(s.change)+'）。L² 误差 '+fmtS(err)+'，相邻两档的观测阶 '+fmt(order,2)+'，与五点格式的 O(h²) 相符。'+
-    '右图双对数：横轴 h、纵轴 L² 误差，灰虚线是斜率 2 的参考线；金圈是当前 h。误差每加密一档降约 4 倍，说明格式是二阶相容的。';
+  const msg='<b>读图：</b>青色是级数解（M=N=120 的部分和），金色圆点是五点差分解在 y=0.5 那一行的值。当前 h=1/'+Math.round(1/E3.h)+'，'+s.nx+'×'+s.ny+' 网格，'+(s.nx-2)*(s.ny-2)+' 个内点未知数，红黑 SOR 迭代 '+s.iterations+' 次（最大更新量 '+fmtS(s.change)+'，内点最大方程残差 '+fmtS(s.residual)+'）。网格 RMS 误差 '+fmtS(err)+'，相邻两档的观测阶 '+fmt(order,2)+'，与五点格式的 O(h²) 相符。'+
+    '右图纵轴是网格均方根误差。金圈为当前网格，灰虚线为二阶参考线，每把 h 减半时参考误差降为原来的四分之一。';
   $('p3-status').innerHTML=msg;
 }
 function hsIndex(h){return E3LIST.indexOf(h)}

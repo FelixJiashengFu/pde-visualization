@@ -24,7 +24,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
 <header class="wrap hero">
   <div class="eyebrow">Fourier series · 分析工具 · 级数与收敛</div>
   <h1>傅里叶级数：<br>部分和如何逼近一个函数</h1>
-  <p>分离变量法把 PDE 的解写成正弦、余弦的无穷和，但这个和到底怎样收敛？本页让你逐项加上谐波，看部分和在跳跃处永远多冲出约 9%（Gibbs 现象）、看系数衰减速度如何暴露函数的光滑程度，再用 Parseval 恒等式量出“还差多少能量”。</p>
+  <p>分离变量法把 PDE 的解写成正弦、余弦的无穷和，但这个和到底怎样收敛？本页让你逐项加上谐波，看部分和在跳跃附近的极限超调约为跳高的 9%（Gibbs 现象）、看系数衰减速度如何暴露函数的光滑程度，再用 Parseval 恒等式量出“还差多少能量”。</p>
   <p class="sub">全部系数在浏览器内用中点公式加 Richardson 外推实时计算，单文件、可离线打开。</p>
   <nav class="nav" aria-label="页内导航">
     <a href="#problem">定义与结论</a><a href="#exp1">实验一 · 部分和与 Gibbs</a><a href="#exp2">实验二 · 系数衰减与 Parseval</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
@@ -54,7 +54,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <div class="grid3" style="margin-top:16px">
     <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（逐点收敛）：</strong>f 分段光滑时，部分和 S<sub>N</sub>(x) 在连续点收敛到 f(x)，在跳跃点收敛到左右极限的平均值 ½[f(x−)+f(x+)]。</div></div>
     <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（Gibbs 现象）：</strong>在跳跃点附近，S<sub>N</sub> 的最大超调不随 N 消失，而是趋于跳跃高度的 ≈ 8.95%。加权的 Fejér 平均 σ<sub>N</sub> 没有超调。</div></div>
-    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（光滑性 ↔ 衰减）：</strong>延拓有跳跃 ⇒ 系数 ~ 1/n；连续但有尖角 ⇒ ~ 1/n²；越光滑衰减越快，光滑周期函数是指数衰减。Parseval：Σ 系数² = (1/π)∫f²。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（光滑性 ↔ 衰减）：</strong>分段光滑的延拓有跳跃时，系数通常为 O(1/n)；函数连续而一阶导数有跳跃时，通常为 O(1/n²)。周期解析性可给出指数衰减。Parseval 的常数项权重为 a₀²/2。</div></div>
   </div>
 </section>
 
@@ -82,16 +82,16 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
         <div class="legend"><span><i class="swatch" style="background:var(--gold)"></i>S<sub>N</sub> / σ<sub>N</sub></span><span style="color:var(--pink)"><i class="swatch dash"></i>理论极限：跳跃的 8.95%</span><span style="color:#cbd5e1"><i class="swatch" style="background:#cbd5e1;opacity:.6"></i>f</span></div>
       </div>
       <div class="viz-card card">
-        <div class="viz-title"><h3>逐点误差 S<sub>N</sub>(x) − f(x)</h3><span>横轴 x ∈ 基本区间，纵轴误差</span></div>
+        <div class="viz-title"><h3>所选求和方式的逐点误差</h3><span>横轴 x ∈ 基本区间，纵轴误差</span></div>
         <canvas id="f-err" class="plot" role="img" aria-label="部分和逐点误差"></canvas>
         <div class="legend"><span><i class="swatch" style="background:var(--orange)"></i>误差</span><span>误差在跳跃附近不随 N 变小，但尖峰越来越窄</span></div>
       </div>
     </div>
     <div class="readout">
       <div class="metric"><label>最大跳跃高度</label><strong id="f-r-J">—</strong></div>
-      <div class="metric"><label>超调 / 跳跃高度</label><strong id="f-r-gibbs">—</strong></div>
+      <div class="metric"><label>全局越界 / 跳跃高度</label><strong id="f-r-gibbs">—</strong></div>
       <div class="metric"><label>基本区间上 max |误差|</label><strong id="f-r-sup">—</strong></div>
-      <div class="metric"><label>相对 L² 误差 ‖f − S<sub>N</sub>‖/‖f‖</label><strong id="f-r-l2">—</strong></div>
+      <div class="metric"><label>相对 L² 误差（所选求和方式）</label><strong id="f-r-l2">—</strong></div>
     </div>
     <div class="status" id="f-status" aria-live="polite"></div>
   </div>
@@ -101,7 +101,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <div class="section-kicker">Experiment 2</div>
   <h2>实验二：系数衰减有多快？能量还差多少？</h2>
   <div class="card">
-    <p class="caption" style="margin-top:0">函数与级数类型沿用实验一。左图读斜率：直线越陡，函数（的延拓）越光滑。</p>
+    <p class="caption" style="margin-top:0">左图给出延拓函数的系数振幅。右图随求和方式切换，展示部分和或 Fejér 平均的相对误差。</p>
     <div class="viz-grid">
       <div class="viz-card card">
         <div class="viz-title"><h3>系数振幅 √(a<sub>n</sub>² + b<sub>n</sub>²)（双对数）</h3><span>横轴 log₁₀ n，纵轴 log₁₀ 振幅</span></div>
@@ -111,14 +111,14 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <div class="viz-card card">
         <div class="viz-title"><h3>Parseval：L² 误差随 N</h3><span>横轴 log₁₀ N，纵轴 log₁₀ 相对 L² 误差</span></div>
         <canvas id="f-l2" class="plot" role="img" aria-label="相对 L2 误差随项数的变化"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>‖f − S<sub>N</sub>‖/‖f‖</span><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>当前 N</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--cyan)"></i>当前求和方式的误差</span><span><i class="swatch box" style="background:var(--pink);border-radius:50%"></i>当前 N</span></div>
       </div>
     </div>
     <div class="readout">
       <div class="metric"><label>拟合斜率（n = 20…200）</label><strong id="f-r-slope">—</strong></div>
-      <div class="metric"><label>判断</label><strong id="f-r-class">—</strong></div>
+      <div class="metric"><label>衰减拟合</label><strong id="f-r-class">—</strong></div>
       <div class="metric"><label>(1/π)∫|f|²（Parseval 左边）</label><strong id="f-r-norm">—</strong></div>
-      <div class="metric"><label>前 N 项已占能量</label><strong id="f-r-frac">—</strong></div>
+      <div class="metric"><label>1 − 相对 L² 误差²</label><strong id="f-r-frac">—</strong></div>
     </div>
     <div class="status" id="f-status2" aria-live="polite"></div>
   </div>
@@ -131,9 +131,9 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     <div class="card step"><span class="step-num">1</span><h3>正交性给出系数公式</h3><p>在 (−π, π) 上，1, cos nx, sin nx 两两正交：∫cos nx cos mx dx = πδ<sub>nm</sub>（n,m ≥ 1）等。把 f 的展开式乘 cos mx 后积分，其余项全部消失，只剩 πa<sub>m</sub>。正弦、余弦级数在 (0, π) 上同理，只是归一化常数变成 2/π。</p></div>
     <div class="card step"><span class="step-num">2</span><h3>部分和 = 与 Dirichlet 核的卷积</h3><p>S<sub>N</sub>(x) = (1/2π)∫f(x−y)D<sub>N</sub>(y)dy，D<sub>N</sub>(y) = sin((N+½)y)/sin(y/2)。D<sub>N</sub> 有正有负、振荡越来越密，这正是 S<sub>N</sub> 在跳跃附近出现波纹的原因。</p></div>
     <div class="card step"><span class="step-num">3</span><h3>Gibbs 常数</h3><p>以方波为例，S<sub>N</sub> 第一个极大值在 x ≈ π/(N+1)，其值趋于 (2/π)∫<sub>0</sub><sup>π</sup>(sin s/s)ds ≈ 1.17898。超出 1 的部分是 0.17898，即跳跃高度 2 的 8.949%。超调位置向跳跃点靠拢，但高度不降。</p></div>
-    <div class="card step"><span class="step-num">4</span><h3>Fejér 平均</h3><p>σ<sub>N</sub> = (S<sub>0</sub> + … + S<sub>N</sub>)/(N+1) 等于与 Fejér 核 F<sub>N</sub> 的卷积，F<sub>N</sub> ≥ 0 且积分为 1，所以 σ<sub>N</sub> 是 f 的加权平均，永远不会超出 f 的取值范围——没有 Gibbs 超调；代价是在跳跃处过渡更平缓。</p></div>
-    <div class="card step"><span class="step-num">5</span><h3>分部积分：光滑性 → 衰减</h3><p>b<sub>n</sub> = (1/π)∫f sin nx dx，分部积分一次得到边界项 + (1/(nπ))∫f′ cos nx。延拓有跳跃时边界项 ~ 1/n 留下来；延拓连续则边界项抵消，再分部一次得到 ~ 1/n²。每多一阶连续导数，衰减就多一个 1/n。这就是为什么 x² 的余弦级数（偶延拓连续）比正弦级数（奇延拓在 ±π 有跳跃）收敛快得多。</p></div>
-    <div class="card step"><span class="step-num">6</span><h3>Parseval 恒等式</h3><p>(1/π)∫<sub>−π</sub><sup>π</sup>|f|² dx = a<sub>0</sub>²/2 + Σ(a<sub>n</sub>² + b<sub>n</sub>²)。于是 ‖f − S<sub>N</sub>‖² = π·Σ<sub>n&gt;N</sub>(a<sub>n</sub>² + b<sub>n</sub>²)：L² 误差完全由尾部系数决定。系数 ~ 1/n 时 L² 误差 ~ N<sup>−1/2</sup>，系数 ~ 1/n² 时 ~ N<sup>−3/2</sup>。实验二右图的斜率就是这两个数。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>Fejér 平均</h3><p>σ<sub>N</sub> = (S<sub>0</sub> + … + S<sub>N</sub>)/(N+1) 等于与 Fejér 核 F<sub>N</sub> 的卷积，F<sub>N</sub> ≥ 0 且归一化积分 (1/2π)∫F<sub>N</sub>dy=1，所以 σ<sub>N</sub> 是 f 的加权平均，永远不会超出 f 的取值范围——没有 Gibbs 超调；代价是在跳跃处过渡更平缓。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>分部积分：光滑性 → 衰减</h3><p>b<sub>n</sub> = (1/π)∫f sin nx dx，分部积分一次得到边界项 + (1/(nπ))∫f′ cos nx。延拓有跳跃时边界项 ~ 1/n 留下来；延拓连续则边界项抵消，再分部一次得到 ~ 1/n²。在周期边界项抵消、相应导数可积的条件下，每次分部积分多一个 1/n。这就是为什么 x² 的余弦级数（偶延拓连续）比正弦级数（奇延拓在 ±π 有跳跃）收敛快得多。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>Parseval 恒等式</h3><p>(1/π)∫<sub>−π</sub><sup>π</sup>|f|² dx = a<sub>0</sub>²/2 + Σ(a<sub>n</sub>² + b<sub>n</sub>²)。于是 ‖f − S<sub>N</sub>‖² = π·Σ<sub>n&gt;N</sub>(a<sub>n</sub>² + b<sub>n</sub>²)：L² 误差完全由尾部系数决定。系数 ~ 1/n 时 L² 误差 ~ N<sup>−1/2</sup>，系数 ~ 1/n² 时 ~ N<sup>−3/2</sup>。这些是部分和的典型斜率。对 Fejér 平均，还要加上保留模态被乘以 1 − n/(N+1) 所产生的误差平方。</p></div>
   </div>
 </section>
 
@@ -159,12 +159,18 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <h2>限制与小结</h2>
   <div class="card">
     <ul class="limit-list">
-      <li><b>精确 vs 数值：</b>系数用 8192 与 4096 点中点公式做 Richardson 外推（对本页预设，n ≤ 60 时与闭式解的差 &lt; 10⁻⁸，n = 400 时相对误差约 10⁻⁴），超调、最大误差在 4000 个采样点上读取，L² 误差由 Parseval 用前 400 个系数计算。数值读数是近似，结论 1–3 是定理。</li>
-      <li><b>拟合斜率</b>只在 n = 20…200 的非零系数上做最小二乘；对指数衰减的光滑函数，系数很快跌到舍入误差（~10⁻¹⁵）以下，拟合斜率只说明“比任何幂次都陡”。</li>
-      <li><b>“超调 / 跳跃”</b>按 (max S<sub>N</sub> − max f) 与 (min f − min S<sub>N</sub>) 的较大者除以最大跳跃计算，对一个跳跃的情形准确；自绘函数含多个跳跃时只作参考。</li>
+      <li><b>数值读数：</b>预设系数用 8192 与 4096 点的中点规则外推，自绘用 4096 与 2048 点。全局越界和最大误差取有限采样。Parseval 误差由数值总能量减去所选求和方式消除的误差能量，接近求积精度时会失去有效位。</li>
+      <li><b>拟合斜率</b>只在 n = 20…200 的非零系数上做最小二乘；系数低于数值阈值的点不进入拟合。有限频段的拟合无法证明光滑性或指数衰减。</li>
+      <li><b>“全局越界 / 跳跃高度”</b>将所选求和曲线超出 f 的全局采样值域的幅度，除以检测到的最大跳跃。局部超调可能仍在全局值域内，可在放大图中直接比较两侧极限和参考线。</li>
       <li><b>收敛条件：</b>逐点收敛结论要求 f 分段光滑（或有界变差）；只连续的函数，其傅里叶级数可能在某些点发散。L² 收敛对任何平方可积函数都成立。</li>
     </ul>
-    <div class="conclusion"><strong>一句话：</strong>傅里叶级数收敛得快不快，取决于函数的<b>延拓</b>有多光滑；跳跃带来 1/n 的慢衰减和抹不掉的 9% 超调——这也是为什么热方程（实验中高频被 e<sup>−n²t</sup> 压制）一启动就能把 Gibbs 振荡消灭。</div>
+    <h3>动手比较</h3>
+    <ol>
+      <li>选方波与完整级数，比较 N=15、60、200 的放大图。固定 N，切换 Fejér 平均，对照越界、过渡宽度和相对 L² 误差三个读数。</li>
+      <li>固定 f(x)=x²，来回切换正弦和余弦级数。正弦延拓在 ±π 处有跳跃，余弦延拓连续但在 ±π 有尖角。比较两者的系数斜率和误差图。</li>
+      <li>改为方波的余弦级数并令 N=0。基本区间的 f 恒为 1，只有常数项，拟合斜率没有可用的数据。</li>
+    </ol>
+    <p>参阅 <a href="https://dlmf.nist.gov/1.8">NIST DLMF §1.8 傅里叶级数</a>，再到<a href="../heat-equation/index.html">热方程实验</a>观察随时间衰减的高频模态。</p>
   </div>
 </section>
 </main>
@@ -186,7 +192,7 @@ const FourierCore=(()=>{
   // 把 x 约化到 (−π, π]
   const wrap=x=>{let r=((x+PI)%(2*PI)+2*PI)%(2*PI)-PI;return r===-PI?PI:r};
   // 延拓后的 2π 周期函数：full 直接周期化；sine 奇延拓；cos 偶延拓
-  function ext(f,type,x){const r=wrap(x);if(type==='full')return f(r);if(type==='sine')return r>0?f(r):(r<0?-f(-r):0);return f(Math.abs(r))}
+  function ext(f,type,x){const r=wrap(x);if(type==='full')return f(r);if(type==='sine')return r===PI?0:(r>0?f(r):(r<0?-f(-r):0));return f(Math.abs(r))}
   // 系数（约定 S = a₀/2 + Σ aₙ cos nx + bₙ sin nx）：中点公式 + 三角递推，再用 M 与 M/2 两套网格做 Richardson 外推（误差 O(h⁴)）
   function raw(f,type,N,M){const a=new Float64Array(N+1),b=new Float64Array(N+1);const lo=type==='full'?-PI:0,len=type==='full'?2*PI:PI,h=len/M,w=(type==='full'?1:2)/PI;
     for(let m=0;m<M;m++){const x=lo+(m+.5)*h,v=f(x)*h*w;const c1=Math.cos(x),s1=Math.sin(x);let cn=1,sn=0;a[0]+=v;for(let n=1;n<=N;n++){const c=cn*c1-sn*s1;sn=sn*c1+cn*s1;cn=c;if(type!=='sine')a[n]+=v*cn;if(type!=='cos')b[n]+=v*sn}}
@@ -196,8 +202,16 @@ const FourierCore=(()=>{
   function partial(cf,N,x,fejer=false){let s=cf.a[0]/2;const c1=Math.cos(x),s1=Math.sin(x);let cn=1,sn=0;for(let n=1;n<=N;n++){const c=cn*c1-sn*s1;sn=sn*c1+cn*s1;cn=c;const wt=fejer?1-n/(N+1):1;s+=wt*(cf.a[n]*cn+cf.b[n]*sn)}return s}
   // (1/π)∫_{−π}^{π} |延拓|²：Parseval 左边
   function normSq(f,type,M=20000){let s=0;const h=2*PI/M;for(let m=0;m<M;m++){const v=ext(f,type,-PI+(m+.5)*h);s+=v*v*h}return s/PI}
-  // Parseval 给出的相对 L² 误差 ‖f − S_N‖/‖f‖
-  function l2err(cf,total,N){let s=cf.a[0]*cf.a[0]/2;for(let n=1;n<=N;n++)s+=cf.a[n]**2+cf.b[n]**2;return Math.sqrt(Math.max(0,total-s)/total)}
+  // Parseval: weighting a mode by w removes a fraction 1 − (1 − w)² of its error energy.
+  function l2err(cf, total, N, fejer = false) {
+    if (total === 0) return null;
+    let removedEnergy = cf.a[0] ** 2 / 2;
+    for (let n = 1; n <= N; n++) {
+      const retainedError = fejer ? n / (N + 1) : 0;
+      removedEnergy += (1 - retainedError ** 2) * (cf.a[n] ** 2 + cf.b[n] ** 2);
+    }
+    return Math.sqrt(Math.max(0, total - removedEnergy) / total);
+  }
   return{presets,wrap,ext,coeffs,partial,normSq,l2err};
 })();
 </script>
@@ -249,7 +263,7 @@ function draw(){const o=opts(),N=o.N;$('f-No').textContent=N;const cf=S.cf;const
   const xs=linspace(-3*PI,3*PI,1500);const f=frame($('f-main'),{x:[-3*PI,3*PI],y:yr,xticks:piTicks(-3*PI,3*PI),xl:'x'});const ctx=f.ctx;ctx.fillStyle='#ffffff10';ctx.fillRect(f.X(lo),f.p.t,f.X(PI)-f.X(lo),f.ph);f.clip();
   // 延拓：在跳跃处断开
   const ev=Array.from(xs,E);for(let i=1;i<ev.length;i++)if(Math.abs(ev[i]-ev[i-1])>0.3*(S.vmax-S.vmin))ev[i-1]=NaN;polyline(f,xs,ev,'#cbd5e1',2,null,.6);
-  if(S.harm&&N>0){const cols=[C.violet,C.pink,C.cyan];for(let q=0;q<3&&N-q>=1;q++){const n=N-q;polyline(f,xs,Array.from(xs,x=>cf.a[n]*Math.cos(n*x)+cf.b[n]*Math.sin(n*x)),cols[q],1.3,null,.85)}}
+  if(S.harm&&N>0){const cols=[C.violet,C.pink,C.cyan];for(let q=0;q<3&&N-q>=1;q++){const n=N-q;polyline(f,xs,Array.from(xs,x=>(o.fej?1-n/(N+1):1)*(cf.a[n]*Math.cos(n*x)+cf.b[n]*Math.sin(n*x))),cols[q],1.3,null,.85)}}
   const sv=Array.from(xs,SN);polyline(f,xs,sv,C.gold,2.4);
   if(S.jump){for(let k=-3;k<=3;k++){const xj=S.jump.x+2*PI*k;if(xj<-3*PI-0.01||xj>3*PI+0.01)continue;const m=(E(xj-1e-6)+E(xj+1e-6))/2;ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(f.X(xj),f.Y(m),4,0,7);ctx.fill()}}f.unclip();label(f,o.type==='full'?'基本区间 (−π, π)':'基本区间 (0, π)',f.X((lo+PI)/2),f.p.t+6,'#fbbf24cc','center','top');
   // 放大图
@@ -258,15 +272,15 @@ function draw(){const o=opts(),N=o.N;$('f-No').textContent=N;const cf=S.cf;const
     const hiV=Math.max(l,r)+0.0895*J,loV=Math.min(l,r)-0.0895*J;for(const v of[hiV,loV]){z.ctx.save();z.ctx.setLineDash([6,5]);z.ctx.strokeStyle=C.pink;z.ctx.beginPath();z.ctx.moveTo(z.p.l,z.Y(v));z.ctx.lineTo(z.p.l+z.pw,z.Y(v));z.ctx.stroke();z.ctx.restore()}
     polyline(z,zx,Array.from(zx,SN),C.gold,2.4);z.unclip();label(z,'+8.95%',z.p.l+z.pw-6,z.Y(hiV)-3,C.pink,'right');$('f-zoomlab').textContent=`以跳跃点 x ≈ ${xj.toFixed(3)} 为中心，半宽 ${w.toFixed(2)}`;
     let smax=-1e9,smin=1e9;for(let m=0;m<=4000;m++){const v=SN(-PI+2*PI*m/4000);smax=Math.max(smax,v);smin=Math.min(smin,v)}gibbs=Math.max(0,smax-S.vmax,S.vmin-smin)/J}
-  else{const z=frame($('f-zoom'),{x:[0,1],y:[0,1]});label(z,'延拓连续，没有跳跃——也就没有 Gibbs 现象',z.p.l+z.pw/2,z.p.t+z.ph/2,'#aebbd4','center','middle');$('f-zoomlab').textContent='当前延拓无跳跃'}
+  else{const z=frame($('f-zoom'),{x:[0,1],y:[0,1]});label(z,'当前采样未检出明显跳跃',z.p.l+z.pw/2,z.p.t+z.ph/2,'#aebbd4','center','middle');$('f-zoomlab').textContent='当前采样未检出跳跃'}
   // 误差图
   const bx=linspace(lo,PI,900),err=Array.from(bx,x=>SN(x)-E(x));let sup=0;for(let i=1;i<bx.length-1;i++)sup=Math.max(sup,Math.abs(err[i]));const em=Math.max(1e-6,sup)*1.15;
   const ef=frame($('f-err'),{x:[lo,PI],y:[-em,em],xticks:piTicks(lo,PI),xl:'x',yfmt:v=>Math.abs(v)<em*1e-6?'0':v.toPrecision(2)});ef.clip();polyline(ef,bx,err,C.orange,1.8);ef.unclip();
-  const l2=FC.l2err(cf,S.total,N);
-  $('f-r-J').textContent=S.jump?fmt(S.jump.size,3):'无跳跃';$('f-r-gibbs').textContent=gibbs===null?'—':(gibbs*100).toFixed(2)+'%';$('f-r-sup').textContent=fmt(sup,4);$('f-r-l2').innerHTML=fmtS(l2);
+  const l2=FC.l2err(cf,S.total,N,o.fej);
+  $('f-r-J').textContent=S.jump?fmt(S.jump.size,3):'无跳跃';$('f-r-gibbs').textContent=gibbs===null?'—':(gibbs*100).toFixed(2)+'%';$('f-r-sup').textContent=fmt(sup,4);$('f-r-l2').innerHTML=l2===null?'—（零函数）':fmtS(l2);
   const name={full:'周期延拓',sine:'奇延拓',cos:'偶延拓'}[o.type];let msg=`<b>N = ${N}${o.fej?'，Fejér 平均':''}：</b>`;
-  if(S.jump)msg+=o.fej?`Fejér 平均是 f 的非负加权平均，不会冲出 f 的取值范围，所以超调为 ${(gibbs*100).toFixed(2)}%；代价是跳跃处的过渡比 S<sub>N</sub> 更宽。`:`${name}在 x ≈ ${S.jump.x.toFixed(2)}（及其周期平移处）有高度 ${fmt(S.jump.size,3)} 的跳跃。部分和在跳跃点收敛到两侧平均值（青色圆点），旁边的超调约为跳跃的 ${(gibbs*100).toFixed(2)}%${N>=30?'，已接近理论极限 8.95%，再加项也不会消失，只会变窄':''}。`;
-  else msg+=`${name}是连续函数，部分和一致收敛，最大误差 ${fmt(sup,4)} 随 N 稳定下降。`;
+  if(S.jump)msg+=o.fej?`Fejér 平均在理论上保持 f 的值域。当前采样的全局越界为跳跃的 ${(gibbs*100).toFixed(2)}%，跳跃处的过渡通常比部分和更宽。`:`${name}在 x ≈ ${S.jump.x.toFixed(2)}（及其周期平移处）有高度 ${fmt(S.jump.size,3)} 的跳跃。青点标出跳跃两侧的平均值。当前采样的全局越界为跳跃的 ${(gibbs*100).toFixed(2)}%。`;
+  else msg+=`${name}在当前采样中未检出明显跳跃。当前采样最大误差为 ${fmt(sup,4)}。`;
   if(o.pre==='parab'&&o.type==='sine')msg+=' 试着切换到余弦级数：x² 的偶延拓是连续的，收敛会快得多。';if(o.pre==='square'&&o.type==='cos')msg+=' 方波在 (0,π) 上恒为 1，它的余弦级数只有常数项——一项就精确了。';
   $('f-status').innerHTML=msg;draw2(l2)}
 function draw2(l2){const o=opts(),N=o.N,cf=S.cf;
@@ -274,11 +288,23 @@ function draw2(l2){const o=opts(),N=o.N,cf=S.cf;
   let A1=0;for(let n=1;n<=5;n++)A1=Math.max(A1,Math.hypot(cf.a[n],cf.b[n]));A1=Math.max(A1,1e-3);for(const p of[1,2,3]){polyline(g,[0,3],[Math.log10(A1),Math.log10(A1)-3*p],'#cbd5e1',1.1,[5,5],.5);{const xl=Math.min(2.25,(Math.log10(A1)+8.3)/p);label(g,`1/n${p===1?'':p===2?'²':'³'}`,g.X(xl)-4,g.Y(Math.log10(A1)-p*xl)-4,'#cbd5e1cc','right')}}
   for(let n=1;n<=NMAX;n++){const A=Math.hypot(cf.a[n],cf.b[n]);if(A<1e-9)continue;g.ctx.fillStyle=n<=N?C.gold:'#fbbf2455';g.ctx.beginPath();g.ctx.arc(g.X(Math.log10(n)),g.Y(Math.log10(A)),n<=N?2.6:1.8,0,7);g.ctx.fill()}
   if(N>=1){g.ctx.strokeStyle=C.pink;g.ctx.beginPath();g.ctx.moveTo(g.X(Math.log10(N)),g.p.t);g.ctx.lineTo(g.X(Math.log10(N)),g.p.t+g.ph);g.ctx.stroke()}g.unclip();
-  const Ns=[],Es=[];for(let n=1;n<=NMAX;n++){const e=FC.l2err(cf,S.total,n);if(e>1e-7){Ns.push(Math.log10(n));Es.push(Math.log10(e))}}
+  const Ns=[],Es=[];for(let n=1;n<=NMAX;n++){const e=FC.l2err(cf,S.total,n,o.fej);if(e>1e-7){Ns.push(Math.log10(n));Es.push(Math.log10(e))}}
   const h=frame($('f-l2'),{x:[0,Math.log10(NMAX)],y:[-7,0.2],xl:'log₁₀ N',yl:'log₁₀ 误差',xticks:[[0,'1'],[1,'10'],[2,'100'],[Math.log10(400),'400']]});h.clip();polyline(h,Ns,Es,C.cyan,2.4);if(N>=1&&l2>1e-7){h.ctx.fillStyle=C.pink;h.ctx.beginPath();h.ctx.arc(h.X(Math.log10(N)),h.Y(Math.log10(l2)),5,0,7);h.ctx.fill()}h.unclip();
-  const sl=S.slope;let cls;if(!isFinite(sl)||sl<-5)cls='极快（指数级）：延拓光滑';else if(sl>-1.5)cls='≈ 1/n：延拓有跳跃';else if(sl>-2.5)cls='≈ 1/n²：连续但有尖角';else cls='≈ 1/n³ 或更快：一阶导数也连续';
-  $('f-r-slope').textContent=isFinite(sl)?sl.toFixed(2):'—（系数已低于舍入误差）';$('f-r-class').textContent=cls;$('f-r-norm').textContent=fmt(S.total,5);$('f-r-frac').textContent=(100*(1-l2*l2)).toFixed(N>=50?5:3)+'%';
-  $('f-status2').innerHTML=`<b>读图：</b>金色点是系数振幅，与灰色参考线比较斜率。当前拟合斜率 ${isFinite(sl)?sl.toFixed(2):'—'}，即${cls}。右图由 Parseval 恒等式算出：相对 L² 误差 = √(尾部系数平方和 / 总能量)。${sl>-1.5?'系数 ~1/n 时 L² 误差约按 N<sup>−1/2</sup> 下降——很慢。':sl>-2.5?'系数 ~1/n² 时 L² 误差约按 N<sup>−3/2</sup> 下降。':'系数衰减很快，L² 误差迅速跌到 10⁻⁷ 以下（右图曲线截止处）。'}`}
+  const sl = S.slope;
+  let decay = '拟合点不足';
+  if (Number.isFinite(sl)) {
+    if (sl > -1.5) decay = '接近 n⁻¹ 或更慢';
+    else if (sl > -2.5) decay = '接近 n⁻²';
+    else decay = '接近 n⁻³ 或更快';
+  }
+  $('f-r-slope').textContent = Number.isFinite(sl) ? sl.toFixed(2) : '—';
+  $('f-r-class').textContent = decay;
+  $('f-r-norm').textContent = fmt(S.total, 5);
+  $('f-r-frac').textContent = l2 === null ? '—' : (100 * (1 - l2 * l2)).toFixed(N >= 50 ? 5 : 3) + '%';
+  $('f-status2').textContent = o.fej
+    ? '右图包含两个误差来源。N 以上的模态被截去，1 至 N 的模态仍有 n/(N+1) 的振幅差。'
+    : '部分和的相对 L² 误差由 N 以上模态的能量决定。系数按 n⁻¹ 或 n⁻² 衰减时，典型误差阶为 N⁻¹ᐟ² 或 N⁻³ᐟ²。';
+}
 ['f-pre','f-type'].forEach(id=>$(id).addEventListener('input',recompute));['f-N','f-sum'].forEach(id=>$(id).addEventListener('input',draw));
 $('f-harm').addEventListener('click',()=>{S.harm=!S.harm;$('f-harm').setAttribute('aria-pressed',S.harm);$('f-harmleg').hidden=!S.harm;draw()});
 $('f-play').addEventListener('click',()=>{S.playing=!S.playing;$('f-play').textContent=S.playing?'❚❚ 暂停':'▶ 逐项增加';if(S.playing&&+$('f-N').value>=60)$('f-N').value=0;if(S.playing)tick()});

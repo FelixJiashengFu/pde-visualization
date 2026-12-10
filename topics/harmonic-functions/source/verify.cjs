@@ -1,11 +1,10 @@
 // 运行：node topics/harmonic-functions/source/verify.cjs
 // CI 入口：运行 tests/math.cjs 的 12 项数学检查（Poisson 核、平均值性质、Green 恒等式与能量），
 // 再核对单文件页面的离线性与目录登记。
-// tests/browser.cjs 需要 Playwright 和浏览器，CI 不运行；结果保存在 tests/browser-results.json，见 source/README.md。
+// 专题浏览器检查见 tests/browser.cjs，整个网站的浏览器检查见 scripts/test-browser.mjs。
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
 
 const topicDir = path.join(__dirname, '..');
 let passed = 0, total = 0;
@@ -16,13 +15,10 @@ function check(name, fn) {
 }
 
 /* ---------- 12 项数学检查（tests/math.cjs，任一失败即抛错退出） ---------- */
-const run = spawnSync(process.execPath, [path.join(__dirname, 'tests', 'math.cjs')], { encoding: 'utf8' });
-process.stderr.write(run.stderr || '');
-const results = JSON.parse(fs.readFileSync(path.join(__dirname, 'tests', 'math-results.json'), 'utf8'));
-for (const r of results.results) check(r.name, () => assert.equal(run.status, 0, 'tests/math.cjs 退出码 ' + run.status));
+const results = require('./tests/math.cjs');
+for (const r of results) check(r.name, () => assert.equal(r.status, 'passed'));
 check('tests/math.cjs 正常结束且 12 项全部通过', () => {
-  assert.equal(run.status, 0, '退出码 ' + run.status);
-  assert(/Mathematical checks: 12\/12 passed\./.test(run.stdout || ''), (run.stdout || '').trim());
+  assert.equal(results.length, 12);
 });
 
 /* ---------- 单文件页面 ---------- */

@@ -2,7 +2,7 @@
 
 **分类：**椭圆型 · 势场与平衡。以 Strauss《Partial Differential Equations: An Introduction》第 2 版 6.1“Laplace's Equation”和 6.2“Rectangles and Cubes”为线索，独立选取两种有限模态的 Dirichlet 边值问题。可调边长的三维区域是长方体；当 `a=b=c` 时为立方体。
 
-- [打开单文件交互页](index.html)；首次打开需联网加载 Three.js 0.160.0 和 MathJax 3。二维热图、文字和参数公式在三维库不可用时仍保留，但公式排版需要 MathJax。
+- [打开单文件交互页](index.html)。公式使用原生 MathML，三维使用内嵌 Three.js 0.160.0 和 OrbitControls。现代浏览器可离线打开，WebGL 不可用时仍可操作二维热图。
 - [验证脚本和预览图生成方法](source/README.md)。
 - [返回 PDE 专题目录](../../index.html)。
 
@@ -38,4 +38,4 @@ A₁=1, A₃=q.
 
 本专题只展示含第 1、第 3 模态的特定边值问题。一般边界数据需要完整傅里叶级数或其他方法；角点不相容时要另外讨论连续性与级数收敛。最大值原理要求有界连通区域及内部调和、闭包连续的解。
 
-页面曾通过本地脚本和数值检查。自动化浏览器的本地 `file://` 访问受安全策略限制，因此本次仓库集成未声称完成浏览器目视验收。
+[几何效应练习](index.html#practice)比较顶部与内部的模态衰减、矩形高宽与三维切片。修改正文与图形时，从 `source/lesson.html` 重新生成交付页。

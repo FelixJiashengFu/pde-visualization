@@ -4,7 +4,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
 
 const topicDir = path.join(__dirname, '..');
 let passed = 0, total = 0;
@@ -14,14 +13,10 @@ function check(name, fn) {
   catch (e) { console.error('✗', name, '-', e.message); }
 }
 
-/* ---------- 18 项数值检查（tests/check.js，结果同时写入 tests/report.json） ---------- */
-const run = spawnSync(process.execPath, [path.join(__dirname, 'tests', 'check.js')], { cwd: __dirname, encoding: 'utf8' });
-process.stdout.write(run.stdout || '');
-process.stderr.write(run.stderr || '');
-const report = JSON.parse(fs.readFileSync(path.join(__dirname, 'tests', 'report.json'), 'utf8'));
+/* ---------- 18 项数值检查（从内存中的本次运行读取结果） ---------- */
+const report = require('./tests/check.js');
 for (const r of report) check(r.check + '（' + r.detail + '）', () => assert(r.pass, '未通过'));
-check('tests/check.js 正常结束且共 18 项', () => {
-  assert.equal(run.status, 0, '退出码 ' + run.status);
+check('tests/check.js 共 18 项', () => {
   assert.equal(report.length, 18, '检查项数 ' + report.length);
 });
 

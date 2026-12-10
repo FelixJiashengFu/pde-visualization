@@ -354,8 +354,13 @@ A.defWidget('fdtd', function (root) {
     ro.set('Rt', meas.R_th.toFixed(4));
     ro.set('T', meas.t_amp.toFixed(4), 'sv');
     ro.set('Tt', meas.t_amp_th.toFixed(4));
-    var er = Math.abs(meas.R_num - meas.R_th) / meas.R_th;
-    ro.set('er', (er * 100).toFixed(2) + ' %', er < 0.05 ? 'ok' : 'bad');
+    var absoluteError = Math.abs(meas.R_num - meas.R_th);
+    if (meas.R_th === 0) {
+      ro.set('er', absoluteError.toExponential(2) + '（绝对）', 'ok');
+    } else {
+      var relativeError = absoluteError / meas.R_th;
+      ro.set('er', (relativeError * 100).toFixed(2) + ' %（相对）', relativeError < 0.05 ? 'ok' : 'bad');
+    }
     ro.set('st', 'S = ' + cfl.toFixed(2) + ' \u2264 1\uff0c\u7a33\u5b9a', 'ok');
   }
   ct.slider({ label: '\u4ecb\u8d28\u677f $\u03b5_r$', min: 1, max: 12, step: 0.1, value: 4,
@@ -368,11 +373,11 @@ A.defWidget('fdtd', function (root) {
   ct.seg({ label: '', options: [{ label: '\u5355\u6b21', value: 0 }, { label: '\u8fde\u7eed\u53d1\u5c04', value: 1 }], value: 1, onchange: function (v) { auto = !!v; if (auto) running = true; } });
   ct.note('\u7f51\u683c ' + N + ' \u00b7 \u76d1\u6d4b\u70b9 x=0.30 \u4e0e x=0.90');
 
-  ro.add('R', '\u53cd\u5c04\u632f\u5e45\u6bd4 $|r|$\uff08\u6570\u503c\uff09', 'hi');
-  ro.add('Rt', '\u98de\u5f53\u5f0f $|n_1-n_2|/(n_1+n_2)$', '');
+  ro.add('R', '反射功率比 $R=|r|^2$（数值）', 'hi');
+  ro.add('Rt', '菲涅耳公式 $R=[(n_1-n_2)/(n_1+n_2)]^2$', '');
   ro.add('T', '\u900f\u5c04\u632f\u5e45\u6bd4\uff08\u6570\u503c\uff09', 'sv');
   ro.add('Tt', '$4n_1n_2/(n_1+n_2)^2$', '');
-  ro.add('er', '\u76f8\u5bf9\u8bef\u5dee', 'ok');
+  ro.add('er', '反射功率比误差', 'ok');
   ro.add('st', '\u7a33\u5b9a\u6027', 'ok');
 
   A.onReady(function () {

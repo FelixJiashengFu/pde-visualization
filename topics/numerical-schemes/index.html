@@ -38,7 +38,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     </div>
   </div>
   <nav class="nav" aria-label="页内导航">
-    <a href="#problem">方程与判据</a><a href="#exp1">实验一 · 放大因子</a><a href="#exp2">实验二 · 数值解</a><a href="#exp3">实验三 · 相速度</a><a href="#exp4">实验四 · 收敛</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="../../index.html">← 专题目录</a>
+    <a href="#problem">方程与判据</a><a href="#exp1">实验一 · 放大因子</a><a href="#exp2">实验二 · 数值解</a><a href="#exp3">实验三 · 相速度</a><a href="#exp4">实验四 · 收敛</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">限制</a><a href="#practice">实验指南</a><a href="../../index.html">← 专题目录</a>
   </nav>
 </header>
 <main class="wrap">
@@ -59,15 +59,15 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <h3>von Neumann 判据：把锯齿波代入格式</h3>
       <div class="eq"><i>u</i><sub>j</sub><sup>n</sup> = <i>G</i><sup>n</sup> e<sup>i <i>j</i> θ</sup>,&nbsp;&nbsp; θ = <i>k</i>Δ<i>x</i> ∈ [−π, π]</div>
       <p class="symbol-note"><b>怎么读：</b>网格第 <i>j</i> 点、第 <i>n</i> 步的扰动是一个离散波；每走一步，整个波被乘上同一个复数 <i>G</i>(θ)。θ = 0 是常数模态，θ = π 是相邻格点正负交替的最高频锯齿。</p>
-      <div class="eq">稳定 ⇔ |<i>G</i>(θ)| ≤ 1 对所有 θ</div>
+      <div class="eq">本页单步格式的 ℓ² 稳定 ⇔ |<i>G</i>(θ)| ≤ 1 对所有 θ</div>
       <p class="symbol-note"><b>为什么是必要条件：</b>若某个 θ 的 |<i>G</i>| &gt; 1，该分量每步放大一次，<i>n</i> 步后是 |<i>G</i>|<sup>n</sup>，指数增长最终淹没真解。|<i>G</i>| 管振幅，arg <i>G</i> 管相位——稳定只说明不炸，不保证波形正确。</p>
-      <div class="conclusion"><strong>本页主线：</strong>同一个 |<i>G</i>| = 1 边界，热方程给出 <i>r</i> ≤ ½，对流迎风给出 <i>C</i> ≤ 1，波动显式给出 ν ≤ 1；中心差分则整条 |<i>G</i>| 曲线都在 1 上方。</div>
+      <div class="conclusion"><strong>本页主线：</strong>同一个 |<i>G</i>| = 1 边界，热方程给出 <i>r</i> ≤ ½，对流迎风给出 <i>C</i> ≤ 1，波动显式给出 ν ≤ 1；对流的显式中心差分在 0&lt;θ&lt;π 内始终放大。</div>
     </div>
   </div>
   <div class="grid3" style="margin-top:16px">
     <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（热 · FTCS）：</strong><i>G</i> = 1 − 4<i>r</i> sin<sup>2</sup>(θ/2)。|<i>G</i>| ≤ 1 ⇔ <i>r</i> = <i>k</i>Δ<i>t</i>/Δ<i>x</i><sup>2</sup> ≤ ½；推过 ½ 后 θ = π 的模态变成 1 − 4<i>r</i> &lt; −1，每步放大并变号。</div></div>
     <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（对流）：</strong>迎风 |<i>G</i>|<sup>2</sup> = 1 − 4<i>C</i>(1−<i>C</i>)sin<sup>2</sup>(θ/2)，稳定 ⇔ 0 ≤ <i>C</i> ≤ 1；中心差分 |<i>G</i>|<sup>2</sup> = 1 + <i>C</i><sup>2</sup>sin<sup>2</sup>θ &gt; 1（0 &lt; θ &lt; π），无条件不稳定；Lax–Wendroff 稳定但 arg <i>G</i> 有误差。</div></div>
-    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（波动 · 显式）：</strong>|<i>G</i>| = 1 ⇔ ν ≤ 1。ν = 1 时相位 φ = νθ，网格点上精确（特征线格式）；ν &lt; 1 时短波变慢，波形拖出振荡尾巴。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（波动 · 显式）：</strong>两个特征根的模都等于 1 当且仅当 ν ≤ 1。ν = 1 时 Nyquist 模态为重根 −1，任意起步若激发广义模态可产生 n(−1)<sup>n</sup>；本页的零初速度起步压掉此项，网格值与达朗贝尔解一致。</div></div>
   </div>
 </section>
 
@@ -149,7 +149,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
         <div class="legend" id="n2-legend"></div>
       </div>
       <div class="viz-card card">
-        <div class="viz-title"><h3>max |u| 随时间（对数纵轴）</h3><span>虚线 = |<i>G</i>|<sub>max</sub><sup>n</sup>·max|u₀| 上界</span></div>
+        <div class="viz-title"><h3>max |u| 随时间（对数纵轴）</h3><span>虚线 = |<i>G</i>|<sub>max</sub><sup>n</sup> ‖u₀‖₂ 上界</span></div>
         <canvas id="n2-hist" class="plot" role="img" aria-label="数值解最大模随时间的对数曲线与理论上界"></canvas>
         <div class="legend" id="n2-hist-legend"></div>
       </div>
@@ -220,13 +220,70 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     </table></div>
     <div class="readout">
       <div class="metric"><span class="metric-label">算例</span><strong id="n4-r-case">—</strong></div>
-      <div class="metric"><span class="metric-label">拟合阶数 <i>p</i>（最后三段）</span><strong id="n4-r-order">—</strong></div>
+      <div class="metric"><span class="metric-label">拟合阶数 <i>p</i>（最后三点）</span><strong id="n4-r-order">—</strong></div>
       <div class="metric"><span class="metric-label">最细网格误差</span><strong id="n4-r-err">—</strong></div>
       <div class="metric"><span class="metric-label">Δ<i>x</i> 减半时误差比</span><strong id="n4-r-ratio">—</strong></div>
     </div>
     <div class="status" id="n4-status" aria-live="polite">正在计算……</div>
   </div>
 </section>
+
+<section id="derivation">
+  <h2>从差分格式得到放大因子</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>热方程：扩散对高频的作用</h3>
+      <p>在网格上，二阶差分 u<sub>j+1</sub>−2u<sub>j</sub>+u<sub>j−1</sub> 作用于 e<sup>ijθ</sup> 时乘上 −4sin²(θ/2)。FTCS 把扩散全部放在旧时间层，得到 G=1−4r sin²(θ/2)。Crank–Nicolson 在新旧两层各取一半，得到 (1+2r sin²(θ/2))G=1−2r sin²(θ/2)。当 r 很大时，CN 的高频模态可能交替变号且消散缓慢。</p>
+    </div>
+    <div class="card">
+      <h3>对流：耗散和相位分别看</h3>
+      <p>c&gt;0 时，迎风差分给出 G=1−C(1−e<sup>−iθ</sup>)。前向 Euler 时间差分配中心空间差分给出 G=1−iC sin θ。Lax–Wendroff 再加上二阶项 C²(cos θ−1)，由此得到实验一的三条曲线。对比精确平移的因子 e<sup>−iCθ</sup>，模长偏差表示振幅变化，相角偏差表示相位变化。</p>
+    </div>
+    <div class="card">
+      <h3>波动：从二次方程得到数值相速</h3>
+      <p>三层中心格式给出 G²−2AG+1=0，其中 A=1−2ν² sin²(θ/2)。在 |A|≤1 时，G=e<sup>±iφ</sup>，并有 φ=2arcsin(ν sin(θ/2))。波数 θ=kΔx，故相速度之比为 φ/(νθ)。本页的零初速度起步使首步因子为 A，从而在 ν=1 时保留这两个精确离散传播分量。</p>
+    </div>
+    <div class="card">
+      <h3>从模态估计到整条曲线</h3>
+      <p>周期网格的离散傅里叶模态正交，零端点的热差分则用离散正弦模态。单步格式中每个模态最多增长 ρ<sup>n</sup>，其中 ρ=max<sub>θ</sub>|G|。波动的零初速度起步给出模态因子 T<sub>n</sub>(A)，也有 |T<sub>n</sub>(A)|≤ρ<sup>n</sup>。于是 max<sub>j</sub>|u<sub>j</sub><sup>n</sup>|≤ρ<sup>n</sup> ‖u<sup>0</sup>‖₂，得到实验二的上界曲线。</p>
+    </div>
+  </div>
+</section>
+<section id="symbols">
+  <h2>符号与网格</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>量</th><th>含义</th><th>本页用法</th></tr></thead>
+    <tbody>
+      <tr><td>Δx、Δt、θ</td><td>空间步长、时间步长、离散波数</td><td>Δx=1/N；θ=kΔx，最大独立波数为 π。</td></tr>
+      <tr><td>C、r、ν</td><td>对流 Courant 数、扩散数、波动 Courant 数</td><td>C=cΔt/Δx、r=kΔt/Δx²、ν=cΔt/Δx；这里热扩散系数 k=1。</td></tr>
+      <tr><td>G、ρ</td><td>模态放大因子、最大模长</td><td>|G| 为该模态的幅度因子；ρ 是对所有 θ 取最大值。</td></tr>
+      <tr><td>‖u‖₂、‖u‖∞</td><td>离散欧氏范数、最大模</td><td>‖u‖₂=√Σ|u<sub>j</sub>|²，‖u‖∞=max<sub>j</sub>|u<sub>j</sub>|；实验二实测为最大模。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="limits">
+  <h2>适用范围</h2>
+  <div class="card">
+    <ul>
+      <li>这里的傅里叶分析采用线性常系数格式。周期、全直线以及对称零端点差分可以直接使用相应的正交模态；一般边界处理需要额外检查。</li>
+      <li>阶数由光滑算例的网格序列估计。对流固定 C 使 Δt∝Δx；扩散固定 r 使 Δt∝Δx²。带跳跃的初值可出现显著局部误差。</li>
+      <li>相位在 G=0 时没有定义。相速度只说明单一模态的传播；波包移动还取决于频率随波数的变化率。</li>
+    </ul>
+  </div>
+</section>
+<section id="practice">
+  <h2>实验指南与资料</h2>
+  <div class="card">
+    <ol>
+      <li>在实验一选择热 FTCS，比较 r=0.49 和 0.51 在 θ 接近 π 时的 |G|；再用同一参数去实验二观察数值解，在播放前先预测哪个模式会增长。</li>
+      <li>实验二固定 C=0.8，分别运行迎风与 Lax–Wendroff 的方波。比较迎风的跳跃抹平与 Lax–Wendroff 的振荡，再换成平滑周期脉冲。</li>
+      <li>实验四比较热 FTCS 与 CN。它们都观测到接近二阶，固定 r 推出 Δt∝Δx²。用表中相邻误差自行计算 p=log₂(E<sub>N</sub>/E<sub>2N</sub>)。</li>
+    </ol>
+    <p><a href="https://faculty.washington.edu/rjl/fdmbook/">LeVeque，Finite Difference Methods for Ordinary and Partial Differential Equations（2007）</a> · <a href="https://doi.org/10.1147/rd.112.0215">Courant、Friedrichs 和 Lewy，On the Partial Difference Equations of Mathematical Physics（英译 1967）</a></p>
+  </div>
+</section>
+</main>
+<footer class="wrap footer"><p>PDE Visualization · 数值稳定性与色散专题。<a href="source/README.md">验证脚本说明</a> · <a href="../../index.html">专题目录</a></p></footer>
 
 <script id="core">
 /* NumericalCore：纯数学内核（无 DOM）。source/verify.cjs 直接抽取本段做独立数学检查 */
@@ -339,8 +396,8 @@ const NumericalCore=(()=>{
     heatTri:x=>1-Math.abs(2*x-1),
     heatSin:x=>Math.sin(PI*x),
     advStep:x=>(x>0.1&&x<0.35)?1:0,
-    advSmooth:x=>{const d=Math.min(mod1(x-0.35),1-mod1(x-0.35));return Math.exp(-((d/0.16)**2))},
-    waveGauss:x=>Math.exp(-(((x-0.5)/0.07)**2))
+    advSmooth:x=>Math.exp(-((Math.sin(PI*(x-0.35))/(PI*0.16))**2)),
+    waveGauss:x=>Math.exp(-((Math.sin(PI*(x-0.5))/(PI*0.07))**2))
   };
 
   /* ---------- 解析解 ---------- */
@@ -787,7 +844,9 @@ function e2Draw(){
   const hist=E2.hist,T=E2_T[fam].end;
   const vals=hist.map(function(h){return h.m}).filter(function(v){return isFinite(v)&&v>0});
   let vmin=vals.length?Math.min.apply(null,vals):1e-3;
-  let vmax=1;
+  const initial=NC.initialState(fam,E2.N,E2.ic[fam]).u;
+  const initialNorm=Math.sqrt(initial.reduce((sum,value)=>sum+value*value,0));
+  let vmax=Math.max(1,initialNorm);
   for(const v of vals)if(v>vmax)vmax=v;
   let ylo=Math.floor(Math.log10(Math.max(vmin,1e-6))),yhi=Math.ceil(Math.log10(Math.max(vmax,1)));
   if(ylo===yhi){ylo-=1;yhi+=1}
@@ -797,20 +856,22 @@ function e2Draw(){
   const xs=[],ls=[];
   for(const h of hist){if(!isFinite(h.m)||h.m<=0)continue;xs.push(h.t);ls.push(clamp(Math.log10(h.m),ylo,yhi))}
   const g=frame($('n2-hist'),{x:[0,T],y:[ylo,yhi],xl:'t',yl:'log₁₀ max|u|',yticks:yt});
-  const gmax=NC.maxGrowth(E2.scheme,p,401);
-  const u0m=maxAbs(NC.initialState(fam,E2.N,E2.ic[fam]).u);
+  // For these symbols the continuous maximum is at 0, π/2 or π.
+  const gmax=Math.max(...[0,PI/2,PI].map(theta=>NC.growthOf(E2.scheme,p,theta)));
   const envX=[],envY=[];
+  const initialLog=Math.log10(initialNorm),stepLog=Math.log10(gmax);
   for(let i=0;i<=120;i++){
-    const t=T*i/120,n=t/E2.dt;
-    const val=u0m*Math.pow(gmax,n);
-    envX.push(t);envY.push(isFinite(val)&&val>0?clamp(Math.log10(val),ylo,yhi):yhi);
+    const t=T*i/120;
+    envX.push(t);envY.push(initialLog+t/E2.dt*stepLog);
   }
+  g.clip();
   polyline(g,envX,envY,'#cbd5e1',1.6,[5,5],0.6);
+  g.unclip();
   polyline(g,xs,ls,COL.pink,2.4,null,1);
   if(E2.t<=T)dot(g,E2.t,clamp(Math.log10(Math.max(maxAbs(st.u),1e-12)),ylo,yhi),COL.pink,5);
   setLegend('n2-hist-legend',[
     {color:COL.pink,label:'实测 max|u|'},
-    {color:'#cbd5e1',label:'上界 |G|max<sup>n</sup>·max|u₀|',dash:true}]);
+    {color:'#cbd5e1',label:'上界 |G|max<sup>n</sup> ‖u₀‖₂',dash:true}]);
 
   /* 读数与状态 */
   const mx=maxAbs(st.u);
@@ -827,7 +888,7 @@ function e2Draw(){
   const stEl=$('n2-status');
   const bad=!(gmax<=1+1e-9);
   stEl.className=bad?'status warn':'status';
-  let head='<b>读图：</b>金线是数值解（圆点为网格值），青色虚线是精确解，灰色点线是初值。右图纵轴是 log₁₀ max|u|，粉色虚线是 |G|max<sup>n</sup>·max|u₀| 的上界。<br>';
+  let head='<b>读图：</b>金线是数值解（圆点为网格值），青色虚线是精确解，灰色点线是初值。右图纵轴是 log₁₀ max|u|，白色虚线是 |G|max<sup>n</sup> ‖u₀‖₂ 上界。这里 ‖u₀‖₂ = √Σ|u₀,j|²，逐点最大模不会超过这个欧氏范数界。<br>';
   let body='';
   if(fam==='advection'){
     if(E2.scheme==='upwind'){
@@ -848,7 +909,7 @@ function e2Draw(){
         ?'<b>FTCS，r = '+fmt(p,2)+' ≤ ½：稳定。</b>'+ (E2.ic[fam]==='tri'?'三角初值的高频分量被快速抹平，剖面逐渐变成低阶正弦形。':'单模态 sin πx 按 e^(−π²t) 衰减。') +' 当前 max|u| = '+fmt(mx,4)+'。'
         :'<b>FTCS，r = '+fmt(p,2)+' &gt; ½：不稳定。</b>θ = π 的锯齿模态每步乘 1−4r = '+fmt(1-4*p,3)+'，模为 '+fmt(4*p-1,3)+'；它很快压过真解。';
     }else{
-      body='<b>Crank–Nicolson，r = '+fmt(p,2)+'：无条件稳定。</b>相位与模都优于 FTCS 的高频端，但尖锐初值的振荡衰减较慢。当前 max|u| = '+fmt(mx,4)+'。';
+      body='<b>Crank–Nicolson，r = '+fmt(p,2)+'：无条件稳定。</b>r 较大时，高频放大因子接近 −1，交替变号且衰减缓慢。把时间步调大仍可能出现可见振荡。当前 max|u| = '+fmt(mx,4)+'。';
     }
   }else{
     if(p<=1)body='<b>波动显式，ν = '+fmt(p,2)+' ≤ 1：稳定。</b>两个脉冲以 ±c 分开；ν &lt; 1 时短波变慢，脉冲后面拖出振荡尾巴（数值色散）。ν = 1 时网格点上与精确解重合。';
@@ -1068,7 +1129,7 @@ function e4Compute(){
   const stEl=$('n4-status');
   stEl.className='status';
   let body;
-  if(p>1.85&&p<2.2)body='<b>二阶收敛：</b>Δx 减半，误差降为约 1/'+fmt(ratio,1)+'。这来自空间与时间都二阶的截断误差；图上四个点几乎落在斜率 2 的参考线附近。';
+  if(p>1.85&&p<2.2)body='<b>二阶收敛：</b>Δx 减半，误差降为约 1/'+fmt(ratio,1)+'。'+(E4.case==='heat-ftcs'?'FTCS 时间一阶、空间二阶。固定 r 时 Δt 随 Δx² 缩小，两项误差同阶。':E4.case==='heat-cn'?'固定 r 时 Δt∝Δx²，CN 的 O(Δt²) 时间误差比 O(Δx²) 空间误差衰减更快。':'Lax–Wendroff 在这个光滑算例里以 Δt∝Δx 加密，两项误差均为二阶。')+'';
   else if(p>0.75&&p<1.2)body='<b>一阶收敛：</b>Δx 减半，误差只降为约 1/'+fmt(ratio,1)+'。迎风格式的一阶数值扩散是误差主项——它在实验二中把方波抹成斜坡。';
   else body='<b>观测阶数 p = '+fmt(p,2)+'。</b>它由最后三个网格点拟合；粗网格可能还没进入渐近区，或者误差已接近舍入/时间推进的极限。';
   stEl.innerHTML='<b>读图：</b>横轴是 log₁₀ Δx（刻度写成对应的 N），纵轴是 log₁₀ L∞ 误差；粉色点为四个网格的误差，紫虚线是按最后三点拟合的斜率，灰虚线是斜率 1 与 2 的参考。<br>'+body;

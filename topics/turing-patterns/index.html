@@ -43,7 +43,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     </div>
   </div>
   <nav class="nav" aria-label="页内导航">
-    <a href="#problem">方程与条件</a><a href="#criterion">判据与色散</a><a href="#pattern">二维斑图</a><a href="#wave">一维斑图</a><a href="#notes">推导与限制</a><a href="../../index.html">← 专题目录</a>
+    <a href="#problem">方程与条件</a><a href="#criterion">判据与色散</a><a href="#pattern">二维斑图</a><a href="#wave">一维斑图</a><a href="#notes">推导与限制</a><a href="#practice">实验指南</a><a href="../../index.html">← 专题目录</a>
   </nav>
 </header>
 <main class="wrap">
@@ -57,7 +57,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <div class="eq">u<sub>t</sub> = D<sub>u</sub>Δu − u v² + F(1−u)</div>
       <div class="eq">v<sub>t</sub> = D<sub>v</sub>Δv + u v² − (F+k) v</div>
       <p class="symbol-note"><b>怎么读：</b>"u 的变化 = 扩散 + 反应。反应项里，u 被 v² 吃掉（−uv²），同时按 F(1−u) 的速率补进来；v 靠同一个反应 u v² 产生，又按 (F+k)v 流失。"<b>u、v</b> 是两个物种的浓度，<b>F</b> 是喂料速率，<b>k</b> 是 v 的额外流失率，<b>D<sub>u</sub>、D<sub>v</sub></b> 是各自的扩散系数。</p>
-      <p class="symbol-note">本页取 <b>Δx = 1、Δt = 1、周期边界</b>，D<sub>u</sub>=0.16 固定，D<sub>v</sub> 在 0.02–0.12 之间调。<b>注意：这里 v 扩散得比 u 慢</b>——恰好与教科书图灵判据要求的"抑制剂扩散更快"相反，这个差别在文末"限制"里专门解释。</p>
+      <p class="symbol-note">本页取 <b>Δx = 1、Δt = 1、周期边界</b>，D<sub>u</sub>=0.16 固定，D<sub>v</sub> 在 0.02–0.12 之间调。这里 v 扩散得比 u 慢。是否存在线性失稳取决于所选均匀态的雅可比矩阵和两种扩散系数。</p>
     </div>
     <div class="card">
       <h3>Schnakenberg：可以手算的两物种模型</h3>
@@ -77,9 +77,9 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     </div>
     <div class="card">
       <h3>三条可以直接拿来用的结论</h3>
-      <div class="conclusion" style="margin-top:0"><strong>结论 1（没有扩散时稳定）：</strong>tr J &lt; 0 且 det J &gt; 0 时，两个特征值的实部都为负，均匀态稳定。再加一点扩散只会让它更稳定——所以失稳必须由"两个物种扩散得不一样快"造成。</div>
-      <div class="conclusion"><strong>结论 2（阈值）：</strong>令 d = D<sub>v</sub>/D<sub>u</sub>。存在图灵失稳当且仅当 D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub> &gt; 0 且 (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)² &gt; 4D<sub>u</sub>D<sub>v</sub>det J；固定 D<sub>u</sub>=1 时，d 的临界值是二次方程 f<sub>u</sub>²d² + (2f<sub>u</sub>g<sub>v</sub>−4det J)d + g<sub>v</sub>² = 0 的较大根。</div>
-      <div class="conclusion"><strong>结论 3（波长）：</strong>增长率最大的波数 k<sub>max</sub> 给出斑纹间距 λ = 2π/k<sub>max</sub>。线性理论只预测"哪个波长先长起来"，最终长成斑点还是条纹，由非线性项决定。</div>
+      <div class="conclusion" style="margin-top:0"><strong>结论 1（没有扩散时稳定）：</strong>tr J &lt; 0 且 det J &gt; 0 时，两个特征值的实部都为负，均匀态稳定。若两物种扩散系数相等，加入扩散会把每个非零波数的两个特征值同时向左移。扩散系数不同时，则须检查色散关系。</div>
+      <div class="conclusion"><strong>结论 2（阈值）：</strong>令 d = D<sub>v</sub>/D<sub>u</sub>。在 tr J &lt; 0、det J &gt; 0 且考察连续波数的前提下，存在图灵失稳当且仅当 D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub> &gt; 0 且 (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)² &gt; 4D<sub>u</sub>D<sub>v</sub>det J；固定 D<sub>u</sub>=1 时，d 的临界值是二次方程 f<sub>u</sub>²d² + (2f<sub>u</sub>g<sub>v</sub>−4det J)d + g<sub>v</sub>² = 0 的较大根。</div>
+      <div class="conclusion"><strong>结论 3（波长）：</strong>增长率最大的波数 k<sub>max</sub> 给出早期的优先生长波长 λ = 2π/k<sub>max</sub>。有限周期域只有离散波数，须有允许模态落入失稳窗口。线性理论只预测"哪个波长先长起来"，最终长成斑点还是条纹，由非线性项决定。</div>
     </div>
   </div>
 </section>
@@ -93,7 +93,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
       <div class="control range"><label for="dsp-a">Schnakenberg 参数 a <output id="dsp-a-o">0.10</output></label><input id="dsp-a" type="range" min="0.05" max="0.4" step="0.01" value="0.1"></div>
       <div class="control range"><label for="dsp-b">Schnakenberg 参数 b <output id="dsp-b-o">0.90</output></label><input id="dsp-b" type="range" min="0.4" max="1.6" step="0.02" value="0.9"></div>
       <div class="btns"><button class="ghost" id="dsp-reset">回到默认</button></div>
-      <p class="hint">D<sub>u</sub> 固定为 1。d 从 1 往右拖：先看到曲线整条在零线以下（稳定），越过某个临界值后中间鼓起一段 <b>σ&gt;0</b> 的窗口。把 b 拖到小于 a，f<sub>u</sub> 变负，窗口会再次消失。</p>
+      <p class="hint">D<sub>u</sub> 固定为 1。d 从 1 往右拖：先看到曲线整条在零线以下（稳定），越过某个临界值后中间鼓起一段 <b>σ&gt;0</b> 的窗口。试把 a 调到 0.40、b 调到 0.40，此时 f<sub>u</sub>=0，扩散引起的失稳窗口消失。若 σ(0) 已非负，均匀态自身已失稳，应先检查 tr J。</p>
     </div>
     <div class="viz-card card">
       <div class="viz-title"><h3>增长率 σ 随 k² 的变化</h3><span>横轴 k²（波数平方），纵轴增长率 σ</span></div>
@@ -205,7 +205,7 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
   <div class="steps">
     <div class="card step"><span class="step-num">1</span><h3>反应 + 扩散</h3><p>两个模型都写成 u<sub>t</sub>=f(u,v)+D<sub>u</sub>Δu、v<sub>t</sub>=g(u,v)+D<sub>v</sub>Δv。反应项决定局部的产生与消耗，扩散项在空间上搬运。Gray–Scott 的 f=−uv²+F(1−u)、g=uv²−(F+k)v；Schnakenberg 的 f=a−u+u²v、g=b−u²v。</p></div>
     <div class="card step"><span class="step-num">2</span><h3>先找均匀态</h3><p>令 f=g=0 解出 (u<sub>0</sub>,v<sub>0</sub>)。Schnakenberg 有闭式 u<sub>0</sub>=a+b、v<sub>0</sub>=b/(a+b)²；Gray–Scott 的平凡态是 (1,0)，非平凡态只在 (F+k)²≤F/4 的窄带上存在。</p></div>
-    <div class="card step"><span class="step-num">3</span><h3>无扩散：只看 J</h3><p>把 f、g 在 (u<sub>0</sub>,v<sub>0</sub>) 处线性化得 J。特征值 λ<sub>±</sub>=½(tr J ± √(tr²−4det J))。tr J &lt; 0、det J &gt; 0 时两特征值实部都为负，均匀态稳定；这时扩散只会把扰动抹得更快。</p></div>
+    <div class="card step"><span class="step-num">3</span><h3>无扩散：只看 J</h3><p>把 f、g 在 (u<sub>0</sub>,v<sub>0</sub>) 处线性化得 J。特征值 λ<sub>±</sub>=½(tr J ± √(tr²−4det J))。tr J &lt; 0、det J &gt; 0 时两特征值实部都为负，均匀态对无扩散的扰动稳定。加入不等速扩散后，需检查所有允许的波数。</p></div>
     <div class="card step"><span class="step-num">4</span><h3>加上扩散：色散关系</h3><p>代入 e<sup>σt</sup>e<sup>ikx</sup>，得到 σ²+[(D<sub>u</sub>+D<sub>v</sub>)k²−tr J]σ+c(k²)=0。注意 c(k²) 里出现了交叉项 (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)k²——正是"两个物种扩散速度不同"把反应项的两个系数混在了一起。</p></div>
     <div class="card step"><span class="step-num">5</span><h3>判据与阈值</h3><p>c(k²) 的最小值在 k²=(D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)/(2D<sub>u</sub>D<sub>v</sub>)。要求这是正数（否则最小值在 k²&lt;0），且最小值 &lt;0 ⇒ (D<sub>u</sub>g<sub>v</sub>+D<sub>v</sub>f<sub>u</sub>)² &gt; 4D<sub>u</sub>D<sub>v</sub>det J。固定 D<sub>u</sub>=1 后，这就是关于 d=D<sub>v</sub>/D<sub>u</sub> 的二次不等式。</p></div>
     <div class="card step"><span class="step-num">6</span><h3>从线性到非线性</h3><p>σ(k²) 只回答"哪个波长先长、长多快"，它管不了饱和之后的形态。斑点、条纹、自复制波都是非线性阶段的产物，只能靠数值实验看——这就是右边两节实验的意义。</p></div>
@@ -230,12 +230,24 @@ main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:
     <h3>适用范围与已知限制</h3>
     <ul class="limit-list">
       <li><b>精确结论 vs 数值近似：</b>Schnakenberg 的均匀态、J、σ(k²)、d<sub>c</sub>、k<sub>max</sub> 都是解析式（k<sub>max</sub> 由 σ′(k²)=0 得到的二次方程给出，页面又用数值极值做了一次交叉验证）。Gray–Scott 的斑图是显式欧拉数值解，Δx=1、Δt=1，带 O(Δt+Δx²) 的离散误差；它演示的是定性行为，不是高精度定量结果。</li>
-      <li><b>Gray–Scott 不完全是"教科书图灵斑图"：</b>它的平凡态 (1,0) 处 J 是对角的，两个 σ 恒为负，扩散怎么调都不会失稳；非平凡均匀态只在 (F+k)²≤F/4 的窄带上存在，而且通常本身就不稳定——例如 (F,k)=(0.04,0.06) 处恰有 det J=0，是一个折叠点。所以 GS 的斑图更准确的说法是双稳态/可激发介质里的局域耗散结构。本页用 Schnakenberg 讲判据、用 GS 看现象，两者分工明确，不混为一谈。</li>
-      <li><b>参数分区是教学示意：</b>右图的分区边界来自经典文献的定性相图，并用本页若干参数点的短时演化做过核对，但不是逐点数值分类的结果；实际演化画面才是准的。分区底色只是帮你定位，不构成定量结论。</li>
+      <li><b>Gray–Scott 不完全是"教科书图灵斑图"：</b>它的平凡态 (1,0) 处 J 是对角的，两个 σ 恒为负，扩散怎么调都不会失稳；非平凡均匀态只在 (F+k)²≤F/4 的窄带上存在，例如 (F,k)=(0.04,0.06) 处恰有 det J=0，是一个折叠点。非平凡分支的稳定性须逐点判定。实验由有限幅度种子触发，图中形态属于非线性演化。本页用 Schnakenberg 讲判据、用 GS 看现象，两者分工明确，不混为一谈。</li>
+      <li><b>参数分区是教学示意：</b>右图分区为手绘的定性导航；可用左图查看当前初值、网格、参数和记录时长下的实际演化。分区底色只是帮你定位，不构成定量结论。</li>
       <li><b>斑图需要种子：</b>Gray–Scott 的斑纹要有足够大的局部扰动才能长出来；全域几乎均匀的初值会回到平凡态。本页在周期域里撒多个随机核（固定种子可复现），同一组 (F,k) 换种子会长出不同的排布——这是初值依赖，不是数值误差。</li>
       <li><b>边界与维度：</b>二维与一维都用周期边界（首尾相接）。真实实验是有限容器，边界会改变斑纹排布；一维时空图只展示一条线上的动力学，不能替代二维形态学分析。</li>
     </ul>
     <div class="conclusion"><strong>一句话：</strong>扩散并不是"均匀化"的同义词。当两个物种扩散得不一样快时，它可以把一个稳定的均匀态撕成斑图；判据是线性的、可以手算，而斑图长什么样，只能交给非线性数值实验。</div>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>实验指南与资料</h2>
+  <div class="card">
+    <ol>
+      <li>保持 a=0.10、b=0.90，把 d 从 8 调到 12，观察 σ(0) 保持为负的同时，曲线能否在非零波数处变为正。记录临界 d 与最快增长的波长。</li>
+      <li>比较二维斑点与条纹预设。固定随机种子并复位，记录同一步数附近的 v 方差和图形；然后换一个种子，比较纹理位置和总体形态。</li>
+      <li>在一维时空图中寻找倾斜、竖直和分叉的亮线，分别对应漂移、近静止和脉冲分裂。保持同一组参数并记录一维与二维结果，比较维度改变后的演化。</li>
+    </ol>
+    <p><a href="https://doi.org/10.1098/rstb.1952.0012">Turing，The Chemical Basis of Morphogenesis（1952）</a> · <a href="https://doi.org/10.1126/science.261.5118.189">Pearson，Complex Patterns in a Simple System（1993）</a></p>
   </div>
 </section>
 </main>
@@ -811,10 +823,7 @@ function drawPhase(){
   fv.ctx.restore();
   label(fv,'('+F.toFixed(3)+', '+k.toFixed(3)+')',fv.X(F)+9,fv.Y(k)-9,'#edf4ff');
   phaseGeom={l:fv.p.l,t:fv.p.t,pw:fv.p.pw,ph:fv.p.ph};
-  const pst=$('phase-status');
-  pst.innerHTML='<b>怎么用：</b>直接在这张图上拖动，当前参数点会跟着走，(F,k) 滑块与左边的斑图同步变化。'+
-    '底色是分区标注（教学示意）：金=斑点、青=条纹／迷宫、紫=自复制波、灰=均匀态。'+
-    '当前点落在「'+T.REGIONS[T.parameterRegion(F,k)].label+'」，以左侧实际演化画面为准。';
+
 }
 /* ===================== 一维斑图 ===================== */
 const LN=256;

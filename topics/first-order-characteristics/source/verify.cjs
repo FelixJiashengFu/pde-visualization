@@ -49,14 +49,41 @@ check('单调增初值不交叠：t* = ∞', () => {
   const du0 = function (x) { return 1 + 0.5 * Math.cos(x); };
   assert.equal(C.shockTime(u0, du0, -8, 8, 2000), Infinity);
 });
-check('阶梯初值的 t* = 0', () => {
-  assert.equal(C.shockTime(function (x) { return x < 0 ? 1 : 0; }, function () { return -Infinity; }, -8, 8, 800), 0);
+check('阶梯初值两支立即重叠，t=0 时仍只有初值', () => {
+  assert.deepEqual(C.profileValues('step', 0, 0, 1.5), [0]);
+  assert.deepEqual(C.profileValues('step', 0.1, 0.2, 1.5), [1.5, 0]);
+  assert.deepEqual(C.profileValues('step', 0.4, 0.2, 1.5), [0]);
+});
+check('线性衰减按振幅聚焦，聚焦后线性分支反向', () => {
+  assert.deepEqual(C.profileValues('linear', 0.1, 2, 2), []);
+  assert(C.profileValues('linear', 0, 2, 2).length > 1);
+  close(C.profileValues('linear', 1, 2.2, 2)[0], 5);
+});
+check('正弦折叠点的重复根只画一次，靠近折叠内侧有三支', () => {
+  const edge = 1.4 * Math.sin(Math.acos(1 / 1.4)) - Math.acos(1 / 1.4);
+  const [[left, right]] = C.overlapBands('sine', 1.4, 1, -1, 1);
+  close(left, -edge); close(right, edge);
+  assert.equal(C.profileValues('sine', edge, 1.4, 1).length, 2);
+  assert.equal(C.profileValues('sine', edge - 1e-5, 1.4, 1).length, 3);
+  assert.equal(C.profileValues('sine', edge + 1e-5, 1.4, 1).length, 1);
 });
 check('Rankine–Hugoniot：F=u²/2 的 [1,0] 激波速度 = 0.5', () => {
   close(C.rhSpeed(function (u) { return u * u / 2; }, 1, 0), 0.5);
 });
 check('Rankine–Hugoniot：F(u)=u³/3 的割线斜率', () => {
   close(C.rhSpeed(function (u) { return u * u * u / 3; }, 1, 0), 1 / 3);
+});
+check('Riemann 等状态不产生波；二次通量膨胀扇按 F′ 展开', () => {
+  assert.deepEqual(C.riemann('quad', 1, 1), {s: null, dL: 1, dR: 1, shock: null, fan: null});
+  assert.deepEqual(C.riemann('quad', 0, 1).fan, [0, 1]);
+});
+check('三次通量含凹、凸与跨拐点三种波形', () => {
+  close(C.riemann('cubic', -1, -0.5).shock, 7 / 12);
+  assert.deepEqual(C.riemann('cubic', 0.5, 1).fan, [0.25, 1]);
+  const compound = C.riemann('cubic', -1, 1);
+  close(compound.shock, 0.25);
+  assert.deepEqual(compound.fan, [0.25, 1]);
+  assert.deepEqual(C.riemann('cubic', 1, -1), compound);
 });
 check('Lax 熵条件：压缩阶梯成立', () => {
   const r = C.laxEntropy(function (u) { return u * u / 2; }, 1, 0);

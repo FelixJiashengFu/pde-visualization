@@ -86,7 +86,7 @@ mjx-container[jax="SVG"][display="true"]{margin:2px 0 !important}
 .callout p{margin:5px 0}
 
 /* ---------- widget cards ---------- */
-.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(430px,1fr)); gap:18px; margin:18px 0}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr)); gap:18px; margin:18px 0}
 .widget{margin:20px 0; background:linear-gradient(180deg,#0e1624,#0a111c); border:1px solid var(--line); border-radius:14px; overflow:hidden;
         box-shadow:0 12px 30px -22px #000}
 .widget>.whead{display:flex; align-items:baseline; gap:10px; padding:11px 15px; border-bottom:1px solid var(--line); background:#0f1928}
@@ -124,6 +124,7 @@ input[type=range].b::-webkit-slider-thumb{background:var(--B); box-shadow:0 0 0 
 
 /* ---------- tables ---------- */
 table.data{width:100%; border-collapse:collapse; margin:16px 0; font-size:13.6px}
+.table-scroll{overflow-x:auto}
 table.data th,table.data td{border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top}
 table.data th{background:#101a2a; color:#dce7f7; font-weight:600; font-size:13px}
 table.data tr:nth-child(even) td{background:#0b1220}
@@ -142,13 +143,20 @@ table.data.small{font-size:12.7px}
 .maplink{cursor:pointer}
 .kvrow{display:grid; grid-template-columns:auto 1fr; gap:2px 14px; font-size:13.6px}
 .two{display:grid; grid-template-columns:1fr 1fr; gap:16px}
-@media (max-width:1100px){ .two{grid-template-columns:1fr} }
+@media (max-width:1100px){ .two{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:900px){
-  .wrap{grid-template-columns:1fr; gap:8px}
+  .wrap{grid-template-columns:minmax(0,1fr); gap:8px}
   nav.toc{position:static; height:auto; border-bottom:1px solid var(--line); padding-bottom:12px}
   nav.toc ol{display:none}
   nav.toc.open ol{display:block}
   h2{margin-top:38px}
+}
+@media (max-width:600px){
+  .wrap{padding-right:12px;padding-left:12px}
+  .ctrl{max-width:100%;flex-wrap:wrap}
+  .seg{flex-wrap:wrap}
+  .widget>.whead{flex-wrap:wrap}
+  mjx-container[jax="SVG"][display="true"]{min-width:0!important;max-width:100%;overflow-x:auto;overflow-y:hidden;text-align:left!important}
 }
 .tag-inline{font-family:var(--mono); font-size:12px; color:var(--dim2)}
 .q{color:var(--dim); font-style:italic}
@@ -410,6 +418,7 @@ Apache License
     <li><a href="#s-e-incomp">不可压极限与马赫锥</a></li>
     <li class="grp">总结</li>
     <li><a href="#s-synth">两套方程的对照</a></li>
+    <li><a href="#s-reproduce">复现实验</a></li>
     <li><a href="#s-verify">数值验证报告</a></li>
   </ol>
 </nav>
@@ -424,7 +433,7 @@ Apache License
   <div class="meta">
     <span>17 个可交互数值实验</span><span>·</span>
     <span>47 项自动数值检验</span><span>·</span>
-    <span>常数取 CODATA-2018</span><span>·</span>
+    <span>常数取 CODATA 2022</span><span>·</span>
     <span>物理内核 physics.js 与 Node 测试共用同一份代码</span>
   </div>
 </div>
@@ -442,6 +451,7 @@ Apache License
 <p class="lead">§13.1 从麦克斯韦方程组出发得到<em>电磁波</em>；§13.2 从欧拉方程组出发得到<em>声波</em>。
 表面上是两个完全不同的物理系统——一个是矢量场在真空中的传播，一个是气体的压缩与膨胀——但数学骨架完全一致。</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th style="width:16%"></th><th>§13.1 电磁学（Maxwell）</th><th>§13.2 流体与声学（Euler）</th></tr>
   <tr><td><b>未知量</b></td><td>电场 $\vv{E}$、磁场 $\vv{B}$（矢量场）</td><td>密度 $\rho$、速度 $\vv{u}$、压强 $p$（标量+矢量）</td></tr>
@@ -451,6 +461,7 @@ Apache License
   <tr><td><b>波速</b></td><td>$c=1/\sqrt{\eps_0\mu_0}=2.997\,924\,58\times10^{8}\,\mathrm{m/s}$</td><td>$c=\sqrt{\mathrm{d}p/\mathrm{d}\rho}=\sqrt{\gamma p_0/\rho_0}=\sqrt{\gamma RT/M}$</td></tr>
   <tr><td><b>波速由什么决定</b></td><td>真空的两个常数（与频率无关 $\Rightarrow$ 无色散）</td><td>气体的温度与分子质量（与频率无关 $\Rightarrow$ 无色散）</td></tr>
 </table>
+</div>
 
 <h3>共同的三步骨架</h3>
 
@@ -479,8 +490,9 @@ $$\underbrace{\ \partial_t\,\vv{q}+\nabla\!\cdot\!\vv{F}(\vv{q})=0\ }_{\text{守
 
 <h3>符号与单位约定</h3>
 
-<p>本文一律使用 <b>SI 单位制</b>（常数取自 CODATA-2018）。为完整起见，也列出经典教材中常见的高斯单位制形式：</p>
+<p>本文一律使用 <b>SI 单位制</b>（常数取自 CODATA 2022）。为完整起见，也列出经典教材中常见的高斯单位制形式：</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data small">
   <tr><th>物理量</th><th>SI 形式</th><th>高斯单位制</th></tr>
   <tr><td>高斯定律</td><td>$\nabla\!\cdot\!\vv{E}=\rho/\eps_0$</td><td>$\nabla\!\cdot\!\vv{E}=4\pi\rho$</td></tr>
@@ -489,11 +501,13 @@ $$\underbrace{\ \partial_t\,\vv{q}+\nabla\!\cdot\!\vv{F}(\vv{q})=0\ }_{\text{守
   <tr><td>安培–麦克斯韦定律</td><td>$\nabla\!\times\!\vv{B}=\mu_0\vv{J}+\mu_0\eps_0\,\partial_t\vv{E}$</td><td>$\nabla\!\times\!\vv{B}=\tfrac{4\pi}c\vv{J}+\tfrac1c\,\partial_t\vv{E}$</td></tr>
   <tr><td>得到的波速</td><td>$c=1/\sqrt{\eps_0\mu_0}$</td><td>$c$ 直接出现，无需组合常数</td></tr>
 </table>
+</div>
 
 <p class="small dim">两种写法描述同一个物理，区别只在于电荷/电流单位的选择：高斯制把 $4\pi$ 放进方程、把 $\eps_0,\mu_0$ 吸收掉，使 $c$ 显式出现。凡是涉及"推导出 $c$"的段落，高斯制看起来更漂亮；凡是涉及工程数值（阻抗、功率、场强）的段落，SI 更方便。本文在需要时给出两者。</p>
 
 <h3>本篇用到的符号</h3>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data small">
   <tr><th>符号</th><th>含义</th><th>单位</th></tr>
   <tr><td>$\vv{E},\vv{B}$</td><td>电场强度、磁感应强度</td><td>V/m，T</td></tr>
@@ -507,6 +521,7 @@ $$\underbrace{\ \partial_t\,\vv{q}+\nabla\!\cdot\!\vv{F}(\vv{q})=0\ }_{\text{守
   <tr><td>$\Gamma=\oint\vv{u}\cdot\mathrm{d}\vv{l}$</td><td>环量</td><td>m²/s</td></tr>
   <tr><td>$\mathcal{D}/\mathcal{D}t=\partial_t+\vv{u}\!\cdot\!\nabla$</td><td>物质导数（随流体元求导）</td><td>—</td></tr>
 </table>
+</div>
 
 <!-- ======== src/11_maxwell_eqs.html ======== -->
 <h2 id="s-m-eqs"><span class="num">§13.1</span>麦克斯韦方程组：四个方程，四种物理</h2>
@@ -664,24 +679,25 @@ c^2=\frac{1}{\eps_0\mu_0}\ }$$
 关键在于：$c$ 由两个<b>静电/静磁</b>常数决定。</p>
 
 <div class="eq plain">
-$$c=\frac{1}{\sqrt{\eps_0\mu_0}}=\frac{1}{\sqrt{(8.854\,187\,8128\times10^{-12})(1.256\,637\,062\,12\times10^{-6})}}
+$$c=\frac{1}{\sqrt{\eps_0\mu_0}}=\frac{1}{\sqrt{(8.854\,187\,8188\times10^{-12})(1.256\,637\,061\,27\times10^{-6})}}
 =\ <span data-live="c-from-constants" class="mono">…</span>\ \mathrm{m/s}$$
 </div>
 
-<p>把 CODATA-2018 的数值代进去（页面加载时实时计算）：</p>
+<p>把 CODATA 2022 的数值代进去（页面加载时实时计算）：</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data small">
   <tr><th>组合常数</th><th>数值</th><th>意义</th></tr>
-  <tr><td>$\eps_0$（来自库仑定律）</td><td class="num">8.854 187 8128 × 10⁻¹² F/m</td><td>静电学测量</td></tr>
-  <tr><td>$\mu_0$（来自安培力定义）</td><td class="num">1.256 637 062 12 × 10⁻⁶ N/A²</td><td>静磁学测量</td></tr>
-  <tr><td>$c=1/\sqrt{\eps_0\mu_0}$</td><td class="num" data-live="c-from-constants">…</td><td><b>恰好等于光速</b></td></tr>
+  <tr><td>$\eps_0$（来自库仑定律）</td><td class="num">8.854 187 8188 × 10⁻¹² F/m</td><td>2022 CODATA 推荐值</td></tr>
+  <tr><td>$\mu_0$（来自安培力定义）</td><td class="num">1.256 637 061 27 × 10⁻⁶ N/A²</td><td>2022 CODATA 推荐值</td></tr>
+  <tr><td>$c=1/\sqrt{\eps_0\mu_0}$</td><td class="num" data-live="c-from-constants">…</td><td>由舍入后的常数复算</td></tr>
   <tr><td>真空阻抗 $\eta_0=\sqrt{\mu_0/\eps_0}$</td><td class="num" data-live="eta0">…</td><td>$\Omega$，后面算能流要用</td></tr>
 </table>
+</div>
 
 <div class="callout key">
   <span class="h">这一步意味着什么</span>
-  <p class="small">两个来自<b>静态</b>实验的常数，组合出一个速度，而这个速度恰好是光速。
-  于是"光是电磁波"成为推论。1983 年起，米的定义反过来被 $c$ 固定：$c\equiv299\,792\,458\ \mathrm{m/s}$ 是<b>定义值</b>，不再有测量误差。</p>
+  <p class="small">Maxwell 方程给出的真空波速与光速一致。1983 年起，米的定义由 $c$ 固定：$c\equiv299\,792\,458\ \mathrm{m/s}$ 是定义值。现代 SI 中 $\eps_0$ 与 $\mu_0$ 的推荐值相关，由精细结构常数及固定的 SI 常数确定。表中的舍入值可复算出同样的整数米每秒。</p>
   <p class="small">另外注意：$c$ 与频率无关。这解释了为什么真空是<b>无色散</b>的——所有颜色的光以同一速度传播，所以我们能看见遥远的恒星。
   （在介质中，$v=1/\sqrt{\eps\mu}=c/n$，而 $n$ 通常随频率变化，于是有棱镜色散。）</p>
 </div>
@@ -693,6 +709,7 @@ $$c=\frac{1}{\sqrt{\eps_0\mu_0}}=\frac{1}{\sqrt{(8.854\,187\,8128\times10^{-12})
 
 <p>取平面波解 $\vv{E}=\vv{E}_0 f(\hat{k}\!\cdot\!\vv{r}-ct)$，$\vv{B}=\vv{B}_0 f(\hat{k}\!\cdot\!\vv{r}-ct)$（$f$ 任意光滑，$\hat{k}$ 是传播方向单位矢量），代回真空中的 (M1)、(M2)、(M3)：</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th style="width:20%">用哪个方程</th><th style="width:34%">代入后得到</th><th>结论</th></tr>
   <tr><td>(M1) $\nabla\!\cdot\!\vv{E}=0$</td><td>$\hat{k}\!\cdot\!\vv{E}_0\,f'=0$</td><td>$\vv{E}\perp\hat{k}$：电场<b>横波</b>，没有纵向分量</td></tr>
@@ -700,6 +717,7 @@ $$c=\frac{1}{\sqrt{\eps_0\mu_0}}=\frac{1}{\sqrt{(8.854\,187\,8128\times10^{-12})
   <tr><td>(M3) $\nabla\!\times\!\vv{E}=-\partial_t\vv{B}$</td><td>$\hat{k}\!\times\!\vv{E}_0\,f'=\ c\,\vv{B}_0 f'$</td><td>$\vv{B}\perp\vv{E}$，且 $|\vv{B}|=|\vv{E}|/c$</td></tr>
   <tr><td>(M4)（无电流）</td><td>自动满足</td><td>不提供新信息——与上面的结论一致，是自洽性检查</td></tr>
 </table>
+</div>
 
 <div class="eq key">
 $$\boxed{\ \vv{E}\perp\vv{B}\perp\hat{k},\qquad |\vv{B}|=\frac{|\vv{E}|}{c},\qquad \vv{S}=\frac{\vv{E}\times\vv{B}}{\mu_0}\ \parallel\ \hat{k}\ }$$
@@ -798,6 +816,7 @@ $$v=\frac{1}{\sqrt{\eps\mu}}=\frac{c}{n},\qquad n=\sqrt{\eps_r\mu_r}\qquad(\text
 
 <p>把积分形式的方程组用到跨越界面的扁平小盒子/小回路上，令厚度趋于零，就得到四个边界条件（$\hat{n}$ 从介质 1 指向介质 2）：</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th>条件</th><th>数学形式</th><th>物理含义</th></tr>
   <tr><td>法向 $\vv{D}$</td><td>$\hat{n}\!\cdot\!(\vv{D}_2-\vv{D}_1)=\sigma_f$</td><td>有自由面电荷时法向 $\vv{D}$ 跳跃</td></tr>
@@ -805,6 +824,7 @@ $$v=\frac{1}{\sqrt{\eps\mu}}=\frac{c}{n},\qquad n=\sqrt{\eps_r\mu_r}\qquad(\text
   <tr><td>切向 $\vv{E}$</td><td>$\hat{n}\!\times\!(\vv{E}_2-\vv{E}_1)=0$</td><td>切向 $\vv{E}$ <b>永远连续</b>（否则回路磁通变化率发散）</td></tr>
   <tr><td>切向 $\vv{H}$</td><td>$\hat{n}\!\times\!(\vv{H}_2-\vv{H}_1)=\vv{K}_f$</td><td>有自由面电流时切向 $\vv{H}$ 跳跃</td></tr>
 </table>
+</div>
 
 <p>切向 $\vv{E}$ 连续 + 波在两侧的相位必须以相同速度沿界面推进 $\Rightarrow$ <b>斯涅尔定律</b>：</p>
 
@@ -853,9 +873,8 @@ $S>1$ 意味着一个时间步内信息跨越了超过一个网格，格式"看�
   <div class="cvwrap h380"><canvas></canvas></div>
   <div class="ctrls"></div>
   <div class="readout"></div>
-  <div class="wfoot">读数里的 $R,T$ 不是画出来的，而是把"有介质板"与"全真空"两次模拟的波形相减、分离出入射/反射/透射脉冲的<b>振幅</b>后算出来的
-  ——与解析菲涅耳系数逐位比较，误差通常在千分之几。<b>实验建议：</b>①把 $\eps_r$ 从 4 调到 2 或 9，看 $R$ 按 $((n_1-n_2)/(n_1+n_2))^2$ 变化；
-  ②把 $S$ 调到 1.05，几步之内数值解就发散（CFL 条件的可视化）；③介质板越厚，脉冲在板内的"多次反射"回波分得越开，这正是法布里–珀罗干涉仪的原理。</div>
+  <div class="wfoot">反射功率比 $R$ 由反射振幅比平方得到。首次穿过板的透射脉冲以振幅比报告；在板两侧介质相同的无损、正入射模型中，其理论振幅比 $|t_{12}t_{21}|=4n_1n_2/(n_1+n_2)^2$ 数值上等于单界面的功率透射比。后续的板内回波未并入该读数。
+  取 $\eps_r=1$，反射功率比应为 0，此时页面显示绝对误差。取 $\eps_r=4$ 即 $n_2=2$ 时，先保持 $S=0.50$，比较 $R$ 与 $1/9$，以及首次透射振幅比与 $8/9$。再将 $S$ 调到 1.05，观察违反 CFL 稳定界后的变化。</div>
 </figure>
 
 <h2 id="s-m-spec"><span class="num">§13.1.8</span>电磁波谱：同一个方程，二十个数量级</h2>
@@ -1011,6 +1030,7 @@ c^2\equiv\frac{\mathrm{d}p}{\mathrm{d}\rho}=\frac{\gamma p}{\rho}=\gamma RT$$
 
 <h3>欧拉 vs 纳维–斯托克斯</h3>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th style="width:22%"></th><th>欧拉方程组（§13.2）</th><th>纳维–斯托克斯方程组</th></tr>
   <tr><td>动量通量</td><td>$\rho\vv{u}\vv{u}+p\mathbf{I}$</td><td>$+\ \mu(\nabla\vv{u}+\nabla\vv{u}^T)+\lambda(\nabla\!\cdot\!\vv{u})\mathbf{I}$</td></tr>
@@ -1021,6 +1041,7 @@ c^2\equiv\frac{\mathrm{d}p}{\mathrm{d}\rho}=\frac{\gamma p}{\rho}=\gamma RT$$
   <tr><td>能量</td><td>机械能 $\leftrightarrow$ 内能可逆转换（等熵）</td><td>粘性耗散：机械能单向变热（熵增）</td></tr>
   <tr><td>典型困难</td><td>激波、稀疏波、真空形成</td><td>湍流、边界层、千禧年问题</td></tr>
 </table>
+</div>
 
 <div class="callout warn">
   <span class="h">欧拉方程组的"代价"</span>
@@ -1047,12 +1068,14 @@ $$\frac{\mathcal{D}\vv{\omega}}{\mathcal{D}t}
 
 <p>三种特例，每一种都对应一类熟悉的流动：</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th>情形</th><th>涡量方程化为</th><th>后果</th></tr>
   <tr><td>不可压（$\nabla\!\cdot\!\vv{u}=0$）+ 正压（$\nabla\rho\parallel\nabla p$）</td><td>$\dfrac{\mathcal{D}\vv{\omega}}{\mathcal{D}t}=(\vv{\omega}\!\cdot\!\nabla)\vv{u}$</td><td>涡量像"物质线元"一样被拉长、扭曲；拉长则变细、涡量增强（角动量守恒）</td></tr>
   <tr><td>再加<b>二维</b></td><td>$\dfrac{\mathcal{D}\omega}{\mathcal{D}t}=0$</td><td>涡量<b>完全冻结</b>在流体中：随流体元平移、不变形、不衰减</td></tr>
   <tr><td>斜压（如海陆风、锋面）</td><td>$\dfrac{\mathcal{D}\vv{\omega}}{\mathcal{D}t}=\dfrac{\nabla\rho\times\nabla p}{\rho^2}$</td><td>密度与压强梯度不平行时<b>产生</b>新涡量（斜压涡量生成）</td></tr>
 </table>
+</div>
 
 <div class="eq key">
 $$\text{开尔文环量定理（无粘、正压、有势体力）：}\qquad
@@ -1094,6 +1117,7 @@ $$\rho=\rho_0+\epsilon\rho_1,\qquad \vv{u}=\epsilon\vv{u}_1,\qquad p=p_0+\epsilo
 
 <p>代入连续性方程与动量方程，按 $\epsilon$ 的幂次整理：</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th style="width:24%">方程</th><th>代入后</th><th>$\mathcal{O}(\epsilon)$ 阶（线性化）</th><th>$\mathcal{O}(\epsilon^2)$ 阶（被丢掉）</th></tr>
   <tr><td>连续性 (13.7)</td><td>$\epsilon\partial_t\rho_1+\epsilon\rho_0\nabla\!\cdot\!\vv{u}_1+\epsilon^2\nabla\!\cdot\!(\rho_1\vv{u}_1)=0$</td>
@@ -1103,6 +1127,7 @@ $$\rho=\rho_0+\epsilon\rho_1,\qquad \vv{u}=\epsilon\vv{u}_1,\qquad p=p_0+\epsilo
   <tr><td>状态方程</td><td>$p_1=\dfrac{\mathrm{d}p}{\mathrm{d}\rho}\Big|_s\rho_1+\mathcal{O}(\rho_1^2)$</td>
       <td>$p_1=c^2\rho_1,\quad c^2=\Big(\dfrac{\partial p}{\partial\rho}\Big)_s$</td><td>二阶项</td></tr>
 </table>
+</div>
 
 <p>关键观察：<b>被丢掉的正是唯一的非线性项</b> $(\vv{u}\!\cdot\!\nabla)\vv{u}$，以及密度扰动的乘积项。剩下的是常系数线性系统。消元：</p>
 
@@ -1175,11 +1200,13 @@ c=\sqrt{\frac{\gamma RT}{M}}$$
 
 <p>一维情形下 $p_{tt}=c^2p_{xx}$——这正是 Strauss 第 4、5 章反复求解的方程。管子的两端给出两类边界条件：</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th>端点</th><th>物理条件</th><th>数学条件</th><th>对 $p$ 的含义</th></tr>
   <tr><td>刚性闭端</td><td>流体不能穿过壁面</td><td>$u=0$</td><td>$\partial_xp=0$（<b>Neumann</b>，压强腹点）</td></tr>
   <tr><td>开口端（接大气）</td><td>压强被大气锁定</td><td>$p=p_0$（即 $p_1=0$）</td><td>$p=0$（<b>Dirichlet</b>，压强节点）</td></tr>
 </table>
+</div>
 
 <p>分离变量给出驻波解（$L$ 为管长）：</p>
 
@@ -1322,6 +1349,7 @@ $$\nabla^2p=-\rho\,\partial_i u_j\,\partial_j u_i$$
 
 <p class="lead">把 §13.1 与 §13.2 并排放在一起，会发现 Strauss 选这两个例子的用意：<b>同一个数学方法，两种物理内容</b>。</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data">
   <tr><th style="width:20%"></th><th>麦克斯韦方程组（§13.1）</th><th>欧拉方程组（§13.2）</th></tr>
   <tr><td><b>方程个数</b></td><td>4 个一阶方程（$\vv{E}$ 3 个分量 + $\vv{B}$ 3 个分量 = 6 个未知函数）</td><td>5 个一阶方程（$\rho$、$\rho\vv{u}$、$E$ = 5 个未知函数）</td></tr>
@@ -1338,6 +1366,7 @@ $$\nabla^2p=-\rho\,\partial_i u_j\,\partial_j u_i$$
   <tr><td><b>典型数值方法</b></td><td>FDTD（Yee）、有限元、矩量法</td><td>有限体积（Godunov/HLL/HLLC/WENO）</td></tr>
   <tr><td><b>本篇验证</b></td><td>通量求积、脉冲速度、菲涅耳系数</td><td>HLL 激波管 vs Toro 参考值、守恒量、网格收敛</td></tr>
 </table>
+</div>
 
 <h3>同一个骨架</h3>
 
@@ -1354,30 +1383,42 @@ $$\underbrace{\partial_t\vv{q}+\nabla\!\cdot\!\vv{F}(\vv{q})=0}_{\text{守恒律
 
 <h3>再往前一步：Strauss 第 13 章剩下的部分</h3>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data small">
   <tr><th>小节</th><th>主题</th><th>用到的工具</th><th>与本篇的关系</th></tr>
   <tr><td>13.3</td><td>散射</td><td>波动方程 + 辐射条件 + 分离变量</td><td>§13.1 的边界条件再进一步：波打到障碍物上</td></tr>
   <tr><td>13.4</td><td>连续谱</td><td>傅里叶变换、分布</td><td>本征值不再离散 ⇒ 需要用变换而不是级数</td></tr>
   <tr><td>13.5</td><td>基本粒子方程</td><td>Klein–Gordon、Dirac</td><td>波动方程的"相对论修正"：$\Box\phi+m^2\phi=0$——把色散重新引进来</td></tr>
 </table>
+</div>
 
 <p>特别值得一提：Klein–Gordon 方程 $\phi_{tt}=c^2\nabla^2\phi-m^2\phi$ 与波动方程只差一个零阶项，但它的平面波解给出<c>有质量 ⇒ 有色散</c>的色散关系
 $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来自"零质量"</b>——这是 §13.1 里 $c=1/\sqrt{\eps_0\mu_0}$ 之外另一个深刻的结论。</p>
+
+<h2 id="s-reproduce">复现实验</h2>
+<ol>
+  <li>实验 7 设 $n_1=1$、$n_2=1.5$，把入射角移到约 $56.3^\circ$。检查 $R_p$ 的极小值与 $\arctan(n_2/n_1)$。再交换两个折射率，观察约 $41.8^\circ$ 的全反射临界角。</li>
+  <li>实验 8 保持库朗数 $S=0.50$，将介质板的 $\eps_r$ 从 1 调到 4，比较读数中的反射功率比与首次透射振幅比。</li>
+  <li>激波管固定相同时刻，改用更细的网格，比较密度曲线的稀疏扇、接触间断和右行激波。分辨哪一段近似常值，哪一段受数值耗散展宽。</li>
+</ol>
+<p class="small">最新一轮推荐常数和一维 Euler 黎曼问题可分别查阅 NIST 2022 CODATA 推荐值与 Clawpack Riemann Book 的 Euler 章。</p>
 
 <h2 id="s-verify"><span class="num">§5</span>数值验证报告</h2>
 
 <p class="lead">这一页上的每一个结论都可以被独立检验。为此，全部数值内核集中在一个文件 <code>physics.js</code> 里，
 浏览器与 Node 测试脚本<b>运行同一份代码</b>。</p>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data small">
   <tr><th style="width:26%">组件</th><th>方法</th><th>精度/稳定性</th><th>验证方式</th></tr>
   <tr><td>高斯通量积分</td><td>超椭球面元中点求积（48×96）</td><td>$\mathcal{O}(h^2)$，误差 $\sim3\times10^{-4}$</td><td>与解析值 $Q/\eps_0$ 比较；球面、立方体面、两种半径</td></tr>
   <tr><td>磁偶极子通量</td><td>球面/超椭球面元求积</td><td>$\sim10^{-16}$（归一化后）</td><td>与 $\nabla\!\cdot\!\vv{B}=0$ 的预言 0 比较</td></tr>
   <tr><td>一维 FDTD（Yee）</td><td>交错网格 + Mur 一阶吸收边界</td><td>空间二阶；$S\le1$ 稳定</td><td>脉冲速度 vs $c$；$R,T$ vs 菲涅耳；细化网格误差降 4 倍</td></tr>
-  <tr><td>HLL 有限体积</td><td>HLL 近似黎曼通量 + 一阶迎风</td><td>一阶；正性保持</td><td>Sod 平台值 vs Toro 参考值；质量/能量守恒到 $10^{-15}$；网格收敛</td></tr>
+  <tr><td>HLL 有限体积</td><td>HLL 近似黎曼通量 + 一阶迎风</td><td>一阶；检查 Sod 预设下的密度和压力为正</td><td>Sod 平台值 vs Toro 参考值；质量/能量守恒到 $10^{-15}$；网格收敛</td></tr>
   <tr><td>点涡动力学</td><td>四阶龙格–库塔</td><td>$\mathcal{O}(\Delta t^4)$</td><td>哈密顿量漂移 $<10^{-8}$；涡对平移速度 vs 解析值</td></tr>
   <tr><td>特征线/破波时间</td><td>相邻特征线首次相交扫描</td><td>—</td><td>与解析式 $2/[(\gamma+1)Ak]$ 比较（相对误差 $10^{-6}$）</td></tr>
 </table>
+</div>
 
 <div class="callout">
   <span class="h">现场运行</span>
@@ -1390,12 +1431,14 @@ $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来�
 
 <h3>如何独立复现</h3>
 
+<div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格">
 <table class="data small">
   <tr><th>命令</th><th>作用</th></tr>
   <tr><td><code>node tests/check.js</code></td><td>在 Node 里运行 47 项数值检验，写出 <code>tests/report.json</code>，任何一项失败则以非零码退出</td></tr>
   <tr><td><code>node build.mjs</code></td><td>把 <code>src/</code> 组装成 <code>index.html</code> 与自包含的 <code>standalone.html</code>，并校验公式定界符、挂件实现、页内链接</td></tr>
   <tr><td><code>node tests/page_check.js</code></td><td>用无头浏览器加载页面，检查 MathJax 是否报错、17 个挂件是否都画出了内容、页面脚本有无异常</td></tr>
 </table>
+</div>
 
 <div class="callout warn">
   <span class="h">已知的、刻意保留的局限</span>
@@ -1407,7 +1450,7 @@ $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来�
 
 <footer>
   <p><b>Maxwell 方程组与 Euler 方程组 · 可视化讲解</b> — 对应 Strauss《Partial Differential Equations: An Introduction》§13.1 电磁学、§13.2 流体与声学。</p>
-  <p class="small">数值内核 <code>physics.js</code> 与页面共享；全部常数取 CODATA-2018；Sod 参考值取自 E. F. Toro, <i>Riemann Solvers and Numerical Methods for Fluid Dynamics</i>。
+  <p class="small">数值内核 <code>physics.js</code> 与页面共享；真空介电常数、真空磁导率和真空阻抗参考 CODATA 2022；Sod 参考值取自 E. F. Toro, <i>Riemann Solvers and Numerical Methods for Fluid Dynamics</i>。
   本页为教学材料，公式与物理结论均按标准约定（SI 单位制、$\mathrm{e}^{-i\omega t}$ 之外不涉及符号约定）给出。</p>
 </footer>
 
@@ -1433,11 +1476,11 @@ $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来�
   'use strict';
 
   /* ---------------------------------------------------------------
-     1. Constants — CODATA 2018 (SI)
+     1. Constants — CODATA 2022 (SI)
      --------------------------------------------------------------- */
   var C0    = 299792458;            // m/s   (exact, defines the metre)
-  var EPS0  = 8.8541878128e-12;     // F/m
-  var MU0   = 1.25663706212e-6;     // N/A^2
+  var EPS0  = 8.8541878188e-12;     // F/m
+  var MU0   = 1.25663706127e-6;     // N/A^2
   var QE    = 1.602176634e-19;      // C
   var HPLANCK = 6.62607015e-34;     // J s
   var KB    = 1.380649e-23;         // J/K
@@ -1978,8 +2021,8 @@ $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来�
     var t0 = Date.now();
 
     /* --- constants --- */
-    add('c = 1/sqrt(eps0 mu0)', 'constants', cFromConstants(), C0, 1e-9, 'm/s', 'CODATA-2018 vs the defined value of c');
-    add('eta0 = sqrt(mu0/eps0)', 'constants', eta0(), 376.730313668, 1e-9, 'ohm');
+    add('c = 1/sqrt(eps0 mu0)', 'constants', cFromConstants(), C0, 1e-9, 'm/s', 'CODATA 2022 vs the defined value of c');
+    add('eta0 = sqrt(mu0/eps0)', 'constants', eta0(), 376.730313412, 1e-9, 'ohm');
 
     /* --- Gauss law: flux of a point charge through closed surfaces --- */
     var Q = 1e-9;
@@ -2028,7 +2071,7 @@ $\omega^2=c^2k^2+m^2$。这正好说明：<b>真空电磁波的无色散性来�
 
     /* --- plane wave energy --- */
     var pw = planeWave(0.37, 1.1, 3.0, 2.0, 2.0 * C0);
-    add('u_E = u_B pointwise', 'energy', pw.uE, pw.uB, 1e-12, 'J/m^3', 'equipartition for a plane wave');
+    add('u_E = u_B pointwise', 'energy', pw.uE, pw.uB, 3e-12, 'J/m^3', 'plane-wave equipartition within CODATA rounding');
     add('|S| = c u', 'energy', Math.abs(pw.S) / pw.u, C0, 1e-12, 'm/s');
 
     /* --- FDTD --- */
@@ -3277,8 +3320,13 @@ A.defWidget('fdtd', function (root) {
     ro.set('Rt', meas.R_th.toFixed(4));
     ro.set('T', meas.t_amp.toFixed(4), 'sv');
     ro.set('Tt', meas.t_amp_th.toFixed(4));
-    var er = Math.abs(meas.R_num - meas.R_th) / meas.R_th;
-    ro.set('er', (er * 100).toFixed(2) + ' %', er < 0.05 ? 'ok' : 'bad');
+    var absoluteError = Math.abs(meas.R_num - meas.R_th);
+    if (meas.R_th === 0) {
+      ro.set('er', absoluteError.toExponential(2) + '（绝对）', 'ok');
+    } else {
+      var relativeError = absoluteError / meas.R_th;
+      ro.set('er', (relativeError * 100).toFixed(2) + ' %（相对）', relativeError < 0.05 ? 'ok' : 'bad');
+    }
     ro.set('st', 'S = ' + cfl.toFixed(2) + ' \u2264 1\uff0c\u7a33\u5b9a', 'ok');
   }
   ct.slider({ label: '\u4ecb\u8d28\u677f $\u03b5_r$', min: 1, max: 12, step: 0.1, value: 4,
@@ -3291,11 +3339,11 @@ A.defWidget('fdtd', function (root) {
   ct.seg({ label: '', options: [{ label: '\u5355\u6b21', value: 0 }, { label: '\u8fde\u7eed\u53d1\u5c04', value: 1 }], value: 1, onchange: function (v) { auto = !!v; if (auto) running = true; } });
   ct.note('\u7f51\u683c ' + N + ' \u00b7 \u76d1\u6d4b\u70b9 x=0.30 \u4e0e x=0.90');
 
-  ro.add('R', '\u53cd\u5c04\u632f\u5e45\u6bd4 $|r|$\uff08\u6570\u503c\uff09', 'hi');
-  ro.add('Rt', '\u98de\u5f53\u5f0f $|n_1-n_2|/(n_1+n_2)$', '');
+  ro.add('R', '反射功率比 $R=|r|^2$（数值）', 'hi');
+  ro.add('Rt', '菲涅耳公式 $R=[(n_1-n_2)/(n_1+n_2)]^2$', '');
   ro.add('T', '\u900f\u5c04\u632f\u5e45\u6bd4\uff08\u6570\u503c\uff09', 'sv');
   ro.add('Tt', '$4n_1n_2/(n_1+n_2)^2$', '');
-  ro.add('er', '\u76f8\u5bf9\u8bef\u5dee', 'ok');
+  ro.add('er', '反射功率比误差', 'ok');
   ro.add('st', '\u7a33\u5b9a\u6027', 'ok');
 
   A.onReady(function () {
@@ -4247,7 +4295,8 @@ function renderReport(res) {
   res.checks.forEach(function (c) { if (!groups[c.group]) { groups[c.group] = []; order.push(c.group); } groups[c.group].push(c); });
   var html = '<p class="small">由浏览器<b>现场运行</b>的数值检验（与 <code>tests/check.js</code> 共用同一份 <code>physics.js</code>）。' +
     '共 <b>' + res.nTotal + '</b> 项，通过 <b class="pass">' + res.nPass + '</b> 项，耗时 ' + res.ms + ' ms。</p>';
-  html += '<table class="data small"><tr><th>组</th><th>检验项</th><th>数值结果</th><th>参考值</th><th>相对误差</th><th>容差</th><th>判定</th></tr>';
+  html += '<div class="table-scroll" tabindex="0" role="region" aria-label="数值检验结果">' +
+    '<table class="data small"><tr><th>组</th><th>检验项</th><th>数值结果</th><th>参考值</th><th>相对误差</th><th>容差</th><th>判定</th></tr>';
   order.forEach(function (g) {
     groups[g].forEach(function (c, i) {
       html += '<tr>' + (i === 0 ? '<td rowspan="' + groups[g].length + '"><b>' + g + '</b></td>' : '') +
@@ -4259,7 +4308,7 @@ function renderReport(res) {
         '<td class="' + (c.pass ? 'pass' : 'fail') + '">' + (c.pass ? '通过' : '未通过') + '</td></tr>';
     });
   });
-  html += '</table>';
+  html += '</table></div>';
   host.innerHTML = html;
 }
 function num(v) {

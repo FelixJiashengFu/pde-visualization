@@ -3,6 +3,7 @@
 **分类：**抛物型 · 热与扩散。同一个方程 `u_t = k u_xx` 的三种看法：有界杆上的模态衰减、无穷直线上的热核卷积、显式差分格式的稳定性条件。
 
 - [打开单文件交互页](index.html)；纯原生 JavaScript + Canvas，无外部依赖，可离线打开。
+- [可复现的实验步骤和参考资料](index.html#practice)。
 - [验证脚本说明](source/README.md)。
 - [返回 PDE 专题目录](../../index.html)。
 

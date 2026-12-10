@@ -34,7 +34,8 @@ function renderReport(res) {
   res.checks.forEach(function (c) { if (!groups[c.group]) { groups[c.group] = []; order.push(c.group); } groups[c.group].push(c); });
   var html = '<p class="small">由浏览器<b>现场运行</b>的数值检验（与 <code>tests/check.js</code> 共用同一份 <code>physics.js</code>）。' +
     '共 <b>' + res.nTotal + '</b> 项，通过 <b class="pass">' + res.nPass + '</b> 项，耗时 ' + res.ms + ' ms。</p>';
-  html += '<table class="data small"><tr><th>组</th><th>检验项</th><th>数值结果</th><th>参考值</th><th>相对误差</th><th>容差</th><th>判定</th></tr>';
+  html += '<div class="table-scroll" tabindex="0" role="region" aria-label="数值检验结果">' +
+    '<table class="data small"><tr><th>组</th><th>检验项</th><th>数值结果</th><th>参考值</th><th>相对误差</th><th>容差</th><th>判定</th></tr>';
   order.forEach(function (g) {
     groups[g].forEach(function (c, i) {
       html += '<tr>' + (i === 0 ? '<td rowspan="' + groups[g].length + '"><b>' + g + '</b></td>' : '') +
@@ -46,7 +47,7 @@ function renderReport(res) {
         '<td class="' + (c.pass ? 'pass' : 'fail') + '">' + (c.pass ? '通过' : '未通过') + '</td></tr>';
     });
   });
-  html += '</table>';
+  html += '</table></div>';
   host.innerHTML = html;
 }
 function num(v) {

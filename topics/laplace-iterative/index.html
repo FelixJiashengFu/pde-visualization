@@ -18,6 +18,7 @@ a{color:#9cc7ff}a:hover{color:#c8ddff}.wrap{width:min(1220px,calc(100% - 32px));
 main{padding-bottom:60px}section{margin:24px 0 48px}h2{font-size:1.55rem;margin:0 0 16px;letter-spacing:-.015em}
 .section-kicker{font-size:.77rem;letter-spacing:.11em;color:var(--violet);font-weight:800;text-transform:uppercase;margin-bottom:3px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card,.hero-grid > *{min-width:0}
 .card{background:var(--panel);border:1px solid rgba(131,155,197,.23);border-radius:18px;padding:22px;box-shadow:0 12px 35px rgba(1,6,20,.17)}
 .card h3{margin:0 0 10px;font-size:1.1rem}.card p{margin:8px 0;color:var(--soft)}
 .tag{display:inline-block;border:1px solid var(--line);background:#111a31;border-radius:999px;padding:2px 10px;color:var(--muted);font-size:.78rem}
@@ -52,8 +53,8 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <div>
         <p class="eyebrow">Iterative solvers · 椭圆型 · 数值线性代数</p>
         <h1>Laplace 方程的迭代解法：<br><em>Jacobi、Gauss–Seidel、SOR 与谱半径</em></h1>
-        <p class="lead">五点差分把 Laplace 方程变成一个巨大的线性方程组。迭代法每一步只用邻点做平均，误差按 <code>ρᵏ</code> 衰减：<b>谱半径 ρ</b> 决定了快慢。Jacobi 是 cos πh，Gauss–Seidel 恰好是它的平方，SOR 选对 ω 后降到 ω*−1。</p>
-        <p class="sub">右图是 N = 32 时三种方法的误差曲线（纵轴取对数）：直线的斜率就是 ln ρ，虚线是理论斜率。单位正方形、无量纲，全部在浏览器内实时计算，单文件、可离线打开。</p>
+        <p class="lead">五点差分把 Laplace 方程变成一个巨大的线性方程组。迭代法每一步只用邻点做平均，误差的渐近衰减由 <code>ρ</code> 控制：<b>谱半径 ρ</b> 决定了快慢。Jacobi 是 cos πh，Gauss–Seidel 恰好是它的平方，SOR 选对 ω 后降到 ω*−1。</p>
+        <p class="sub">右图是 N = 32 时三种方法的误差曲线（纵轴取对数）：曲线进入渐近区后，斜率接近 log₁₀ ρ，虚线是理论斜率。单位正方形、无量纲，全部在浏览器内实时计算，单文件、可离线打开。</p>
         <nav class="nav">
           <a href="#model">方程与条件</a>
           <a href="#exp1">实验一 · 解与误差</a>
@@ -105,7 +106,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
         <h3>为什么谱半径说了算</h3>
         <p class="eq"><i>e</i><sub>k+1</sub> = <i>B</i> <i>e</i><sub>k</sub> &nbsp;⟹&nbsp; ‖<i>e</i><sub>k</sub>‖ ∼ <i>ρ</i><sup>k</sup>,&nbsp; <i>ρ</i> = max|<i>λ</i>(<i>B</i>)|</p>
         <p class="eq"><i>ρ</i><sub>J</sub> = cos(π<i>h</i>),&nbsp; <i>ρ</i><sub>GS</sub> = <i>ρ</i><sub>J</sub>² = cos²(π<i>h</i>),&nbsp; ω* = <span class="frac"><span>2</span><span>1 + sin(π<i>h</i>)</span></span>,&nbsp; <i>ρ</i><sub>SOR</sub> = ω* − 1</p>
-        <p class="symbol-note"><b>读法：</b><i>e</i><sub>k</sub> = <i>u</i><sup>k</sup> − <i>u</i><sub>h</sub> 是迭代误差（<i>u</i><sub>h</sub> 是差分方程的精确解）；<i>B</i> 是迭代矩阵。每步误差大约乘 <i>ρ</i>；降到 <i>tol</i> 约需 <b>ln(<i>tol</i>)/ln <i>ρ</i></b> 步。这三个公式对本页的模型问题（Young 一致排序理论）是精确成立的。</p>
+        <p class="symbol-note"><b>读法：</b><i>e</i><sub>k</sub> = <i>u</i><sup>k</sup> − <i>u</i><sub>h</sub> 是迭代误差（<i>u</i><sub>h</sub> 是差分方程的精确解）；<i>B</i> 是迭代矩阵。主导渐近衰减因子为 <i>ρ</i>。以单一几何模态估算，降到 <i>tol</i> 约需 <b>ln(<i>tol</i>)/ln <i>ρ</i></b> 步。这三个公式对本页的模型问题（Young 一致排序理论）是精确成立的。</p>
       </article>
     </div>
     <div class="conclusion"><strong>一句话：</strong>ρ<sub>J</sub> = 1 − π²<i>h</i>²/2 + O(<i>h</i>⁴)，所以网格加密一倍（<i>h</i> 减半），Jacobi 与 Gauss–Seidel 的步数要乘 4；SOR 取最优 ω* 后 ρ ≈ 1 − 2π<i>h</i>，步数只乘 2——这是“把 O(<i>N</i>²) 压到 O(<i>N</i>)”的收益。</div>
@@ -164,7 +165,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <div class="btns"><button id="play2" type="button">竞速播放</button><button class="ghost" id="reset2" type="button">复位</button></div>
     </div>
     <div class="card viz-card">
-      <div class="viz-title"><h3>相对误差 vs 迭代步数 k（纵轴对数）</h3><span>直线斜率 = ln ρ；虚线为理论斜率，对齐到曲线上 k = 25% 收敛步数处</span></div>
+      <div class="viz-title"><h3>相对误差或残差 vs 迭代步数 k（纵轴对数）</h3><span>渐近参考斜率 log₁₀ ρ；虚线为理论斜率，对齐到曲线上 k = 25% 收敛步数处</span></div>
       <canvas class="plot tall" id="convCv" aria-label="三种方法的半对数收敛曲线"></canvas>
       <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Jacobi</span><span><i class="swatch" style="background:var(--cyan)"></i>Gauss–Seidel</span><span><i class="swatch" style="background:var(--gold)"></i>SOR</span><span style="color:var(--muted)"><i class="swatch dash"></i>理论 ρᵏ 斜率</span><span><i class="swatch" style="background:var(--pink)"></i>容限 10⁻⁶ 与命中点</span></div>
     </div>
@@ -213,7 +214,7 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <div class="metric"><label>双对数斜率（J / SOR）</label><strong id="m3sl">—</strong></div>
     </div>
     <div class="status" id="status3">—</div>
-    <div class="conclusion"><strong>为什么 ρ = 1 − O(<i>h</i>²)：</strong>最难消除的误差是波长为整个区域的光滑模态 sin πx sin πy。一次 Jacobi 只是邻点平均，对它几乎无作用：每步只把它乘 cos πh ≈ 1 − π²<i>h</i>²/2。信息每步只传一格，要穿过 <i>N</i> 格就得 ~<i>N</i> 步；而“平均”是扩散式的，扩散走 <i>N</i> 格要 ~<i>N</i>² 步。Gauss–Seidel 利用新值把每步“推进”翻倍（ρ 平方），SOR 则把扩散型变成近似波动型，所以只要 ~<i>N</i> 步。</div>
+    <div class="conclusion"><strong>为什么 ρ = 1 − O(<i>h</i>²)：</strong>光滑模态 sin πx sin πy 是 Jacobi 最慢衰减的模态之一，每步乘 cos πh ≈ 1 − π²<i>h</i>²/2。Gauss–Seidel 的谱半径是它的平方，二者在固定容限下的渐近步数都是 O(<i>N</i>²)。最优 SOR 的 1−ρ=2 sin(πh)/(1+sin(πh)) 为 O(<i>h</i>)，对应 O(<i>N</i>) 的步数估计。</div>
   </section>
 
   <section id="read">
@@ -224,6 +225,18 @@ footer{padding:34px 0 50px;border-top:1px solid rgba(131,155,197,.16);color:var(
       <p class="symbol-note"><b>三条读数规则：</b>① 1 − ρ 越小越慢，且 1 − ρ<sub>GS</sub> ≈ 2(1 − ρ<sub>J</sub>)，即 GS 的步数约为 Jacobi 的一半；② 达到容限所需步数是 ln(tol)/ln ρ 的整数上取；③ SOR 的 ρ 在 ω* 处最小，偏小或偏大都变差——偏大时 ρ = ω − 1 随 ω 线性变坏。</p>
       <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
       <p class="symbol-note">表中步数是渐近预测 ⌈ln10⁻⁶ / ln ρ⌉；实测（零初值、欧氏范数）对 Jacobi 与 GS 一般少 2–4%，对 SOR 因 ω* 处迭代矩阵的约当块（<i>k</i>ρᵏ 型过渡）会比预测多约 30–40%。</p>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>用误差和残差选择停止时机</h2>
+    <div class="card">
+      <ol>
+        <li>实验一用 N=32 的 Jacobi 播放迭代。观察读数何时从迭代误差占主导进入离散误差占主导，再比较同一网格上的最优 SOR。</li>
+        <li>实验二保持 N 与 ω 不变，在误差和残差之间切换。对照粉点和步数，留意两种归一化读数各自越过 10⁻⁶ 的时刻。</li>
+        <li>实验三将 N 大致翻倍。先用理论曲线估算步数比，再用空心实测点验证近似范围。</li>
+      </ol>
+      <p>参阅 Netlib 的 <a href="https://www.netlib.org/templates/templates.html">Templates for the Solution of Linear Systems</a>，了解平稳迭代和停止准则。</p>
     </div>
   </section>
 
@@ -506,7 +519,17 @@ const LapIterCore = (function () {
     if (convCache.size > 12) convCache.delete(convCache.keys().next().value);
     return d;
   }
-  function rateOf(r) { const L = r.err.length - 1; return L >= 8 ? C.fitRate(r.err, Math.floor(L / 2), L) : NaN; }
+  function selectedHistory(data, metric) {
+    return Object.fromEntries(METHODS.map(function (method) {
+      const history = data[method][metric];
+      const index = history.findIndex((value) => value / history[0] < 1e-6);
+      return [method, { history, hit: index < 0 ? null : index }];
+    }));
+  }
+  function rateOf(history) {
+    const last = history.length - 1;
+    return last >= 8 ? C.fitRate(history, Math.floor(last / 2), last) : NaN;
+  }
 
   // ---------- 收敛曲线（半对数）----------
   function sampleKs(kmax, logx) {
@@ -519,8 +542,9 @@ const LapIterCore = (function () {
     const f = fit(cv), ctx = f.ctx, w = f.w, h = f.h;
     const b = { x0: 56, y0: 20, x1: w - 18, y1: h - 36 };
     const metric = o.metric, key = metric === 'res' ? 'res' : 'err';
-    const ref = data[o.xr] || data.jacobi;
-    const kmax = Math.max(20, Math.round(((ref.hit || ref.err.length - 1)) * 1.12));
+    const selected = selectedHistory(data, key);
+    const ref = selected[o.xr] || selected.jacobi;
+    const kmax = Math.max(20, Math.round((ref.hit ?? (ref.history.length - 1)) * 1.12));
     const ymin = -7.4; let ymax = 0.3;
     METHODS.forEach(function (m) { const a = data[m][key]; for (let k = 0; k < Math.min(a.length, kmax + 1); k++) ymax = Math.max(ymax, Math.log10(a[k] / a[0]) + 0.1); });
     ymax = Math.ceil(ymax * 2) / 2;
@@ -547,7 +571,7 @@ const LapIterCore = (function () {
     ctx.strokeStyle = 'rgba(236,72,153,.7)'; ctx.setLineDash([2, 5]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(b.x0, Y(-6)); ctx.lineTo(b.x1, Y(-6)); ctx.stroke(); ctx.setLineDash([]);
     const ks = sampleKs(kmax, false);
     METHODS.forEach(function (m) {
-      const r = data[m], a = r[key], rho = o.rho[m], col = MCOL[m];
+      const r = selected[m], a = r.history, rho = o.rho[m], col = MCOL[m];
       // 理论虚线：对齐到曲线上 k_a = 25% 命中步数处
       const kHit = r.hit || a.length - 1, ka = Math.max(1, Math.min(a.length - 1, Math.round(0.25 * kHit))), la = Math.log10(a[ka] / a[0]);
       ctx.strokeStyle = col; ctx.globalAlpha = 0.62; ctx.setLineDash([7, 5]); ctx.lineWidth = 1.5; ctx.beginPath();
@@ -564,8 +588,8 @@ const LapIterCore = (function () {
     });
     ctx.restore();
     // 命中点
-    METHODS.forEach(function (m, idx) {
-      const r = data[m]; if (r.hit === null || r.hit > kmax) return;
+    METHODS.forEach(function (m) {
+      const r = selected[m]; if (r.hit === null || r.hit > kmax) return;
       const x = X(r.hit), y = Y(-6);
       ctx.fillStyle = COL.pink; ctx.beginPath(); ctx.arc(x, y, 4.2, 0, 7); ctx.fill();
       ctx.strokeStyle = MCOL[m]; ctx.lineWidth = 2; ctx.stroke();
@@ -626,10 +650,10 @@ const LapIterCore = (function () {
     const st = $('status1'), name = MNAME[S1.method] + (S1.method === 'sor' ? '（ω = ' + omega1().toFixed(3) + '）' : '');
     if (sim.k === 0) {
       st.className = 'status';
-      st.innerHTML = '<b>k = 0：</b>内部全是 0，只有顶边抬着 sin πx，所以解答图只有最上面一圈有颜色，误差图就是 −u<sub>exact</sub>。拖动步数或点“播放”，看 ' + name + ' 如何把顶边的信息一格一格“抹”进内部；理论每步收缩 ρ = ' + rho.toFixed(5) + '。';
+      st.innerHTML = '<b>k = 0：</b>内部全是 0，只有顶边抬着 sin πx，所以解答图只有最上面一圈有颜色，误差图就是 −u<sub>exact</sub>。拖动步数或点“播放”，看 ' + name + ' 如何把顶边的信息一格一格“抹”进内部；理论谱半径 ρ = ' + rho.toFixed(5) + '。';
     } else if (itInf > 2 * sim.disc) {
       st.className = 'status warn';
-      st.innerHTML = '<b>迭代误差仍占主导：</b>' + name + ' 已迭代 ' + sim.k + ' 步，‖e<sub>k</sub>‖ 降到初值的 ' + sci(rel, 1) + '；此时 max|u<sub>k</sub> − u<sub>h</sub>| = ' + sci(itInf, 1) + ' 大于离散误差 ' + sci(sim.disc, 1) + '，误差图是一个光滑的大鼓包——正是最慢的 sin πx sin πy 模态，每步只乘 ρ = ' + rho.toFixed(5) + '。';
+      st.innerHTML = '<b>迭代误差仍占主导：</b>' + name + ' 已迭代 ' + sim.k + ' 步，‖e<sub>k</sub>‖ 降到初值的 ' + sci(rel, 1) + '；此时 max|u<sub>k</sub> − u<sub>h</sub>| = ' + sci(itInf, 1) + ' 大于离散误差 ' + sci(sim.disc, 1) + '，对应的渐近衰减由 ρ = ' + rho.toFixed(5) + '。';
     } else {
       st.className = 'status good';
       st.innerHTML = '<b>迭代误差已小于离散误差：</b>max|u<sub>k</sub> − u<sub>h</sub>| = ' + sci(itInf, 1) + '，而 max|u<sub>h</sub> − u<sub>exact</sub>| = ' + sci(sim.disc, 1) + '。继续迭代只是收敛到差分方程的解 u<sub>h</sub>，剩下的误差图是 O(h²) 的离散误差；想再降它要加密网格，不是多迭代。';
@@ -668,11 +692,18 @@ const LapIterCore = (function () {
     const N = S2.N, w = omega2(), d = convData(N, w);
     const rho = { jacobi: C.spectralRadiusJ(N), gs: C.spectralRadiusGS(N), sor: C.sorSpectralRadius(N, w) };
     kmax2 = drawConv($('convCv'), d, { metric: S2.metric, xr: S2.xr, rho: rho, cursor: S2.cursor });
+    const selected = selectedHistory(d, S2.metric);
     const pred = {}, meas = {};
-    METHODS.forEach(function (m) { pred[m] = C.predictedSteps(rho[m], 1e-6); meas[m] = rateOf(d[m]); });
-    const fmtS = function (m) { return (d[m].hit === null ? '> ' + fmtInt(d[m].err.length - 1) : fmtInt(d[m].hit)) + ' / ' + fmtInt(Math.ceil(pred[m])); };
+    METHODS.forEach(function (m) { pred[m] = C.predictedSteps(rho[m], 1e-6); meas[m] = rateOf(selected[m].history); });
+    const actualSteps = (method) => {
+      const { hit, history } = selected[method];
+      return hit === null ? '> ' + fmtInt(history.length - 1) : fmtInt(hit);
+    };
+    const fmtS = (method) => actualSteps(method) + ' / ' + fmtInt(Math.ceil(pred[method]));
     $('m2sj').textContent = fmtS('jacobi'); $('m2sg').textContent = fmtS('gs'); $('m2ss').textContent = fmtS('sor');
-    $('m2sp').textContent = (d.sor.hit && d.jacobi.hit) ? (d.jacobi.hit / d.sor.hit).toFixed(1) + '×（对 GS：' + (d.gs.hit / d.sor.hit).toFixed(1) + '×）' : '—';
+    const sorHit = selected.sor.hit, jacobiHit = selected.jacobi.hit, gsHit = selected.gs.hit;
+    $('m2sp').textContent = sorHit && jacobiHit ? (jacobiHit / sorHit).toFixed(1) + '×' : '—';
+    if (sorHit && jacobiHit && gsHit) $('m2sp').textContent += '（对 GS：' + (gsHit / sorHit).toFixed(1) + '×）';
     $('m2rj').textContent = rho.jacobi.toFixed(5) + ' / ' + meas.jacobi.toFixed(5);
     $('m2rg').textContent = rho.gs.toFixed(5) + ' / ' + meas.gs.toFixed(5);
     $('m2rs').textContent = rho.sor.toFixed(5) + ' / ' + (isNaN(meas.sor) ? '—' : meas.sor.toFixed(5));
@@ -685,11 +716,14 @@ const LapIterCore = (function () {
     else if (w < wo) note = 'ω < ω*（欠松弛）：ρ 由公式 [(ωμ+√(ω²μ²−4(ω−1)))/2]² 给出，比最优大。';
     else note = 'ω > ω*（过松弛）：ρ = ω − 1 随 ω 增大而变差，误差曲线出现振荡。';
     st.className = 'status good';
-    st.innerHTML = '<b>N = ' + N + '，h = 1/' + (N + 1) + '：</b>Jacobi 每步乘 ' + rho.jacobi.toFixed(5) + '，Gauss–Seidel 乘 ' + rho.gs.toFixed(5) + '，SOR 乘 ' + rho.sor.toFixed(4) + '。降到 10⁻⁶ 分别用 ' + (d.jacobi.hit === null ? '>' + (d.jacobi.err.length - 1) : fmtInt(d.jacobi.hit)) + '、' + (d.gs.hit === null ? '>' + (d.gs.err.length - 1) : fmtInt(d.gs.hit)) + '、' + (d.sor.hit === null ? '>' + (d.sor.err.length - 1) : fmtInt(d.sor.hit)) + ' 步。' + note + ' 实测直线斜率与虚线（理论 ln ρ）几乎平行。';
+    const metricName = S2.metric === 'res' ? '相对残差' : '相对误差';
+    st.innerHTML = '<b>N = ' + N + '，h = 1/' + (N + 1) + '：</b>Jacobi、Gauss–Seidel 与 SOR 的理论谱半径依次为 ' +
+      rho.jacobi.toFixed(5) + '、' + rho.gs.toFixed(5) + '、' + rho.sor.toFixed(5) + '。' + metricName +
+      '首次低于 10⁻⁶ 的步数依次为 ' + METHODS.map(actualSteps).join('、') + '。' + note;
     if (S2.cursor !== null) {
       const kc = Math.min(S2.cursor, kmax2), key = S2.metric === 'res' ? 'res' : 'err';
       const v = function (m) { const a = d[m][key]; return sci(a[Math.min(kc, a.length - 1)] / a[0], 1); };
-      st.innerHTML = '<b>竞速 k = ' + kc + '：</b>相对' + (S2.metric === 'res' ? '残差' : '误差') + ' Jacobi ' + v('jacobi') + '，Gauss–Seidel ' + v('gs') + '，SOR ' + v('sor') + '。SOR 早已越过 10⁻⁶ 时，Jacobi 还在原地几乎没动。';
+      st.innerHTML = '<b>竞速 k = ' + kc + '：</b>相对' + (S2.metric === 'res' ? '残差' : '误差') + ' Jacobi ' + v('jacobi') + '，Gauss–Seidel ' + v('gs') + '，SOR ' + v('sor') + '。';
     }
   }
   function stop2() { S2.playing = false; if (raf2) cancelAnimationFrame(raf2); raf2 = null; $('play2').textContent = '竞速播放'; }

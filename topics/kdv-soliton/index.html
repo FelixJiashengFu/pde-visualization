@@ -29,10 +29,10 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
     <div class="hero-copy">
       <div class="eyebrow">KdV equation · 色散与非线性的握手</div>
       <h1>KdV 方程：<br>孤立子、二孤子碰撞与守恒量</h1>
-      <p>色散想把波包摊开，非线性想把波峰推陡。两者恰好逐点抵消时，得到的是一个不散开的波——孤立子。两个孤立子相遇后各自完整走出，只有位置被悄悄挪动了一小段；这一段位移可以由精确解拟合出来，也可以由公式算出。</p>
+      <p>在线性平移的参考系内，色散和非线性在孤子剖面的方程中相互平衡，所以波可以保持形状。两个孤立子相遇后各自完整走出，只有位置被悄悄挪动了一小段；这一段位移可以由精确解拟合出来，也可以由公式算出。</p>
       <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、时间、振幅均为无量纲教学单位。全页统一规范：u<sub>t</sub>+6u u<sub>x</sub>+u<sub>xxx</sub>=0。</p>
       <nav class="nav" aria-label="页内导航">
-        <a href="#problem">方程与条件</a><a href="#structure">解析结构</a><a href="#exp">交互实验</a><a href="#reading">读数与解释</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
+        <a href="#problem">方程与条件</a><a href="#structure">解析结构</a><a href="#exp">交互实验</a><a href="#reading">读数与解释</a><a href="#exercises">复现实验</a><a href="#limits">限制与验证</a><a href="../../index.html">← 专题目录</a>
       </nav>
     </div>
     <div class="viz-card card hero-card">
@@ -77,7 +77,7 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
   <div class="grid3" style="margin-top:16px">
     <div class="card"><div class="conclusion" style="margin:0"><strong>结论 1（孤立子）：</strong>把上面的 sech² 代回方程，残差恒为零，对任意 c&gt;0 都成立。它不是近似解，而是精确解。</div></div>
     <div class="card"><div class="conclusion" style="margin:0"><strong>结论 2（弹性碰撞）：</strong>t→±∞ 时二孤子解分别还原成两个单孤子，振幅、宽度、速度完全不变，只有位置多出一段相位移动。</div></div>
-    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（守恒）：</strong>I₁、I₂、I₃ 对精确解严格守恒；谱方法数值解只留下 10<sup>−7</sup>～10<sup>−6</sup> 量级的漂移，可用来检查格式。</div></div>
+    <div class="card"><div class="conclusion" style="margin:0"><strong>结论 3（守恒）：</strong>I₁、I₂、I₃ 是连续方程的守恒量。下方用当前参数实际计算数值守恒量的漂移。</div></div>
   </div>
 </section>
 
@@ -90,7 +90,7 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
       <div class="eq"><i>F</i> = 1 + e<sup>θ<sub>1</sub></sup> + e<sup>θ<sub>2</sub></sup> + <i>A</i> e<sup>θ<sub>1</sub>+θ<sub>2</sub></sup>,&nbsp;&nbsp; <i>A</i> = <span class="big">(</span><span class="frac"><span><i>k</i><sub>1</sub>−<i>k</i><sub>2</sub></span><span><i>k</i><sub>1</sub>+<i>k</i><sub>2</sub></span></span><span class="big">)</span><sup>2</sup></div>
       <div class="eq"><i>θ<sub>i</sub></i> = <i>k<sub>i</sub></i><i>x</i> − <i>k<sub>i</sub></i><sup>3</sup><i>t</i> + <i>δ<sub>i</sub></i>,&nbsp;&nbsp; <i>u</i> = 2 ∂<sub>x</sub><sup>2</sup> log <i>F</i></div>
       <p class="symbol-note"><b>怎么读：</b>F 是三个“指数块”的加权和；u 是 log F 对 x 的二阶导数。当只有一个 θ 时 F=1+e<sup>θ</sup>，u=(k²/2)sech²(θ/2)，正是单孤子，所以 <b>c=k²、振幅=k²/2</b>。</p>
-      <p class="symbol-note">交叉项 <b>A e<sup>θ₁+θ₂</sup></b> 只在两孤子靠近时显著：它把碰撞区的峰顶抬高，又把彼此的尾部稍稍压低——这就是相位移动的来源。</p>
+      <p class="symbol-note">交叉项 <b>A e<sup>θ₁+θ₂</sup></b> 会改变沿单个孤子轨迹观察到的渐近剖面。提取另一孤子的主导指数后，A 表现为相位常数的变化。</p>
     </div>
     <div class="card">
       <h3>碰撞后的相位移动</h3>
@@ -113,14 +113,14 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
     <div class="status" id="shift-status" aria-live="polite"></div>
   </div>
 
-  <h3 style="margin:26px 0 10px">从方程到公式：五步</h3>
+  <h3 style="margin:26px 0 10px">解析推导与谱方法</h3>
   <div class="steps">
     <div class="card step"><span class="step-num">1</span><h3>行波约化</h3><p>令 ξ=B(x−ct)、u=U(ξ)，方程变成 −cU′+6UU′+B²U‴=0。对 ξ 积分一次（取消失常数为 0）：−cU+3U²+B²U″=0。</p></div>
-    <div class="card step"><span class="step-num">2</span><h3>再乘 U′ 积分</h3><p>乘以 U′ 再积分，得到一阶方程 U′²=U²(c−2U)/B²。把 U=(c/2)sech²(Bξ) 代入，两边相等当且仅当 B=√c/2——这就是孤立子存在的条件。</p></div>
+    <div class="card step"><span class="step-num">2</span><h3>再乘 U′ 积分</h3><p>乘以 U′ 再积分，得到一阶方程 U′²=U²(c−2U)/B²。把 U=(c/2)sech²(ξ) 代入，两边相等当且仅当 B=√c/2——这就是孤立子存在的条件。</p></div>
     <div class="card step"><span class="step-num">3</span><h3>Hirota 变换</h3><p>令 u=2∂²<sub>x</sub> log F，KdV 化为双线性方程 D<sub>x</sub>(D<sub>t</sub>+D<sub>x</sub><sup>3</sup>)F·F=0。取 F=1+e<sup>θ</sup> 得单孤子；取 F=1+e<sup>θ₁</sup>+e<sup>θ₂</sup>+Ae<sup>θ₁+θ₂</sup> 且 A=((k₁−k₂)/(k₁+k₂))² 得二孤子。</p></div>
     <div class="card step"><span class="step-num">4</span><h3>渐近读出相位</h3><p>t→±∞ 时 F 中只有一项指数主导，其余项可以提出来：A 被吸收成 θ<sub>i</sub> 的常数平移，于是每个孤子的位置相对自由运动多出 ±(2/k)ln|(k₁+k₂)/(k₁−k₂)|。</p></div>
     <div class="card step"><span class="step-num">5</span><h3>守恒量</h3><p>分别用 1、u、u<sub>xx</sub>+3u² 乘方程并积分：前两个只出现全导数 <b>(3u²)<sub>x</sub></b>、<b>(u<sub>x</sub>²)<sub>x</sub></b>；第三个把 u<sub>t</sub> 写成 −(u<sub>xx</sub>+3u²)<sub>x</sub>，于是被积式也成了全导数。周期域上全导数积分为零。</p></div>
-    <div class="card step"><span class="step-num">6</span><h3>谱方法为什么合适</h3><p>KdV 的线性部分在 Fourier 空间是对角的：û<sub>t</sub>=i k³û。非线性项 u u<sub>x</sub> 用 FFT 逐点相乘再变换回谱空间，并按 2/3 规则截断，避免二次项混叠。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>谱方法为什么合适</h3><p>KdV 的线性部分在 Fourier 空间是对角的：û<sub>t</sub>=i k³û。对 u 的低频部分按 2/3 规则滤波后在网格上平方，再变换回 Fourier 空间，保留同一频带计算 −3∂<sub>x</sub>(u²)。</p></div>
   </div>
 
   <div class="table-wrap" style="margin-top:18px"><table>
@@ -130,7 +130,7 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
       <tr><td>速度</td><td><i>c</i></td><td>整条曲线以 c 平移，形状不变。</td></tr>
       <tr><td>自变量尺度 B</td><td>√<i>c</i>/2</td><td>sech² 的“陡峭程度”；宽度 ∝ 1/B。</td></tr>
       <tr><td>半高半宽</td><td>arccosh(√2)/B ≈ 1.763/√<i>c</i></td><td>从峰顶降到一半所跨的 x 距离（单侧）。</td></tr>
-      <tr><td>I₁</td><td>2√<i>c</i></td><td>波形面积；两孤子共存时近似相加。</td></tr>
+      <tr><td>I₁</td><td>2√<i>c</i></td><td>波形面积；二孤子的整轴积分等于两个单孤子积分之和。</td></tr>
       <tr><td>I₂</td><td>(2/3)<i>c</i><sup>3/2</sup></td><td>L² 范数平方。</td></tr>
       <tr><td>I₃</td><td>−(2/5)<i>c</i><sup>5/2</sup></td><td>Hamiltonian 型不变量；单孤子时为负。</td></tr>
     </tbody>
@@ -206,7 +206,7 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
         <div class="eq" style="margin-top:4px">û<sub>t</sub> = i<i>k</i><sup>3</sup>û − 6·ℱ(<i>u</i><i>u</i><sub>x</sub>)</div>
         <p class="symbol-note">线性项在 Fourier 空间里是对角的（只管相位旋转），非线性项用 FFT 在物理空间逐点相乘，再按 2/3 规则截断高频、避免混叠。时间推进用经典四阶 Runge–Kutta。</p>
         <p class="symbol-note"><b>Δt 由色散稳定性给出：</b>RK4 在虚轴上的稳定区间到 ≈2.8，而最大特征值是 k<sub>max</sub><sup>3</sup>，所以 Δt ≤ 1.6/k<sub>max</sub><sup>3</sup>。这也解释了为什么细网格必须配极小的时间步。</p>
-        <p class="symbol-note">周期域 [−L,L] 上，精确解与谱解的差异主要来自两端截断的尾部（本页取 L=20，尾部约 10<sup>−9</sup>）与离散求积误差。</p>
+        <p class="symbol-note">误差来自周期延拓、有限空间分辨率、RK4 时间步长及绘图插值。可观察守恒量漂移怎样随孤子的速度、宽度和位置变化。</p>
       </div>
     </div>
   </div>
@@ -231,11 +231,23 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
     <div class="card">
       <h3>四张图分别看什么</h3>
       <p><b>时空图（x–t）：</b>横轴是位置，纵轴是时间（向上增大），颜色是 u。两个亮脊的交点就是碰撞点。虚线是“如果没有相互作用”的轨迹，实测亮脊在交点后偏离虚线——偏离量就是相位移动。</p>
-      <p><b>剖面动画：</b>纵轴只到 0 以上，因为这两个精确解的 u 处处非负。粉色圆点是数值拟合出的峰位，它们的纵坐标就是峰高；对单孤子它应等于 c/2。</p>
+      <p><b>剖面动画：</b>解析剖面非负，画出谱解时纵轴也会容纳离散解的负向振荡。粉色圆点是数值拟合出的峰位，它们的纵坐标就是峰高；对单孤子它应等于 c/2。</p>
       <p><b>守恒量曲线：</b>纵轴被自动放大到实际漂移的量级，所以“看起来有起伏”只说明漂移在 10<sup>−8</sup> 量级，而不是守恒被破坏。实线与虚线几乎重合，正是谱方法保结构的表现。</p>
       <p><b>振幅–速度图：</b>所有 KdV 单孤子都落在 A=c/2 这条直线上；换句话说，孤子只有一个自由度。当前两个孤子就是直线上的两个点。</p>
       <p class="symbol-note" style="margin-top:14px"><b>单位与量纲：</b>本页全部为无量纲教学单位：x 与 t 是纯数，u 也是纯数。所以“速度 4”表示每单位时间移动 4 个长度单位。</p>
     </div>
+  </div>
+</section>
+
+<section id="exercises">
+  <h2>复现实验</h2>
+  <div class="card">
+    <ol>
+      <li>单孤子模式下把 c 从 1 改为 4，比较峰高 0.5 和 2。速度增为 4 倍，半高宽缩为一半。</li>
+      <li>二孤子设 k₁=2、k₂=1，对照渐近相移 +ln 3 和 −2 ln 3。滑动 t 查看局部峰位，在两峰难以区分时以渐近公式为准。</li>
+      <li>打开“谱方法数值解”并比较紫色虚线与金色解析剖面。切换到守恒量图检查 I₁ 与 I₃ 的漂移，取不同宽度观察分辨率和周期范围的影响。</li>
+    </ol>
+    <p>二孤子构造可参阅 Ryogo Hirota, “Exact Solution of the Korteweg–de Vries Equation for Multiple Collisions of Solitons”, Physical Review Letters 27 (1971), 1192–1194。DOI 10.1103/PhysRevLett.27.1192。</p>
   </div>
 </section>
 
@@ -246,13 +258,13 @@ main{padding-bottom:60px}section{margin:24px 0 46px}h2{font-size:1.5rem;margin:0
     <div class="card">
       <h3>已知限制</h3>
       <ul class="limit-list">
-        <li><b>精确 vs 数值：</b>时空图、剖面（默认）、相位移动读数都来自精确解的公式；只有把剖面切到“谱方法数值解”时，金色曲线才变成 RK4+FFT 的数值结果，此时紫色虚线是精确解。</li>
-        <li><b>周期窗 vs 整条直线：</b>数值解在周期域 [−20,20] 上计算，精确解是整条直线上的解。两端尾部约 10<sup>−9</sup>，所以守恒量对比是可信的；但在 L 更小或 k 更大时，截断误差会明显上升。</li>
-        <li><b>相位移动的拟合误差：</b>t=0 时两个孤子相距约 4.8，尾部仍有约 2% 的重叠，所以拟合出的 Δ 比公式小 0.3%～0.5%。这是“数值拟合”的真实误差，不是公式的问题。</li>
-        <li><b>初始位置：</b>为了让 t=0 时两峰落在 x₁(0)=−c₁·1.6、x₂(0)=−c₂·1.6，慢孤子的相位 δ₂ 预先补偿了它在碰撞前的正向偏移；δ 滑块只是整体平移，不改变 Δ。</li>
+        <li><b>精确 vs 数值：</b>时空图、金色剖面和峰位来自解析解。选择“谱方法数值解”后叠加紫色虚线作为数值对照。</li>
+        <li><b>周期窗 vs 整条直线：</b>数值解在周期域 [−20,20] 上计算，精确解是整条直线上的解。宽孤子和靠近边界的孤子会加大周期延拓误差，较窄的孤子则需要更细的网格。两种影响随参数而变。</li>
+        <li><b>相位移动的拟合误差：</b>解析相移比较 t→±∞ 的渐近轨迹，页面读数则使用 t=0 与 t=3.2 的局部峰位。有限时间内孤子可能仍然重叠，某些参数下两个峰甚至无法分辨。</li>
+        <li><b>初始位置：</b>默认 δ=0 时，入射渐近轨迹在 t=0 的截距是 −c₁·1.6 和 −c₂·1.6。δ 滑块将两条轨迹一起平移，有限时刻的实测局部峰位可能偏离渐近轨迹。</li>
         <li><b>数值格式：</b>2/3 规则去混叠 + RK4 是教学用的经典组合；更长时间、更陡的孤子需要更高分辨率或保结构的积分器（如辛/指数积分）。</li>
       </ul>
-      <div class="conclusion"><strong>一句话：</strong>KdV 把“色散与非线性相消”这件事压缩成一个参数 c：速度、高度、宽度全由它决定；碰撞只改变相位，不改变形状，而相位移动可以被数值拟合到 1% 以内。</div>
+      <div class="conclusion"><strong>一句话：</strong>KdV 把“色散与非线性相消”这件事压缩成一个参数 c：速度、高度、宽度全由它决定；碰撞只改变相位，不改变形状。有限时间测量可和渐近公式比较。</div>
     </div>
     <div class="card">
       <h3>验证脚本</h3>
@@ -378,20 +390,22 @@ const KdvCore=(()=>{
     const n=u.length,k=wavenumbers(n,dx);
     const ur=Float64Array.from(u),ui=new Float64Array(n);
     if(isPow2(n))fft(ur,ui,false);else{const F=dft(ur,ui,false);ur.set(F.re);ui.set(F.im);}
-    /* u_x = IFFT(i k û) */
-    const xr=new Float64Array(n),xi=new Float64Array(n);
-    for(let m=0;m<n;m++){const kk=k[m];xr[m]=-kk*ui[m];xi[m]=kk*ur[m];}
-    if(isPow2(n))fft(xr,xi,true);else{const G=dft(xr,xi,true);xr.set(G.re);}
-    /* 非线性项 u·u_x：变换后按 2/3 规则截断 */
-    const wr=new Float64Array(n),wi=new Float64Array(n);
-    for(let i=0;i<n;i++)wr[i]=u[i]*xr[i];
+    /* Both factors and the result of the quadratic product use the same
+       strict |mode| < N/3 band, so no aliases land in that band. */
+    const lowR=new Float64Array(n),lowI=new Float64Array(n);
+    const retained=m=>Math.min(m,n-m)<n/3;
+    for(let m=0;m<n;m++){
+      if(retained(m)){lowR[m]=ur[m];lowI[m]=ui[m];}
+    }
+    if(isPow2(n))fft(lowR,lowI,true);else lowR.set(dft(lowR,lowI,true).re);
+    const wr=lowR.map(v=>v*v),wi=new Float64Array(n);
     if(isPow2(n))fft(wr,wi,false);else{const W=dft(wr,wi,false);wr.set(W.re);wi.set(W.im);}
-    const cut=Math.floor(n/3);
     const rr=new Float64Array(n),ri=new Float64Array(n);
     for(let m=0;m<n;m++){
-      const idx=m<n/2?m:m-n, alive=Math.abs(idx)<=cut, kk=k[m], k3=kk*kk*kk;
-      rr[m]=alive?-6*wr[m]-k3*ui[m]:-k3*ui[m];
-      ri[m]=alive?-6*wi[m]+k3*ur[m]:k3*ur[m];
+      const kk=k[m],k3=kk*kk*kk;
+      const fluxFactor=retained(m)?-3*kk:0;
+      rr[m]=-k3*ui[m]-fluxFactor*wi[m];
+      ri[m]=k3*ur[m]+fluxFactor*wr[m];
     }
     if(isPow2(n))fft(rr,ri,true);else{const R=dft(rr,ri,true);return R.re;}
     return rr;
@@ -673,7 +687,7 @@ function scheduleMarch(){
   if(marchTimer!==null)clearTimeout(marchTimer);
   const note=$('inv-status');
   if(note)note.innerHTML='<b>参数已改：</b>正在重算谱方法解（约 0.15 秒）…';
-  marchTimer=setTimeout(function(){marchTimer=null;ensureMarch(true);drawInv();drawDrift();if(state.num)drawProf();},150);
+  marchTimer=setTimeout(function(){marchTimer=null;ensureMarch(false);drawInv();drawDrift();if(state.num)drawProf();updateMetrics();},150);
 }
 function numericState(t){
   const m=march;if(!m)return null;
@@ -780,14 +794,13 @@ function drawProf(){
   const t=state.t,xs=K.linspace(-xr,xr,641);
   const ue=Array.from(xs,function(x){return uAt(x,t);});
   let mx=0;for(let i=0;i<ue.length;i++)if(ue[i]>mx)mx=ue[i];
-  const top=Math.max(0.7,mx*1.22);
-  const f=frame($('prof'),{x:[-xr,xr],y:[0,top],xl:'x',yl:'u',pad:{l:52,r:16,t:16,b:38},zeroY:false});
+  const un=state.num&&march?samplePeriodic(numericState(t),xs):null;
+  const top=Math.max(0.7,mx*1.22,un?1.1*Math.max(...un):0);
+  const bottom=un?Math.min(0,1.1*Math.min(...un)):0;
+  const f=frame($('prof'),{x:[-xr,xr],y:[bottom,top],xl:'x',yl:'u',pad:{l:52,r:16,t:16,b:38},zeroY:false});
   vline(f,cfg.x10+cfg.c1*t,'rgba(203,213,225,.30)',[4,5],1,1);
   if(cfg.mode==='two')vline(f,cfg.x20+cfg.c2*t,'rgba(203,213,225,.30)',[4,5],1,1);
-  if(state.num&&march){
-    const un=samplePeriodic(numericState(t),xs);
-    polyline(f,xs,un,C.violet,2.0,[6,4],.95);
-  }
+  if(un)polyline(f,xs,un,C.violet,2.0,[6,4],.95);
   fillUnder(f,xs,ue,C.gold,.16,0);
   polyline(f,xs,ue,C.gold,2.6);
   const rec=trackAt(t);
@@ -911,7 +924,7 @@ function updateMetrics(){
     ss.innerHTML='<b>拟合结果：</b>快孤子从 x='+ms.x10.toFixed(2)+' 出发，t='+TMAX.toFixed(1)+' 时到达 '+
       (ms.x10+ms.d1+c.c1*TMAX).toFixed(2)+'，比自由运动多走了 '+ms.d1.toFixed(3)+'；慢孤子从 x='+ms.x20.toFixed(2)+
       ' 出发，比自由运动少走了 '+Math.abs(ms.d2).toFixed(3)+'。与解析公式的差分别是 '+e1.toFixed(3)+' 与 '+e2.toFixed(3)+
-      '（约 '+(100*e1/Math.abs(c.ps.fast)).toFixed(1)+'%），来自 t=0 处两峰约 2% 的尾部重叠。';
+      '。这里使用两个有限时刻的局部峰位测量。';
   }else{
     ss.innerHTML='当前参数下两峰在 t=0 或 t=3.2 处不可分辨，无法拟合位移。';
   }
@@ -925,8 +938,7 @@ function updateMetrics(){
   $('m-amax').textContent=isFinite(ueMax)?ueMax.toFixed(2)+' / '+(c.c1/2).toFixed(2):'—';
   const ps=$('prof-status');
   if(state.num){
-    ps.innerHTML='<b>谱方法数值解（金色）：</b>从 t=0 的精确剖面出发，用 FFT+2/3 去混叠+经典 RK4 推进；紫色虚线是同一时刻的精确解。'+
-      '两者在峰值处相差约 10⁻³ 量级，差别主要来自周期窗两端被截断的尾部。';
+    ps.textContent=march?'金色为解析剖面，紫色虚线为 FFT + RK4 得到的周期谱解。粉色和青色标注的是解析剖面的局部峰位。':'正在计算新参数下的谱解，金色解析剖面可先查看。';
   }else if(c.mode==='one'){
     ps.innerHTML='<b>单孤子：</b>金色曲线是精确行波解，峰值恒为 c/2 = '+(c.c/2).toFixed(2)+
       '，以速度 c = '+c.c.toFixed(2)+' 平移。虚线标出“无相互作用”时它应该出现的位置——对单孤子两者始终重合。';
@@ -972,7 +984,7 @@ function updateMetrics(){
       '。I₁ 几乎精确守恒（0 模态的右端项恒为 0），I₃ 对分辨率最敏感。';
     const ds=$('drift-status');
     ds.innerHTML='<b>怎么看：</b>纵轴是 log₁₀ 的相对漂移，越低越守恒。金色（I₁）贴在下边界附近说明它被格式精确保持；'+
-      '粉色（I₃）最高，因为 2/3 去混叠会丢掉一部分高频非线性相互作用。虚线是精确解在同一离散网格上的求积误差。';
+      '粉色（I₃）包含谱导数项，对空间分辨率尤其敏感。虚线是解析解在同一周期网格上的离散漂移。';
   }
 
   /* 振幅 */
@@ -1017,7 +1029,12 @@ function rebuild(fast){
   buildField();
   buildTracks();
   if(fast){ensureMarch(true);}
-  else{scheduleMarch();}
+  else{
+    march=null;
+    exactInv=null;
+    for(const id of ['inv','drift']){const f=fit($(id));f.ctx.clearRect(0,0,f.w,f.h);}
+    scheduleMarch();
+  }
   drawAll();
 }
 function stopPlay(){

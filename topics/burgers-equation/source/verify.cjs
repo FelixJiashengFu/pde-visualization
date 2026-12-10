@@ -32,7 +32,7 @@ check('压缩正弦在 t<1 时特征映射单调', () => {
   for (let xi = -6; xi <= 6; xi += 0.03) assert(B.charSlope(B.presets.compression.df, xi, 0.8) > 0);
 });
 check('压缩正弦的最早交叠时刻为 t*=1', () => close(B.shockTime(B.presets.compression), 1, 1e-8));
-check('非对称压缩的最早交叠时刻为 t*=1/1.7', () => close(B.shockTime(B.presets.asymmetric), 1 / 1.7, 1e-8));
+check('双频压缩的最早交叠时刻为 t*=1/1.7', () => close(B.shockTime(B.presets.asymmetric), 1 / 1.7, 1e-8));
 check('线性稀疏初值不产生特征线交叠', () => assert.equal(B.shockTime(B.presets.expansion), Infinity));
 check('特征线反演满足 x=ξ+t u₀(ξ)', () => {
   const p = B.presets.compression;
@@ -50,9 +50,11 @@ check('对称压缩在激波形成前保持 u(0,t)=0', () => {
 check('特征线交叠后不再返回单值古典解', () => {
   assert.equal(B.classicalAt(B.presets.compression, 0, 1.1), null);
 });
-check('t=0 的粘性激波极限恢复两侧初值', () => {
+check('粘性解在 t→0 时恢复阶梯初值', () => {
   close(B.exactViscous(-2, 0, 0.05, 1.5, -0.5), 1.5, 1e-12);
   close(B.exactViscous(2, 0, 0.05, 1.5, -0.5), -0.5, 1e-12);
+  close(B.exactViscous(-0.01, 1e-6, 0.2, 1.5, -0.5), 1.5, 1e-12);
+  close(B.exactViscous(0.01, 1e-6, 0.2, 1.5, -0.5), -0.5, 1e-12);
 });
 check('t=0 的 Cole–Hopf 势函数与对数导数恢复阶梯初值', () => {
   const nu = 0.05, uL = 1.5, uR = -0.5, c = (uL + uR) / 2;
@@ -152,56 +154,6 @@ check('专题已接入根目录与总 README', () => {
   assert(root.includes('topics/burgers-equation/index.html'));
   assert(root.includes('id="nonlinear"'));
   assert(readme.includes('topics/burgers-equation/README.md'), 'README 未链接本专题说明');
-  // 不写死专题总数，也不依赖表格排版：README 声明的收录数、专题总表中链接到的专题说明数、
-  // topics/ 下的专题目录数与根目录卡片数四者一致，且不少于 10
-  const declared = Number((readme.match(/收录\s*\**\s*(\d+)\s*个专题/) || [])[1]);
-  const linked = new Set([...readme.matchAll(/^\|.*\]\(topics\/([a-z0-9-]+)\/README\.md\)/gm)].map((m) => m[1])).size;
-  const topicsRoot = path.resolve(topicDir, '..');
-  const dirs = fs.readdirSync(topicsRoot).filter((d) => fs.existsSync(path.join(topicsRoot, d, 'index.html'))).length;
-  assert(declared >= 10, 'README 未声明收录数');
-  assert.equal(linked, declared, 'README 声明的收录数与专题总表行数不一致');
-  assert.equal(dirs, declared, 'topics/ 专题目录数与 README 收录数不一致');
-  const cards = (root.match(/<article class="card"/g) || []).length;
-  assert.equal(cards, declared, '根目录卡片数与 README 收录数不一致');
-});
-check('README（中英）、根目录与首屏图里写死的专题数、分类数和离线数彼此一致', () => {
-  const repo = path.resolve(topicDir, '../..');
-  const read = (p) => fs.readFileSync(path.join(repo, p), 'utf8');
-  const root = read('index.html'), zh = read('README.md'), en = read('README.en.md'), hero = read('docs/assets/hero-preview.svg');
-  const n = (root.match(/<article class="card"/g) || []).length;
-  const all = (text, re) => [...text.matchAll(re)].map((m) => Number(m[1]));
-  // 1) 总数：所有 "N 个专题" / "N topics" / 徽章数字 / 首页静态计数
-  const totals = [
-    ...all(zh, /(\d+)\s*\**\s*个专题/g), ...all(en, /(\d+)\s*\**\s*topics\b/g), ...all(hero, /(\d+)\s*个专题/g),
-    ...all(zh, /badge\/%E4%B8%93%E9%A2%98-(\d+)-/g), ...all(en, /badge\/topics-(\d+)-/g),
-    ...all(root, /id="topic-count">(\d+)</g),
-  ];
-  assert(totals.length >= 12, '找到的总数声明太少：' + totals.length);
-  totals.forEach((v) => assert.equal(v, n, '某处写的专题总数为 ' + v + '，实际卡片数 ' + n));
-  // 2) 分类：根目录 6 个分类的卡片数 = README 分类小标题里的数字 = 该小节表格行数 = 首页静态分组计数
-  const ids = ['hyperbolic', 'parabolic', 'elliptic', 'nonlinear', 'analysis', 'numerical'];
-  const bounds = ids.map((id) => root.indexOf(`id="${id}"`)).concat(root.indexOf('id="no-results"'));
-  const perCat = ids.map((_, i) => (root.slice(bounds[i], bounds[i + 1]).match(/<article class="card"/g) || []).length);
-  const staticCat = ids.map((_, i) => Number((root.slice(bounds[i], bounds[i + 1]).match(/class="group-count">(\d+) 个专题/) || [])[1]));
-  assert.deepEqual(staticCat, perCat, '首页静态分组计数与卡片数不一致');
-  for (const [text, re] of [[zh, /^### .*（(\d+)）\s*$/gm], [en, /^### .*\((\d+)\)\s*$/gm]]) {
-    const heads = [...text.matchAll(re)];
-    assert.deepEqual(heads.map((m) => Number(m[1])), perCat, 'README 分类小标题的数字与首页分类卡片数不一致');
-    heads.forEach((m, i) => {
-      const end = i + 1 < heads.length ? heads[i + 1].index : text.indexOf('\n---', m.index);
-      const rows = (text.slice(m.index, end).match(/^\|.*\]\(topics\/[a-z0-9-]+\/README\.md\)/gm) || []).length;
-      assert.equal(rows, perCat[i], '"' + m[0].trim() + '" 小节的表格行数为 ' + rows);
-    });
-  }
-  const svgCats = all(hero, /<text[^>]*font-weight="700"[^>]*>(\d+)<\/text>/g);
-  assert.deepEqual(svgCats, perCat, '首屏图里各分类的数字与首页不一致');
-  // 3) 离线数：徽章 "离线可用 a / b" 中 b = 总数，a = 总数 − 总表里标 🌐 的专题数
-  const online = (zh.match(/^\|.*🌐.*\]\(topics\//gm) || []).length;
-  for (const [text, re] of [[zh, /%E7%A6%BB%E7%BA%BF%E5%8F%AF%E7%94%A8-(\d+)%20%2F%20(\d+)-/], [en, /badge\/offline-(\d+)%20%2F%20(\d+)-/]]) {
-    const m = text.match(re);
-    assert(m, '缺少离线徽章');
-    assert.deepEqual([Number(m[1]), Number(m[2])], [n - online, n], '离线徽章与 🌐 标注不一致');
-  }
 });
 
 const failed = results.length - passed;

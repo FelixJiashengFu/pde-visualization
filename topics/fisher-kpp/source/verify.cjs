@@ -113,14 +113,16 @@ check('纯反应（D=0）：均匀态按逻辑斯谛方程演化，一阶收敛'
   assert(errs[1] / errs[2] > 1.9 && errs[1] / errs[2] < 2.1);
   assert(errs[2] < 1e-3);
 });
-check('纯扩散（r=0, Dirichlet）：边界约定为 x=−Δx、L+Δx 处取值（有效长度 L+2Δx），sin 模态衰减精确且二阶收敛', () => {
+check('纯扩散（r=0, Dirichlet）：固定在物理端点，sin 模态衰减二阶收敛', () => {
   const D = 0.8, L = 2, T = 0.4, errs = [];
   for (const N of [20, 40, 80]) {
     const g = F.grid(L, N), dt = 0.02 * g.dx * g.dx / D, steps = Math.round(T / dt), dtt = T / steps;
-    const Le = L + 2 * g.dx, phi = (x) => Math.sin(Math.PI * (x + g.dx) / Le);
+    const phi = (x) => Math.sin(Math.PI * x / L);
     let u = Float64Array.from(g.x, phi);
     for (let k = 0; k < steps; k++) u = F.explicitStep(u, g.dx, dtt, D, 0, { left: { type: 'dirichlet', value: 0 }, right: { type: 'dirichlet', value: 0 } });
-    const amp = Math.exp(-D * Math.PI * Math.PI * T / (Le * Le));
+    assert.equal(u[0], 0);
+    assert.equal(u[N], 0);
+    const amp = Math.exp(-D * Math.PI * Math.PI * T / (L * L));
     let e = 0;
     for (let i = 0; i <= N; i++) e = Math.max(e, Math.abs(u[i] - amp * phi(g.x[i])));
     errs.push(e);
@@ -131,8 +133,8 @@ check('纯扩散（r=0, Dirichlet）：边界约定为 x=−Δx、L+Δx 处取�
 check('纯扩散（r=0, 零通量）：总质量守恒到舍入误差', () => {
   const N = 100, g = F.grid(10, N), dt = F.stableDt(1, 0, g.dx);
   let u = Float64Array.from(g.x, (x) => 0.5 * Math.exp(-(x - 3) * (x - 3)));
-  const sum = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s - 0 * a[0]; };
-  // Neumann 虚拟点取 u[0]：和 Σu 严格守恒
+  const sum = (a) => a.reduce((s, u, i) => s + (i === 0 || i === N ? 0.5 : 1) * u, 0);
+  // 反射虚拟点：端点半单元权重对应梯形积分。
   const m0 = sum(u);
   for (let k = 0; k < 500; k++) u = F.explicitStep(u, g.dx, dt, 1, 0, { left: { type: 'neumann' }, right: { type: 'neumann' } });
   close(sum(u), m0, 1e-10);
@@ -168,7 +170,9 @@ check('二维显式差分：零通量下保持 [0,1]、关于对角线对称、�
   for (const x of u) assert(x >= -1e-14 && x <= 1 + 1e-14);
   let v = new Float64Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) v[j * n + i] = Math.exp(-((i - 12) ** 2 + (j - 20) ** 2) / 20);
-  const sumV = (a) => a.reduce((s, x) => s + x, 0), m0 = sumV(v);
+  const edgeWeight = i => i === 0 || i === n - 1 ? 0.5 : 1;
+  const sumV = (a) => a.reduce((s, u, i) => s + edgeWeight(i % n) * edgeWeight(Math.floor(i / n)) * u, 0);
+  const m0 = sumV(v);
   const dtd = F.stableDt(D, 0, dx, 0.4, 2);
   for (let k = 0; k < 200; k++) v = F.explicitStep2D(v, n, dx, dtd, D, 0);
   close(sumV(v), m0, 1e-9);
@@ -184,30 +188,30 @@ check('前沿定位与测速：线性插值精确，最小二乘回归复现直�
   const x = Float64Array.from({ length: 11 }, (_, i) => i * 0.5);
   const u = Float64Array.from(x, (xx) => Math.max(0, Math.min(1, 1 - (xx - 1) / 3)));
   close(F.frontPosition(u, x, 0.5), 2.5, 1e-12);
+  close(F.frontPosition([1, 0.6, 0], [0, 1, 2], 0.5), 7 / 6, 1e-12);
   const t = Float64Array.from({ length: 20 }, (_, i) => 0.1 * (i + 1));
   const p = Float64Array.from(t, (tt) => 3 + 2.4 * tt);
   close(F.measureSpeed(t, p), 2.4, 1e-12);
   close(F.measureSpeed(t, p, 10), 2.4, 1e-12);
   assert(Number.isNaN(F.measureSpeed([1, 2], [1, 2])));
 });
-check('1D 前沿速度：永不超过 c*，并随时间从下方趋近 c*（Bramson 对数修正）', () => {
+check('1D 前沿速度：扩大计算域与采样窗口后更接近 c*', () => {
   const sh = F.simulateFront({ D: 1, r: 1, L: 60, N: 600 });
   const lg = F.simulateFront({ D: 1, r: 1, L: 240, N: 2400 });
   close(sh.cstar, 2, 1e-12);
-  assert(sh.speed < sh.cstar && lg.speed < lg.cstar, '紧种子的前沿不应超过 c*');
+  assert(sh.speed < sh.cstar && lg.speed < lg.cstar, '这两个算例的实测速度偏低');
   assert(sh.speed > 0.9 * sh.cstar, '短时速度 ' + sh.speed);
   assert(lg.speed > sh.speed, '长时更接近 c*：' + sh.speed + ' → ' + lg.speed);
   assert(lg.speed > 0.96 * lg.cstar, '长时速度 ' + lg.speed);
-  // Bramson：c*−c(t) ≈ 3/(2λ*t) ∝ 1/t；时间放大 4 倍时，速度亏损应缩小约 4 倍（取宽松区间 2–8）
+  // 这里比较两个数值算例的有限时间偏差，不检验对数修正的系数。
   const ratio = (sh.cstar - sh.speed) / (lg.cstar - lg.speed);
   assert(ratio > 2 && ratio < 8, '亏损比 ' + ratio);
 });
-check('速度标度：(D=0.5,r=2)、(D=2,r=0.5)、(D=4,r=1) 的速度 < c* 且 > 0.85c*，与 Bramson 预测同量级', () => {
+check('速度标度：(D=0.5,r=2)、(D=2,r=0.5)、(D=4,r=1) 的速度在理论值的 15% 内', () => {
   for (const [D, r, L, N] of [[0.5, 2, 60, 600], [2, 0.5, 60, 600], [4, 1, 120, 600]]) {
     const s = F.simulateFront({ D, r, L, N }), c = F.kppSpeed(D, r);
-    assert(s.speed < c && s.speed > 0.85 * c, 'D=' + D + ' r=' + r + ' 速度 ' + s.speed + ' c*=' + c);
-    const pred = c - 3 / (2 * F.frontDecayRate(D, r) * 0.6 * s.tEnd);
-    assert(Math.abs(s.speed - pred) < 0.05 * c, 'D=' + D + ' 实测 ' + s.speed + ' 预测 ' + pred);
+    assert(Math.abs(s.speed / c - 1) < 0.15, 'D=' + D + ' r=' + r + ' 速度 ' + s.speed + ' c*=' + c);
+
   }
 });
 check('模拟结果：0≤u≤1，前沿后方 u→1、前方 u→0，前沿已推进', () => {

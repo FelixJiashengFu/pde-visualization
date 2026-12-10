@@ -29,7 +29,7 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
   <p>扩散把局部种子摊开，逻辑斯谛增长在后方不断“补货”，两者合起来把前沿推成一条匀速前进的行波。速度并不任意：线性化前沿给出 <i>c</i>(<i>λ</i>) = <i>Dλ</i> + <i>r</i>/<i>λ</i>，它在 <i>λ</i>* = √(<i>r</i>/<i>D</i>) 处取最小值 <i>c</i>* = 2√(<i>Dr</i>)。</p>
   <p class="sub">全部图形在浏览器内实时计算，单文件、可离线打开。长度、时间、扩散系数与增长率都是无量纲教学单位。</p>
   <nav class="nav" aria-label="页内导航">
-    <a href="#problem">方程与条件</a><a href="#analytic">解析结构</a><a href="#one">实验一 · 一维前沿</a><a href="#two">实验二 · 二维波前</a><a href="#val">实验三 · 波速验证</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">适用范围</a><a href="../../index.html">← 专题目录</a>
+    <a href="#problem">方程与条件</a><a href="#analytic">解析结构</a><a href="#one">实验一 · 一维前沿</a><a href="#two">实验二 · 二维波前</a><a href="#val">实验三 · 波速验证</a><a href="#derivation">推导</a><a href="#symbols">符号表</a><a href="#limits">适用范围</a><a href="#practice">实验指南</a><a href="../../index.html">← 专题目录</a>
   </nav>
 </header>
 <main class="wrap">
@@ -39,12 +39,12 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
   <h2>方程、条件与首屏速览</h2>
   <div class="grid2">
     <div class="card">
-      <h3>反应扩散方程与局部种子</h3>
+      <h3>反应扩散方程与单个右行前沿</h3>
       <div class="eq"><i>u</i><sub>t</sub> = <i>D</i> <i>u</i><sub>xx</sub> + <i>r</i> <i>u</i>(1 − <i>u</i>),&nbsp;&nbsp; <i>u</i> ∈ [0,1]</div>
       <p class="symbol-note"><b>读法：</b>“<i>u</i> 对时间的变化率，等于 <i>D</i> 乘二阶空间导数，加上 <i>r</i> 乘 <i>u</i>(1−<i>u</i>)”。扩散项把剖面摊平；逻辑斯谛项让 <i>u</i> 在 0 附近按 <i>r</i> 增长、在 1 附近受压制。<b>0</b> 是不稳定平衡（真空），<b>1</b> 是稳定平衡（已占据）。</p>
       <div class="eq"><i>u</i>(<i>x</i>,0) = ½(1 − tanh((<i>x</i> − <i>x</i><sub>0</sub>)/<i>w</i>)),&nbsp;&nbsp; <i>u</i>(0,<i>t</i>) = <i>u</i>(<i>L</i>,<i>t</i>) = 0</div>
-      <p class="symbol-note">种子左右各有一个 u=½ 的过渡层：左侧接近 1，右侧接近 0。<b>w</b> 是过渡层尺度；本页取 <b>w = 2/λ*</b>，让种子的尾部衰减率正好等于临界值 λ*（见推导第 4 步）。两端是 u=0 的“真空”边界。</p>
-      <div class="conclusion"><strong>一句话：</strong>种子向两侧推进，两个方向都以同一个速度 <i>c</i>* 前进——这正是“前沿速度由线性化尾部决定”的直观表现。</div>
+      <p class="symbol-note">初值在区间内部从左侧近 1 的平台过渡到右侧近 0。左端强制为零，会在附近形成边界层。<b>w</b> 是过渡层尺度；本页取 <b>w = 2/λ*</b>，让种子的尾部衰减率正好等于临界值 λ*（见推导第 4 步）。两端是 u=0 的“真空”边界。</p>
+      <div class="conclusion"><strong>一句话：</strong>实验追踪最右侧的 u=½ 等值点。它的有限时段速度与整直线上临界初值选出的渐近速度 <i>c</i>* 对比。</div>
     </div>
     <div class="viz-card card">
       <div class="viz-title"><h3>首屏速览：此刻的前沿</h3><span>与实验一共用同一份模拟</span></div>
@@ -100,7 +100,7 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
       <div class="control range"><label for="one-r">增长率 <i>r</i> <output id="one-r-o">1.00</output></label><input id="one-r" type="range" min="0.3" max="3" step="0.05" value="1"></div>
       <div class="control range"><label for="one-t">时间 t <output id="one-t-o">0.00</output></label><input id="one-t" type="range" min="0" max="1" step="0.002" value="0.5"></div>
       <div class="btns"><button id="one-play">▶ 播放</button><button class="ghost" id="one-reset">复位到 t=0</button></div>
-      <p class="hint">域长 <i>L</i>=60、<i>N</i>=500 个格点，种子起点 <i>x</i><sub>0</sub>=17，两端固定 <i>u</i>=0。整个时间历程在参数改变时一次性算好，滑块只是回放；粉色虚线就是 u=½ 的前沿。</p>
+      <p class="hint">域长 <i>L</i>=60、<i>N</i>=500 个空间子区间（501 个格点），种子起点 <i>x</i><sub>0</sub>=17，两端固定 <i>u</i>=0。整个时间历程在参数改变时一次性算好，滑块只是回放；粉色虚线就是 u=½ 的前沿。</p>
     </div>
     <div class="viz-grid">
       <div class="viz-card card">
@@ -136,14 +136,14 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
     </div>
     <div class="viz-grid">
       <div class="viz-card card">
-        <div class="viz-title"><h3>u(x,y,t) 热图</h3><span>粉线 = u=½ 等值线（按 64 个角度测得）</span></div>
+        <div class="viz-title"><h3>u(x,y,t) 热图</h3><span>粉线 = u=½ 等值线（沿 64 个角度插值得到）</span></div>
         <canvas id="two-map" class="plot" role="img" aria-label="二维 Fisher-KPP 圆形波前热图"></canvas>
         <div class="legend"><span><i class="swatch box" style="background:linear-gradient(90deg,#0a0e27,#2dd4bf,#fbbf24)"></i>u：0 → ½ → 1</span><span><i class="swatch" style="background:var(--pink)"></i>u=½ 等值线</span><span style="color:#cbd5e1"><i class="swatch" style="background:#cbd5e1"></i>中心</span></div>
       </div>
       <div class="viz-card card">
         <div class="viz-title"><h3>半径 R(t) 与瞬时径向速度</h3><span>横轴 t，纵轴半径</span></div>
         <canvas id="two-rad" class="plot" role="img" aria-label="圆形波前半径随时间增长"></canvas>
-        <div class="legend"><span><i class="swatch" style="background:var(--pink)"></i>实测 R(t)</span><span style="color:#cbd5e1"><i class="swatch dash"></i>R₀ + c*t（平面波速上界）</span><span><i class="swatch box" style="background:var(--cyan);border-radius:50%"></i>当前点</span></div>
+        <div class="legend"><span><i class="swatch" style="background:var(--pink)"></i>实测 R(t)</span><span style="color:#cbd5e1"><i class="swatch dash"></i>R₀ + c*t（平面波参照线）</span><span><i class="swatch box" style="background:var(--cyan);border-radius:50%"></i>当前点</span></div>
       </div>
     </div>
     <div class="readout">
@@ -162,7 +162,7 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
   <div class="card">
     <div class="controls">
       <div class="btns"><button id="val-run">↻ 重新测量</button></div>
-      <p class="hint">每次点击都会重跑 7 组 (D,r) 的一维模拟（域长 120、600 格点、两端 u=0）、5 组行波剖面与 3 个网格的收敛序列，约需 0.2 秒。</p>
+      <p class="hint">每次点击都会重跑 7 组 (D,r) 的一维模拟（域长 120、400 个子区间、两端 u=0）、5 组行波剖面与 3 个网格的收敛序列，约需 0.2 秒。</p>
     </div>
     <div class="viz-grid">
       <div class="viz-card card">
@@ -177,7 +177,7 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
       </div>
     </div>
     <div class="viz-card card" style="margin-top:16px">
-      <div class="viz-title"><h3>网格收敛：同一个 (D,r) 下的三个 Δx</h3><span>横轴 Δx（向右变细），纵轴实测波速</span></div>
+      <div class="viz-title"><h3>网格收敛：同一个 (D,r) 下的三个 Δx</h3><span>横轴 Δx（向左变细），纵轴实测波速</span></div>
       <canvas id="val-conv" class="plot short" role="img" aria-label="不同网格下实测波速的收敛"></canvas>
       <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Δx = 0.60</span><span><i class="swatch" style="background:var(--cyan)"></i>Δx = 0.30</span><span><i class="swatch" style="background:var(--gold)"></i>Δx = 0.15</span><span style="color:#cbd5e1"><i class="swatch dash"></i>理论 c*</span></div>
     </div>
@@ -185,7 +185,7 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
       <div class="metric"><label>平均相对误差 |c/c*−1|</label><strong id="val-mean">—</strong></div>
       <div class="metric"><label>最大相对误差</label><strong id="val-max">—</strong></div>
       <div class="metric"><label>过原点拟合斜率</label><strong id="val-slope">—</strong></div>
-      <div class="metric"><label>最细网格（Δx=0.15）误差</label><strong id="val-fine">—</strong></div>
+      <div class="metric"><label>最细网格（Δx=0.15）相对偏差</label><strong id="val-fine">—</strong></div>
     </div>
     <div class="status" id="val-s" aria-live="polite"></div>
   </div>
@@ -198,9 +198,9 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
     <div class="card step"><span class="step-num">1</span><h3>找行波</h3><p>令 <i>u</i>(<i>x</i>,<i>t</i>) = <i>f</i>(<i>ζ</i>)，<i>ζ</i> = <i>x</i> − <i>ct</i>。于是 <i>u</i><sub>t</sub> = −<i>c</i><i>f</i>′、<i>u</i><sub>xx</sub> = <i>f</i>″，方程变成二阶 ODE：<i>D</i><i>f</i>″ + <i>c</i><i>f</i>′ + <i>r</i><i>f</i>(1−<i>f</i>) = 0，边界条件 <i>f</i>(−∞)=1、<i>f</i>(+∞)=0。注意这里的 <i>c</i> 是待定的，不是给定的。</p></div>
     <div class="card step"><span class="step-num">2</span><h3>线性化前沿</h3><p>在右侧前沿 <i>f</i> ≪ 1，非线性项 <i>r</i><i>f</i>(1−<i>f</i>) ≈ <i>r</i><i>f</i>。代入指数试探解 <i>f</i> = <i>A</i>e<sup>−<i>λ</i>(<i>x</i>−<i>ct</i>)</sup> = <i>A</i>e<sup>−<i>λζ</i></sup>，得 <i>Dλ</i>² − <i>cλ</i> + <i>r</i> = 0，即 <i>c</i> = <i>Dλ</i> + <i>r</i>/<i>λ</i>。每一个衰减率 <i>λ</i> 对应一个“可以走多快”的线性速度。</p></div>
     <div class="card step"><span class="step-num">3</span><h3>取最小值</h3><p>d<i>c</i>/d<i>λ</i> = <i>D</i> − <i>r</i>/<i>λ</i>² = 0 给出 <i>λ</i>* = √(<i>r</i>/<i>D</i>)，此时 <i>c</i>(<i>λ</i>*) = <i>D</i>√(<i>r</i>/<i>D</i>) + <i>r</i>√(<i>D</i>/<i>r</i>) = 2√(<i>Dr</i>)。两项在这一点恰好相等，都是 √(<i>Dr</i>)。这就是 Fisher–KPP 的最小波速。</p></div>
-    <div class="card step"><span class="step-num">4</span><h3>为什么是最小值而不是最大值</h3><p>前沿的最前端是 <i>u</i> 极小的地方，那里只有线性动力学在起作用。初始剖面在远处的指数衰减率若快于 e<sup>−<i>λ</i>*ζ</sup>，前沿会“等”到 λ* 这一支接管，速度降到 <i>c</i>*；若慢于它，前沿会先以更快的线性速度铺开，再逐渐减速到 <i>c</i>*。所以渐近速度与初值细节无关，只由 <i>c</i>(<i>λ</i>) 的最小值决定——这是“被拉动的”前沿（pulled front）。</p></div>
-    <div class="card step"><span class="step-num">5</span><h3>有限时间的对数修正</h3><p>严格结论（Bramson）：初始扰动在右侧有界支撑时，前沿位置 <i>x</i><sub>*</sub>(<i>t</i>) = <i>c</i>*<i>t</i> − (3/(2<i>λ</i>*)) ln <i>t</i> + <i>O</i>(1)。因此任何有限时间窗内的线性拟合速度都系统性偏低，偏差 ~ (3/(2<i>λ</i>*))·ln(<i>t</i><sub>2</sub>/<i>t</i><sub>1</sub>)/(<i>t</i><sub>2</sub>−<i>t</i><sub>1</sub>)。实验三里 2% 的偏差主要来自这里，而不是格式误差。</p></div>
-    <div class="card step"><span class="step-num">6</span><h3>显式差分与离散最大值原理</h3><p>显式格式 <i>u</i><sub>j</sub><sup>n+1</sup> = <i>u</i><sub>j</sub> + <i>D</i>Δ<i>t</i>/Δ<i>x</i>²(<i>u</i><sub>j+1</sub>−2<i>u</i><sub>j</sub>+<i>u</i><sub>j−1</sub>) + <i>r</i>Δ<i>t</i>·<i>u</i><sub>j</sub>(1−<i>u</i><sub>j</sub>)。若 Δ<i>t</i>(2<i>D</i>/Δ<i>x</i>² + <i>r</i>) ≤ 1，新值是旧值的非负凸组合再加一个非负反应增量，于是 0 ≤ <i>u</i> ≤ 1 一直保持——离散解也服从最大值原理。本页取 0.4 作安全系数。</p></div>
+    <div class="card step"><span class="step-num">4</span><h3>为什么是最小值而不是最大值</h3><p>前沿的最前端是 <i>u</i> 极小的地方，那里只有线性动力学在起作用。在整直线上，右尾足够陡（例如紧支撑初值）时，前沿选出最小速度 <i>c</i>*。若右尾以 A e<sup>−λx</sup> 衰减且 0&lt;λ&lt;λ*、A&gt;0，则选出更快的渐近速度 <i>c</i>(λ)=Dλ+r/λ。临界指数 λ=λ* 仍选出 <i>c</i>*，但前沿位置的次阶修正取决于尾部形状。</p></div>
+    <div class="card step"><span class="step-num">5</span><h3>有限时间的对数修正</h3><p>严格结论（Bramson）：整直线上，右侧有界支撑等足够陡的初值给出 <i>x</i><sub>*</sub>(<i>t</i>) = <i>c</i>*<i>t</i> − [3/(2<i>λ</i>*)] ln <i>t</i> + <i>O</i>(1)。本页一维初值的未截断右尾恰为临界指数 A e<sup>−λ*x</sup>，其整直线对应的对数系数为 1/(2λ*)。页面在有限域和有限时间内测量，还叠加了离散误差，因此不拿这些拟合反推对数系数。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>显式差分与离散最大值原理</h3><p>显式格式 <i>u</i><sub>j</sub><sup>n+1</sup> = <i>u</i><sub>j</sub> + <i>D</i>Δ<i>t</i>/Δ<i>x</i>²(<i>u</i><sub>j+1</sub>−2<i>u</i><sub>j</sub>+<i>u</i><sub>j−1</sub>) + <i>r</i>Δ<i>t</i>·<i>u</i><sub>j</sub>(1−<i>u</i><sub>j</sub>)。若 Δ<i>t</i>(2<i>D</i>/Δ<i>x</i>² + <i>r</i>) ≤ 1，把更新记作 F(左,中,右)，此条件使 F 关于三个输入都单调不减。由于 F(0,0,0)=0、F(1,1,1)=1，区间 0 ≤ <i>u</i> ≤ 1 一直保持——离散解也服从最大值原理。本页取 0.4 作安全系数。</p></div>
   </div>
 </section>
 
@@ -231,12 +231,25 @@ main{padding-bottom:60px}section{margin:16px 0 44px}h2{font-size:1.5rem;margin:0
   <div class="card">
     <ul class="limit-list">
       <li><b>精确 vs 数值：</b><i>c</i>(<i>λ</i>) = <i>Dλ</i> + <i>r</i>/<i>λ</i>、<i>λ</i>* = √(<i>r</i>/<i>D</i>)、<i>c</i>* = 2√(<i>Dr</i>) 是精确结论；行波剖面由二阶 ODE 数值积分得到（RK4，步长 0.004–0.008，ODE 残差 ~10⁻⁷）；一维/二维的曲线都是显式差分的数值近似。</li>
-      <li><b>有限时间的测速偏低：</b>Bramson 修正使有限窗口内拟合出的速度比 <i>c</i>* 低几个百分点（实验三约 2%，实验一因窗口更短约 4–6%）。这不是格式误差：网格加密后偏差反而略微增大，因为离散格式本身的传播速度高于连续极限。</li>
-      <li><b>只有 c ≥ c* 的行波：</b><i>c</i> &lt; <i>c</i>* 时不存在连接 1 与 0 的行波解；页面把滑块限制在 <i>c</i>/<i>c</i>* ≥ 1。真正由初值“选出来”的速度永远是 <i>c</i>*，更快的行波需要专门的初值。</li>
-      <li><b>二维的曲率：</b>圆形前沿的瞬时径向速度低于平面波速，近似为 <i>c</i>* − <i>D</i>/<i>R</i>（eikonal）。半径越大越接近 <i>c</i>*；本页的读数会明确显示这一差距，而不是把 R(t) 的斜率当成 <i>c</i>*。</li>
+      <li><b>有限时间的测速偏低：</b>测值与 <i>c</i>* 的偏差同时受到初值暂态、测量窗口、截断边界与差分离散的影响。实验三的网格对比固定了窗口，可以观察这些设置下的离散误差。</li>
+      <li><b>只有 c ≥ c* 的行波：</b><i>c</i> &lt; <i>c</i>* 时不存在连接 1 与 0 的行波解；页面把滑块限制在 <i>c</i>/<i>c</i>* ≥ 1。足够陡或临界指数的右尾选出 <i>c</i>*，较慢衰减的尾部可以选出更快的速度。</li>
+      <li><b>二维的曲率：</b>远离外边界且前沿半径相对过渡层足够大时，单独考虑几何曲率的一阶估计为 <i>c</i>* − <i>D</i>/<i>R</i>（eikonal）。半径越大越接近 <i>c</i>*；早期暂态也影响实测速度，因此请把虚线与曲率读数作为对照。</li>
       <li><b>边界与维度：</b>一维实验用两端 u=0 的 Dirichlet 边界，二维实验用四周零通量；两者都只在有限域内有效。扩散系数、增长率都取常数，没有对流项、没有 Allee 效应（若 <i>r</i><i>u</i>(1−<i>u</i>) 换成双稳态，最小波速的选择机制会完全不同）。</li>
     </ul>
     <div class="conclusion"><strong>一句话：</strong>Fisher–KPP 把“前沿速度由最弱的环节决定”这件事画了出来：扩散项 <i>Dλ</i> 想让前沿更陡（走得更快），增长项 <i>r</i>/<i>λ</i> 想让前沿更缓，两者在 <i>λ</i>* = √(<i>r</i>/<i>D</i>) 处打平，给出唯一的最小速度 2√(<i>Dr</i>)。</div>
+  </div>
+</section>
+
+<section id="practice">
+  <h2>实验指南与资料</h2>
+  <div class="card">
+    <ol>
+      <li>在解析结构中令 (D,r)=(1,1)，比较 c/c*=1 与 1.5 的尾部。把 r 调到 2.25 后，核对 λ* 由 1 变为 1.5，c* 由 2 变为 3。</li>
+      <li>一维实验回到 t=0，再拖动时间滑块。用两个较晚时刻的 x<sub>R</sub> 差除以时间差，与页面的最小二乘读数比较。它们使用的采样窗口不同。</li>
+      <li>二维实验复位后分别记录 R≈7 与 R≈12 时的速度，并与 c*−D/R 比较。改变 D 或 r 后，检查图上的平面波参照线斜率随 c* 更新。</li>
+    </ol>
+    <p>Alfaro、Giletti 和 Xiao 在 2025 年分析了临界指数尾部乘以不同幂次因子时的结果。在相同最小渐近速度下，前沿相对匀速轨迹可出现对数滞后，也可出现对数超前。</p>
+    <p><a href="https://doi.org/10.1111/j.1469-1809.1937.tb02153.x">Fisher，The Wave of Advance of Advantageous Genes（1937）</a> · <a href="https://doi.org/10.1090/memo/0285">Bramson，Convergence of Solutions of the Kolmogorov Equation to Travelling Waves（1983）</a> · <a href="https://doi.org/10.1007/s00208-025-03231-5">Alfaro、Giletti 和 Xiao，The Bramson Correction in the Fisher–KPP Equation — From Delay to Advance（2025）</a></p>
   </div>
 </section>
 </main>
@@ -256,7 +269,7 @@ const FisherCore=(()=>{
   const muPlus=(D,r,c)=>(-c+Math.sqrt(c*c+4*D*r))/(2*D); // f→1 一侧的收敛速率
 
   /* ================= 初值 / 网格 ================= */
-  const seed=(x,x0,w)=>0.5*(1-Math.tanh((x-x0)/w));    // 局部种子
+  const seed=(x,x0,w)=>1/(1+Math.exp(2*(x-x0)/w));      // tanh 等价形式，保留很小的右尾
   const matchWidth=(D,r,factor=2)=>factor/frontDecayRate(D,r); // 让种子尾部衰减速率为 λ*
   function grid(L,N){const dx=L/N,x=new Float64Array(N+1);for(let i=0;i<=N;i++)x[i]=i*dx;return{x,dx}}
 
@@ -273,11 +286,13 @@ const FisherCore=(()=>{
     const n=u.length,out=new Float64Array(n),a=D*dt/(dx*dx);
     const left=(bc&&bc.left)||{type:'dirichlet',value:0};
     const right=(bc&&bc.right)||{type:'dirichlet',value:0};
-    for(let i=0;i<n;i++){
-      let l,rr;
-      if(i===0) l=left.type==='neumann'?u[0]:left.value; else l=u[i-1];
-      if(i===n-1) rr=right.type==='neumann'?u[n-1]:right.value; else rr=u[i+1];
+    const leftFixed=left.type==='dirichlet',rightFixed=right.type==='dirichlet';
+    if(leftFixed)out[0]=left.value;
+    if(rightFixed)out[n-1]=right.value;
+    for(let i=leftFixed?1:0;i<n-(rightFixed?1:0);i++){
       const ui=u[i];
+      const l=i===0?u[1]:i===1&&leftFixed?left.value:u[i-1];
+      const rr=i===n-1?u[n-2]:i===n-2&&rightFixed?right.value:u[i+1];
       out[i]=ui+a*(l-2*ui+rr)+dt*r*ui*(1-ui);
     }
     return out;
@@ -289,8 +304,8 @@ const FisherCore=(()=>{
       const row=j*n;
       for(let i=0;i<n;i++){
         const k=row+i,ui=u[k];
-        const l=i>0?u[k-1]:ui, rr=i<n-1?u[k+1]:ui;
-        const up=j>0?u[k-n]:ui, dn=j<n-1?u[k+n]:ui;
+        const l=i>0?u[k-1]:u[k+1], rr=i<n-1?u[k+1]:u[k-1];
+        const up=j>0?u[k-n]:u[k+n], dn=j<n-1?u[k+n]:u[k-n];
         out[k]=ui+a*(l+rr+up+dn-4*ui)+dt*r*ui*(1-ui);
       }
     }
@@ -309,8 +324,8 @@ const FisherCore=(()=>{
     }
     return NaN;
   }
-  function frontPosition(u,x,level=0.5){return crossing(u,x,u.length-2,0,level)}           // 最右侧前沿
-  function frontPositions(u,x,level=0.5){return[crossing(u,x,0,u.length-1,level),crossing(u,x,u.length-2,0,level)]}
+  function frontPosition(u,x,level=0.5){return crossing(u,x,u.length-1,0,level)}           // 最右侧前沿
+  function frontPositions(u,x,level=0.5){return[crossing(u,x,0,u.length-1,level),crossing(u,x,u.length-1,0,level)]}
   function measureSpeed(times,positions,from=0){
     let sx=0,sy=0,sxx=0,sxy=0,count=0;
     for(let i=from;i<times.length;i++){
@@ -336,6 +351,8 @@ const FisherCore=(()=>{
     const dt=tEnd/nSteps;
     let u=new Float64Array(N+1);
     for(let i=0;i<=N;i++)u[i]=seed(x[i],x0,w);
+    if(!o.bc?.left||o.bc.left.type==='dirichlet')u[0]=o.bc?.left?.value??0;
+    if(!o.bc?.right||o.bc.right.type==='dirichlet')u[N]=o.bc?.right?.value??0;
     const times=new Float64Array(nSteps),fr=new Float64Array(nSteps),fl=new Float64Array(nSteps);
     const snaps=[];
     const every=o.frames>1?Math.max(1,Math.floor(nSteps/(o.frames-1))):0;
@@ -357,15 +374,20 @@ const FisherCore=(()=>{
   /* ================= 二维径向前沿 ================= */
   function radialProfile(field,n,dx,cx,cy,level=0.5,angles=64){
     const radii=new Float64Array(angles);
-    const kmax=Math.ceil(n*0.75);
+    const kmax=Math.ceil(n*1.5),rayStep=dx/2;
+    function sample(i,j){
+      const x=Math.min(n-2,Math.floor(i)),y=Math.min(n-2,Math.floor(j)),fx=i-x,fy=j-y;
+      return (1-fy)*((1-fx)*field[y*n+x]+fx*field[y*n+x+1])
+        +fy*((1-fx)*field[(y+1)*n+x]+fx*field[(y+1)*n+x+1]);
+    }
     for(let a=0;a<angles;a++){
       const th=2*Math.PI*a/angles,ct=Math.cos(th),st=Math.sin(th);
       let found=NaN,prev=field[cy*n+cx],rPrev=0;
       for(let k=1;k<=kmax;k++){
-        const rr=k*dx;
-        const i=Math.round(cx+rr*ct/dx),j=Math.round(cy+rr*st/dx);
-        if(i<0||j<0||i>=n||j>=n)break;
-        const v=field[j*n+i];
+        const rr=k*rayStep;
+        const i=cx+rr*ct/dx,j=cy+rr*st/dx;
+        if(i<0||j<0||i>n-1||j>n-1)break;
+        const v=sample(i,j);
         if((prev-level)*(v-level)<=0&&prev!==v){found=rPrev+(rr-rPrev)*(level-prev)/(v-prev);break}
         prev=v;rPrev=rr;
       }
@@ -590,10 +612,10 @@ function oneDraw(){
   $('mini-v').textContent=fmt(sim.speed,2)+' / '+fmt(sim.cstar,2);
   const rel=sim.speed/sim.cstar-1;
   $('one-s').innerHTML='<b>t = '+t.toFixed(2)+'：</b>右侧前沿在 x_R = '+(Number.isFinite(pos[1])?pos[1].toFixed(2):'—')
-    +'，左侧前沿在 x_L = '+(Number.isFinite(pos[0])?pos[0].toFixed(2):'—')+'；种子向两侧同时推进，两边的 u=½ 位置关于 x₀ 近似对称地外移。'
-    +'整个运行窗口 [0,'+sim.tEnd.toFixed(1)+'] 内的线性拟合速度是 '+fmt(sim.speed,3)+'，理论 c* = '+fmt(sim.cstar,3)
+    +'，左端附近的 u=½ 交点 x_L = '+(Number.isFinite(pos[0])?pos[0].toFixed(2):'—')+'。左侧交点受零值边界影响；测速使用向右推进的前沿。'
+    +'拟合窗口约为 ['+(0.2*sim.tEnd).toFixed(1)+','+sim.tEnd.toFixed(1)+'] 内的线性拟合速度是 '+fmt(sim.speed,3)+'，理论 c* = '+fmt(sim.cstar,3)
     +'（相对偏差 '+pctS(rel)+'）。'
-    +'<span style="color:#aebbd4"> 偏差方向固定为偏低：严格结果里前沿位置约按 c*t − (3/(2λ*))ln t 前进，任何有限窗口的平均速度都会低于 c*；窗口越长、λ* 越大偏差越小。</span>';
+    +'<span style="color:#aebbd4"> 拟合舍弃了开头 20% 的步数。c* 是整直线上的渐近速度；有限时间、边界及网格都会影响读数。</span>';
   $('mini-s').innerHTML='<b>u=½ 前沿位置</b>随时间近似线性增长，斜率就是波速。当前 D='+ONE.D.toFixed(2)+'、r='+ONE.r.toFixed(2)
     +'，λ* = '+fmt(sim.lamStar,3)+'、c* = '+fmt(sim.cstar,3)+'；实测 '+fmt(sim.speed,3)+'。'
     +'<span style="color:#aebbd4"> 想看动画请到 <a href="#one">实验一</a>。</span>';
@@ -681,16 +703,11 @@ function twoSetup(){
     u[j*n+i]=FC.seed(rr,TWO.R0,w);
   }
   TWO.u=u;TWO.t=0;TWO.Rs=[];TWO.Ts=[];TWO.R=NaN;TWO.v=NaN;
-  const pre=Math.round(2.4/TWO.dt);
-  for(let k=0;k<pre;k++){
-    TWO.u=FC.explicitStep2D(TWO.u,n,dx,TWO.dt,D,r);TWO.t+=TWO.dt;
-    if(k%28===0)twoRecord(true);
-  }
-  twoRecord(false);
+  twoRecord();
   $('two-d-o').textContent=D.toFixed(2);$('two-r-o').textContent=r.toFixed(2);
   twoDraw();
 }
-function twoRecord(quiet){
+function twoRecord(){
   const n=TWO.n,dx=TWO.dx,cx=TWO.cx;
   const rp=FC.radialProfile(TWO.u,n,dx,cx,cx,0.5,64);
   if(Number.isFinite(rp.mean)){
@@ -699,7 +716,7 @@ function twoRecord(quiet){
     const k=TWO.Rs.length;
     if(k>=2){const dT=TWO.Ts[k-1]-TWO.Ts[k-2];if(dT>1e-9)TWO.v=(TWO.Rs[k-1]-TWO.Rs[k-2])/dT}
   }
-  if(!quiet)TWO.radii=rp.radii;
+  TWO.radii=rp.radii;
 }
 function twoDraw(){
   const n=TWO.n,L=TWO.L,dx=TWO.dx;
@@ -721,10 +738,11 @@ function twoDraw(){
   dot(f,cx,cx,'#cbd5e1',3);
   label(f,'R='+fmt(TWO.R,2),f.p.l+8,f.p.t+14,C.pink,'left','top');
   /* R(t) 曲线 */
-  const tMax=8.5, rMax=20;
+  const tMax=Math.max(1, (0.42*L-TWO.R0)/TWO.cstar+2, TWO.t*1.05);
+  const rMax=Math.max(0.5*L,TWO.R0+TWO.cstar*tMax)*1.08;
   const g=frame($('two-rad'),{x:[0,tMax],y:[0,rMax],xl:'t',yl:'R'});
-  polyline(g,[0,tMax],[TWO.R0,TWO.R0+2*tMax],'#cbd5e1',1.4,[7,5],.8);
-  label(g,'R₀ + c*t',g.X(tMax)-8,g.Y(TWO.R0+2*tMax)+16,'#cbd5e1aa','right','bottom');
+  polyline(g,[0,tMax],[TWO.R0,TWO.R0+TWO.cstar*tMax],'#cbd5e1',1.4,[7,5],.8);
+  label(g,'R₀ + c*t',g.X(tMax)-8,g.Y(TWO.R0+TWO.cstar*tMax)+16,'#cbd5e1aa','right','bottom');
   polyline(g,TWO.Ts,TWO.Rs,C.pink,2.4);
   if(TWO.Rs.length)dot(g,TWO.Ts[TWO.Ts.length-1],TWO.Rs[TWO.Rs.length-1],C.cyan,4.5);
   $('two-rt').textContent=fmt(TWO.t,2);
@@ -734,13 +752,13 @@ function twoDraw(){
   const cs=FC.kppSpeed(TWO.D,TWO.r);
   $('two-s').innerHTML='<b>圆盘前沿：</b>扩散 + 增长把半径 4.5 的种子推成一个圆环，u=½ 等值线基本保持圆形（粉线）。'
     +'平面波的 c* = 2√(Dr) = '+fmt(cs,3)+'，但弯曲前沿的推进会被曲率拖慢，eikonal 近似给出 c ≈ c* − D/R = '+fmt(TWO.cstar-TWO.D/TWO.R,3)
-    +'（R = '+fmt(TWO.R,2)+'）。图上白色虚线是“若一开始就以 c* 前进”的上界 R₀ + c*t，实测曲线（粉）始终在它下方，斜率随 R 增大而逼近它。';
+    +'（R = '+fmt(TWO.R,2)+'）。图上白色虚线 R₀ + c*t 表示从初始半径起以平面波速度推进的参照，粉线为实测半径。';
 }
 function twoTick(){
   if(!TWO.playing)return;
   const n=TWO.n;
   for(let k=0;k<8;k++){TWO.u=FC.explicitStep2D(TWO.u,n,TWO.dx,TWO.dt,TWO.D,TWO.r);TWO.t+=TWO.dt}
-  twoRecord(false);twoDraw();
+  twoRecord();twoDraw();
   if(TWO.R>0.42*TWO.L){twoStop();$('two-s').innerHTML+='<span style="color:#fbbf24"> 前沿已接近边界，动画停止；按“复位”重来。</span>';return}
   TWO.raf=requestAnimationFrame(twoTick);
 }
@@ -809,12 +827,12 @@ function valDraw(){
   const dec=VAL.decay;
   const decErr=dec.map(d=>Math.abs(d.raw/d.lamStar-1));
   const corrErr=dec.map(d=>Math.abs(d.corr/d.lamStar-1));
-  $('val-s').innerHTML='<b>波速：</b>7 组 (D,r) 的实测波速落在 y=x 下方一点点，平均偏差 '+pctS(mean)
-    +'、最大 '+pctS(mx)+'，过原点拟合斜率 '+fmt(slope,3)+'。偏差全部来自有限时间的对数修正（见推导第 5 步），随窗口加长会继续变小。'
+  $('val-s').innerHTML='<b>波速：</b>7 组 (D,r) 的实测波速与理论值的平均绝对相对差为 '+pctS(mean)
+    +'、最大 '+pctS(mx)+'，过原点拟合斜率 '+fmt(slope,3)+'。这些测量混合了暂态和离散误差。'
     +'<br><b>衰减率：</b>临界剖面 ζe^(−λ*ζ) 的局部斜率是 λ* − 1/ζ，直接测量的偏差平均 '+pctS(decErr.reduce((s,v)=>s+v,0)/dec.length)
     +'；加上 1/ζ 修正后平均偏差降到 '+pctS(corrErr.reduce((s,v)=>s+v,0)/corrErr.length)+'（图上的实心点）。'
-    +'<br><b>网格：</b>同一个 (D,r) 下 Δx 从 0.60 减到 0.15，实测速度 1.891 → 1.949 → 1.967，单调逼近理论值 2.000；'
-    +'最细网格的偏差 '+pctS(fine.meas/2-1)+'。剩下的差距主要是对数修正而不是离散误差。';
+    +'<br><b>网格：</b>同一个 (D,r) 下 Δx 从 0.60 减到 0.15，实测速度为 '+cv.map(point=>fmt(point.meas,3)).join(' → ')+'；'
+    +'最细网格与理论速度的相对差 '+pctS(fine.meas/2-1)+'。四舍五入后的数字仍受有限时间和边界影响。';
 }
 
 /* ================= 事件绑定 ================= */

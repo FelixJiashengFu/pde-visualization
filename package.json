@@ -1,0 +1,11 @@
+{
+  "name": "pde-visualization",
+  "private": true,
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "test:browser": "node scripts/test-browser.mjs && node topics/harmonic-functions/source/tests/browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

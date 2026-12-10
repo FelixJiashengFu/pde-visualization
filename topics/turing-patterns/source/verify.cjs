@@ -338,7 +338,7 @@ check('单文件：无外部脚本/样式/字体/CDN，必需控件与画布齐�
   assert(html.includes('lang="zh-CN"'));
   assert(!/<script[^>]+src=/i.test(html), '存在外部脚本引用');
   assert(!/<link[^>]+href=["']?https?:/i.test(html), '存在外部样式引用');
-  assert(!/https?:\/\//i.test(html), '存在外部 URL 引用');
+  assert(!/https?:\/\//i.test(html.replace(/<a\b[^>]*>/gi, '')), '存在外部资源 URL 引用');
   assert(!/cdn|mathjax|katex|googleapis/i.test(html), '存在外部资源关键字');
   for (const id of ['dsp-ratio', 'dsp-a', 'dsp-b', 'pat-preset', 'pat-F', 'pat-k', 'pat-Dv', 'pat-view', 'pat-seed',
     'st-play', 'st-reset', 'st-reseed', 'st-seed', 'st-profile', 'st-canvas']) {

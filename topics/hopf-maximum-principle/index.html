@@ -71,8 +71,8 @@ p{margin-bottom:13px;color:#d3dcea}
 }
 
 /* cards */
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:14px;margin:20px 0}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:20px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px;margin:20px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:20px 0}
 .card{
   background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px 20px
 }
@@ -151,7 +151,7 @@ input[type=range]{width:190px;accent-color:var(--cy)}
 /* charts */
 .chartbox{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px 20px}
 .chartbox .ct{font-size:14px;font-weight:600;margin-bottom:2px}
-.chartbox .cs{font-size:12.5px;color:var(--tx3);margin-bottom:12px}
+.chartbox .cs{overflow-x:auto;font-size:12.5px;color:var(--tx3);margin-bottom:12px}
 canvas.chart{width:100%;display:block}
 .status{
   margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13.5px;
@@ -747,6 +747,17 @@ footer{padding:30px 0 46px;color:var(--tx3);font-size:13px}
     <b>几何本质。</b> Hopf 引理把"函数在边界的表现"与"它在内部的微分不等式"连接起来：
     微分不等式 $\Delta u\ge0$ 是一种<b>刚性</b>约束，不允许函数在边界最值点"抹平"。
     这也是所有椭圆型方程正则性理论的共同主题——解不能随意地平坦。
+  </div>
+</section>
+
+<section id="practice">
+  <h2>检验障碍函数的阈值</h2>
+  <div class="card">
+    <ol>
+      <li>保持 $n=3$、$R=1$、$\rho=0.5$，比较 $\alpha=5,6,8$。在 $\Delta v$ 曲线读出靠近内球面的位置，确认临界值为 6。</li>
+      <li>选 $\alpha=8$，沿外球面法向检查 $v(R)=0$ 和 $\partial_\nu v(R)&lt;0$。证明显式给出 $\partial_\nu u(x_0)\ge-\varepsilon\,\partial_\nu v(R)&gt;0$。</li>
+      <li>用中心在原点的单位球和解析例子 $u(x)=x_1$。核对 $\Delta u=0$，在 $x_0=(1,0,\ldots,0)$ 处外法向导数为 1。再考虑常数函数，确认内部严格不等式的作用。</li>
+    </ol>
   </div>
 </section>
 

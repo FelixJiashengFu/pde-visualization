@@ -97,12 +97,15 @@ check('三维 IVP：原点正则，u(0,t)=u0(ct)+ct·u0′(ct)', () => {
     close(C.ivp3D(u0, 1e-4, t, 1), ex, 1e-6);
   }
 });
-check('三维强 Huygens：球壳过后 |u| < 1e-10（精确静止，仅余 Gaussian 截断）', () => {
+check('三维：紧支集脉冲壳后为零，高斯初值尾部 |u| < 1e-10', () => {
+  const compact = r => Math.max(0, 1 - r * r) ** 4;
+  assert(Math.abs(C.ivp3D(compact, 3, 3.5, c)) > 0.01, '壳内应有信号');
+  assert(C.ivp3D(compact, 3, 4.1, c) === 0, '壳外应严格归零');
   let m = 0;
   for (const r0 of [2, 3, 5]) for (let t = (r0 + 7 * SIG) / c; t <= 12; t += 0.05) m = Math.max(m, Math.abs(C.ivp3D(u0, r0, t, 1)));
   assert(m < 1e-10, 'max|u| = ' + m);
 });
-check('一维 d\'Alembert：初值、波动方程残差、脉冲过后归零', () => {
+check('一维 d\'Alembert：初值、波动方程残差、零初速的高斯尾部', () => {
   close(C.dalembert1D(u0, 0.7, 0, 2), u0(0.7), 1e-15);
   const u = function (x, t) { return C.dalembert1D(u0, x, t, 1.4); };
   const h = 1e-3, x = 1.1, t = 0.6;

@@ -173,7 +173,7 @@ check('errorNorm / residualNorm：常数偏移 c 给出 cN（2 范数）、c（�
   close(C.errorNorm(v, u, N, '2'), 0.25 * N, 1e-12); close(C.errorNorm(v, u, N, 'inf'), 0.25, 1e-12); close(C.errorNorm(u, u, N, '2'), 0, 0);
 });
 check('单文件结构：无外部资源，≥3 个实验 canvas 与 status，内核不触碰 DOM', () => {
-  assert(!/(src|href)\s*=\s*["']https?:/i.test(html), '外部资源引用'); assert(!/@import|url\(\s*["']?https?:/i.test(html));
+  assert(!/<(?!a\b)[a-z][^>]*\b(?:src|href)\s*=\s*["']https?:/i.test(html), '外部资源引用'); assert(!/@import|url\(\s*["']?https?:/i.test(html));
   assert((html.match(/<canvas /g) || []).length >= 6, 'canvas 数量'); assert((html.match(/class="status"/g) || []).length >= 3, 'status 数量');
   assert(!/\b(document|window|navigator|getElementById|requestAnimationFrame)\b/.test(match[1]), '内核含 DOM 依赖');
   assert(/<style>[\s\S]*--bg:#0b1020[\s\S]*--orange:#fb923c/.test(html), '缺少统一配色变量');

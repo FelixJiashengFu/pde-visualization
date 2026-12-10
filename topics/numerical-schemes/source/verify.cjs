@@ -339,7 +339,7 @@ check('页面为单文件离线页：无外部脚本、样式、字体或 CDN', 
   assert(!/<script[^>]+src=/i.test(html), '存在外部脚本');
   assert(!/<link[^>]+rel="stylesheet"/i.test(html), '存在外部样式表');
   assert(!/@import/i.test(html), '存在 @import');
-  assert(!/https?:\/\//i.test(html), '存在外部 URL');
+  assert(!/https?:\/\//i.test(html.replace(/<a\b[^>]*>/gi, '')), '存在外部资源 URL');
   assert(html.includes('--bg:#0b1020'), '缺少配色变量 --bg');
   assert(html.includes('--cyan:#2dd4bf'), '缺少配色变量 --cyan');
 });

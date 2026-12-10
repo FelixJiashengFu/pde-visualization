@@ -11,30 +11,31 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: '20'
-      - name: 逐个专题运行数值验证
-        shell: bash
-        run: |
-          set -u
-          shopt -s nullglob
-          files=(topics/*/source/verify.cjs)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "没有找到任何验证脚本"
-            exit 1
-          fi
-          fail=0
-          for f in "${files[@]}"; do
-            echo "::group::$f"
-            if node "$f"; then
-              echo "PASS $f"
-            else
-              echo "FAIL $f"
-              fail=1
-            fi
-            echo "::endgroup::"
-          done
-          exit $fail
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: 验证目录、单文件构建和专题数学
+        run: node scripts/verify.mjs
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
