@@ -1,6 +1,6 @@
 # PDE Visualization
 
-[简体中文](README.md) · **English** · [Live catalog](https://felixjiashengfu.github.io/pde-visualization/) · [v1.0.0 source release](https://github.com/FelixJiashengFu/pde-visualization/releases/tag/v1.0.0) · [Experiment notebook](docs/experiments/README.md)
+[简体中文](README.md) · **English** · [Live catalog](https://felixjiashengfu.github.io/pde-visualization/) · [Latest source release](https://github.com/FelixJiashengFu/pde-visualization/releases/latest) · [Experiment notebook](docs/experiments/README.md)
 
 [![CI](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml/badge.svg)](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml)
 [![Release](https://img.shields.io/github/v/release/FelixJiashengFu/pde-visualization)](https://github.com/FelixJiashengFu/pde-visualization/releases/latest)

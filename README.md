@@ -1,6 +1,6 @@
 # PDE Visualization · 偏微分方程可视化
 
-**简体中文** · [English](README.en.md) · [在线目录](https://felixjiashengfu.github.io/pde-visualization/) · [v1.0.0 源码发布](https://github.com/FelixJiashengFu/pde-visualization/releases/tag/v1.0.0) · [实验复现指南](docs/experiments/README.md)
+**简体中文** · [English](README.en.md) · [在线目录](https://felixjiashengfu.github.io/pde-visualization/) · [最新源码发布](https://github.com/FelixJiashengFu/pde-visualization/releases/latest) · [实验复现指南](docs/experiments/README.md)
 
 [![CI](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml/badge.svg)](https://github.com/FelixJiashengFu/pde-visualization/actions/workflows/verify-topic-math.yml)
 [![Release](https://img.shields.io/github/v/release/FelixJiashengFu/pde-visualization)](https://github.com/FelixJiashengFu/pde-visualization/releases/latest)
