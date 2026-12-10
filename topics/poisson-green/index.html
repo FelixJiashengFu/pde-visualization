@@ -208,7 +208,9 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
     <div class="card step"><span class="step-num">3</span><h3>半平面：为什么是“减”</h3><p>区域 Ω={y&gt;0} 的边界是直线。把源 ξ=(ξ₁,ξ₂) 关于这条直线反射得 ξ*=(ξ₁,−ξ₂)。对边界上任意点 x，距离 |x−ξ| 与 |x−ξ*| 相等，所以 Φ(x−ξ)−Φ(x−ξ*)=0。而 x 在 Ω 内部时两个距离不等，差不为零。减法既保留了“源在 ξ”的奇性，又刚好在边界上归零。</p></div>
     <div class="card step"><span class="step-num">4</span><h3>圆盘与球：反演点 ξ/|ξ|²</h3><p>单位圆（球）的镜像是反演：ξ*=ξ/|ξ|²，满足 |ξ||ξ*|=1。关键恒等式是：当 |x|=1 时 |x−ξ*| = |x−ξ|/|ξ|。于是二维里把第二项写成 (1/2π)log(|ξ||x−ξ*|)，三维里把它写成 1/(4π|ξ||x−ξ*|)，两项在 |x|=1 上恰好相等、相减归零；而在区域内部，第二项是光滑的调和函数，不引入新奇性。</p></div>
     <div class="card step"><span class="step-num">5</span><h3>表示公式：Green 第二恒等式</h3><p>对 u 与 G(x,·) 用 Green 第二恒等式：∫<sub>Ω</sub>(uΔG−GΔu) = ∮<sub>∂Ω</sub>(u∂<sub>ν</sub>G−G∂<sub>ν</sub>u)。代入 ΔG=δ、Δu=f、G|<sub>∂Ω</sub>=0、u|<sub>∂Ω</sub>=g，左边变成 u(x)−∫Gf，右边只剩 ∮g∂<sub>ν</sub>G，移项即得 u(x)=∫Gf+∮g∂<sub>ν</sub>G。边界项的形状由 ∂<sub>ν</sub>G 决定：上半平面它就是 Poisson 核 (1/π)x₂/((x₁−s)²+x₂²)，对 s 积分等于 1。</p></div>
-    <div class="card step"><span class="step-num">6</span><h3>矩形：特征函数展开与五点格式</h3><p>在 [0,a]×[0,b] 上，−Δ 的特征函数是 sin(mπx/a)sin(nπy/b)，特征值 λ<sub>mn</sub>=(mπ/a)²+(nπ/b)²。把 δ 也按这组正交基展开，就得到 G 的双重正弦级数（分母带负号，因为 Δ=−(−Δ)）。数值上把 Ω 划成正方形网格，用五点格式 Δ<sub>h</sub>u<sub>ij</sub>=(u<sub>i+1,j</sub>+u<sub>i−1,j</sub>+u<sub>i,j+1</sub>+u<sub>i,j−1</sub>−4u<sub>ij</sub>)/h²=f<sub>ij</sub>，红黑 SOR 以单步最大更新量小于 10⁻¹³ 为停止阈值。内点的方程残差用 Δ<sub>h</sub>u−f 另行计算，光滑解的格式截断误差为 O(h²)。</p></div>
+    <div class="card step"><span class="step-num">6</span><h3>矩形：特征函数展开与五点格式</h3><p>在 [0,a]×[0,b] 上，−Δ 的特征函数是 sin(mπx/a)sin(nπy/b)，特征值 λ<sub>mn</sub>=(mπ/a)²+(nπ/b)²。把 δ 也按这组正交基展开，就得到 G 的双重正弦级数（分母带负号，因为 Δ=−(−Δ)）。数值上把 Ω 划成正方形网格，使用五点格式。</p>
+      <div class="eq" tabindex="0" role="region" aria-label="五点差分公式">Δ<sub>h</sub>u<sub>ij</sub> = (u<sub>i+1,j</sub> + u<sub>i−1,j</sub> + u<sub>i,j+1</sub> + u<sub>i,j−1</sub> − 4u<sub>ij</sub>) / h² = f<sub>ij</sub></div>
+      <p>红黑 SOR 以单步最大更新量小于 10⁻¹³ 为停止阈值。内点的方程残差用 Δ<sub>h</sub>u−f 另行计算，光滑解的格式截断误差为 O(h²)。</p></div>
   </div>
 </section>
 
