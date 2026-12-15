@@ -1,0 +1,67 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "morse-oscillator",
+  "parameters": {
+    "mass": 1.9,
+    "depth": 37500,
+    "a": 1.85,
+    "v": 2
+  },
+  "baseline": {
+    "mass": 0.98,
+    "depth": 37500,
+    "a": 1.85,
+    "v": 2
+  },
+  "controls": [
+    {
+      "key": "mass",
+      "label": "约化质量 μ",
+      "unit": "u"
+    },
+    {
+      "key": "depth",
+      "label": "阱深 Dₑ / hc",
+      "unit": "cm⁻¹"
+    },
+    {
+      "key": "a",
+      "label": "势阱参数 a",
+      "unit": "Å⁻¹"
+    },
+    {
+      "key": "v",
+      "label": "振动量子数 v",
+      "unit": ""
+    }
+  ],
+  "readings": [
+    {
+      "name": "零点能 / hc",
+      "value": 1059.5175880765298,
+      "unit": "cm⁻¹"
+    },
+    {
+      "name": "所选能级 / hc",
+      "value": 5145.758372415597,
+      "unit": "cm⁻¹"
+    },
+    {
+      "name": "跃迁波数",
+      "value": 1952.0226513893012,
+      "unit": "cm⁻¹"
+    },
+    {
+      "name": "非谐红移",
+      "value": 182.19548156046358,
+      "unit": "cm⁻¹"
+    }
+  ],
+  "check": {
+    "name": "能级相对误差",
+    "value": 0.009113995587672896,
+    "unit": "%"
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/morse-oscillator/index.html?modelVersion=1&mass=1.9&depth=37500&a=1.85&v=2&ref=0.98%2C37500%2C1.85%2C2"
+}

@@ -1,0 +1,67 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "porous-catalyst",
+  "parameters": {
+    "radius": 30,
+    "De": 2,
+    "k": 0.1,
+    "Cs": 1
+  },
+  "baseline": {
+    "radius": 120,
+    "De": 0.8,
+    "k": 0.65,
+    "Cs": 1
+  },
+  "controls": [
+    {
+      "key": "radius",
+      "label": "颗粒半径 R",
+      "unit": "μm"
+    },
+    {
+      "key": "De",
+      "label": "有效扩散系数 Dₑ",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "k",
+      "label": "一级速率 k",
+      "unit": "s⁻¹"
+    },
+    {
+      "key": "Cs",
+      "label": "表面浓度 cₛ",
+      "unit": "mM"
+    }
+  ],
+  "readings": [
+    {
+      "name": "Thiele 模数",
+      "value": 0.21213203435596426,
+      "unit": ""
+    },
+    {
+      "name": "有效因子",
+      "value": 99.70127995475141,
+      "unit": "%"
+    },
+    {
+      "name": "球心浓度",
+      "value": 0.9925391890268006,
+      "unit": "mM"
+    },
+    {
+      "name": "表面内向通量",
+      "value": 0.9970127995475142,
+      "unit": "μmol/(m²·s)"
+    }
+  ],
+  "check": {
+    "name": "有效因子差值",
+    "value": 1.2593469511656963e-7,
+    "unit": ""
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/porous-catalyst/index.html?modelVersion=1&radius=30&De=2&k=0.1&Cs=1&ref=120%2C0.8%2C0.65%2C1"
+}

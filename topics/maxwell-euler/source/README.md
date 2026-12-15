@@ -1,5 +1,7 @@
 # Maxwell 方程组 与 Euler 方程组 · 可视化讲解
 
+> 本专题的原始构建命令生成课程正文。随后请在仓库根目录运行 `npm run build`，把共用导航写入离线页。详见[构建指南](../../../site/README.md)。
+
 > PDE 仓库目录约定：本文件所在的 `source/` 保留可编辑源码、数值内核、图像和检查脚本；原单文件版 `standalone.html` 现为专题入口 [`../index.html`](../index.html)。在此目录执行 `node build.mjs` 会重建 `index.html` 与 `../index.html`。下面沿用原项目的文件说明；其中的 `standalone.html` 均指专题入口。
 
 对应 **Strauss《Partial Differential Equations: An Introduction》§13.1 电磁学** 与 **§13.2 流体与声学**。

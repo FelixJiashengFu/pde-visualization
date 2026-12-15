@@ -1,0 +1,74 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "reaction-diffusion",
+  "parameters": {
+    "D": 1,
+    "kf": 0,
+    "kr": 0,
+    "sigma": 30,
+    "t": 2
+  },
+  "baseline": {
+    "D": 1,
+    "kf": 0.45,
+    "kr": 0.15,
+    "sigma": 30,
+    "t": 2
+  },
+  "controls": [
+    {
+      "key": "D",
+      "label": "扩散系数 D",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "kf",
+      "label": "正向速率 k₊",
+      "unit": "s⁻¹"
+    },
+    {
+      "key": "kr",
+      "label": "逆向速率 k₋",
+      "unit": "s⁻¹"
+    },
+    {
+      "key": "sigma",
+      "label": "初始标准差 σ₀",
+      "unit": "μm"
+    },
+    {
+      "key": "t",
+      "label": "时间 t",
+      "unit": "s"
+    }
+  ],
+  "readings": [
+    {
+      "name": "A 占比",
+      "value": 100,
+      "unit": "%"
+    },
+    {
+      "name": "B 占比",
+      "value": 0,
+      "unit": "%"
+    },
+    {
+      "name": "当前标准差",
+      "value": 70,
+      "unit": "μm"
+    },
+    {
+      "name": "总量 / 面积",
+      "value": 75.1988050899329,
+      "unit": "μmol/m²"
+    }
+  ],
+  "check": {
+    "name": "积分相对偏差",
+    "value": 5.737986434883879e-7,
+    "unit": ""
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/reaction-diffusion/index.html?modelVersion=1&D=1&kf=0&kr=0&sigma=30&t=2&ref=1%2C0.45%2C0.15%2C30%2C2"
+}

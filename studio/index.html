@@ -1,0 +1,3079 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="用同一个扩散系数，联动计算脉冲展宽、计时安培电流、循环伏安峰和扩散 NMR 回波。再从单项观测反算 D。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20role%3D%22img%22%20aria-label%3D%22PDE%20Visualization%22%3E%0A%20%20%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23091722%22%2F%3E%0A%20%20%3Cg%20transform%3D%22translate(4%205)%22%20fill%3D%22none%22%3E%3Cg%20stroke%3D%22%2360e6cf%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%222.4%22%3E%3Cpath%20d%3D%22M2%2015C11%2015%2010%203%2018%203S25%2024%2038%2010%22%20opacity%3D%221%22%2F%3E%3Cpath%20d%3D%22M2%2020C11%2020%2010%208%2018%208S25%2027%2038%2015%22%20opacity%3D%220.84%22%2F%3E%3Cpath%20d%3D%22M2%2025C11%2025%2010%2013%2018%2013S25%2030%2038%2020%22%20opacity%3D%220.6799999999999999%22%2F%3E%3Cpath%20d%3D%22M2%2030C11%2030%2010%2018%2018%2018S25%2033%2038%2025%22%20opacity%3D%220.52%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
+<title>扩散系数联动实验 · PDE Visualization</title>
+<style>:root {
+  --pv-bg: #08131c;
+  --pv-panel: #0d1c28;
+  --pv-raised: #122532;
+  --pv-chart: #091723;
+  --pv-line: #243a47;
+  --pv-edge: #345361;
+  --pv-text: #edf6f9;
+  --pv-sub: #a6bdcb;
+  --pv-aqua: #60e6cf;
+  --pv-gold: #ffbf76;
+  --pv-blue: #8abfff;
+  --pv-font:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --pv-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  --pv-width: min(1256px, calc(100% - 96px));
+}
+.pv-top,
+.pv-after,
+.pv-finder,
+.pv-toast {
+  color-scheme: dark;
+  background: var(--pv-bg);
+  color: var(--pv-text);
+  font: 14px/1.55 var(--pv-font);
+  letter-spacing: normal;
+  text-align: left;
+  box-sizing: border-box;
+}
+:is(.pv-top, .pv-after, .pv-finder) * {
+  box-sizing: border-box;
+}
+:is(.pv-top, .pv-after, .pv-finder) :is(a, button, input, kbd) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: normal;
+  text-decoration: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
+}
+:is(.pv-top, .pv-after, .pv-finder) :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+:is(.pv-top, .pv-after, .pv-finder) [hidden] {
+  display: none !important;
+}
+.pv-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.pv-top {
+  border-bottom: 1px solid var(--pv-line);
+  position: relative;
+  z-index: 12;
+}
+.pv-inner {
+  width: var(--pv-width);
+  margin: auto;
+}
+.pv-top .pv-inner {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 32px;
+}
+.pv-top .pv-brand {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1;
+  gap: 10px;
+  white-space: nowrap;
+}
+.pv-brand svg {
+  color: var(--pv-aqua);
+  display: block;
+  width: 34px;
+}
+.pv-brand small {
+  font: 500 18px/1 var(--pv-font);
+  letter-spacing: -0.6px;
+  margin-left: 1px;
+  color: var(--pv-text);
+}
+.pv-crumb,
+.pv-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--pv-sub);
+}
+.pv-crumb {
+  border-left: 1px solid var(--pv-line);
+  padding-left: 28px;
+}
+.pv-divider {
+  color: #627e90;
+}
+.pv-crumb b,
+.pv-finder b,
+.pv-more b {
+  font: 600 12px/1 var(--pv-mono);
+  color: var(--pv-aqua);
+}
+.pv-actions {
+  margin-left: auto;
+  gap: 6px;
+}
+.pv-actions :is(a, button),
+button.pv-favorite,
+.pv-search button {
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--pv-sub);
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  flex: none;
+}
+.pv-actions button[data-switch] {
+  width: auto;
+  gap: 9px;
+  background: var(--pv-panel);
+  border-color: var(--pv-line);
+  padding: 0 11px;
+  margin-left: 6px;
+  color: var(--pv-text);
+}
+.pv-top kbd {
+  font: 13px var(--pv-mono);
+  border: 1px solid var(--pv-edge);
+  border-radius: 4px;
+  color: var(--pv-sub);
+  padding: 1px 6px;
+}
+.pv-actions :is(a, button):hover,
+button.pv-favorite:hover,
+.pv-search button:hover {
+  background: var(--pv-raised);
+  color: var(--pv-aqua);
+}
+button.pv-favorite[aria-pressed='true'] {
+  color: var(--pv-gold);
+}
+button.pv-favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.pv-top a:hover,
+.pv-after a:hover {
+  color: var(--pv-aqua);
+}
+.pv-after {
+  padding: 24px 0;
+  border-top: 1px solid var(--pv-line);
+}
+.pv-pager,
+.pv-more,
+.pv-tail {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.pv-pager {
+  justify-content: space-between;
+}
+.pv-pager span,
+.pv-tail a,
+.pv-more a {
+  color: var(--pv-sub);
+}
+.pv-more {
+  margin: 22px 0;
+  padding: 22px 0;
+  border-block: 1px solid var(--pv-line);
+}
+.pv-more a {
+  gap: 8px;
+}
+.pv-more a svg {
+  width: 15px;
+}
+.pv-tail {
+  font-size: 13px;
+}
+.pv-tail a:first-child {
+  margin-right: auto;
+}
+dialog.pv-finder {
+  width: min(600px, calc(100% - 24px));
+  padding: 0;
+  margin: auto;
+  border-radius: 15px;
+  border: 1px solid var(--pv-edge);
+  box-shadow: 0 30px 120px #0009;
+  overflow: hidden;
+  max-height: 90dvh;
+}
+.pv-finder::backdrop {
+  background: #020810bc;
+  backdrop-filter: blur(5px);
+}
+.pv-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--pv-line);
+  padding: 10px 14px 10px 22px;
+}
+.pv-search input {
+  flex: 1;
+  font-size: 17px;
+  background: transparent;
+  outline: none;
+  height: 44px;
+}
+.pv-search:focus-within {
+  border-bottom-color: var(--pv-aqua);
+}
+.pv-search input::placeholder {
+  color: var(--pv-sub);
+}
+.pv-shortcuts {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 22px 0;
+  color: var(--pv-aqua);
+  font-size: 13px;
+}
+.pv-shortcuts a:hover {
+  text-decoration: underline;
+}
+.pv-result {
+  color: var(--pv-sub);
+  padding: 14px 22px 9px;
+  font-size: 13px;
+}
+.pv-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(460px, 55dvh);
+  padding: 4px 10px 12px;
+}
+.pv-list a {
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.pv-list a :is(b, small) {
+  flex: none;
+}
+.pv-list small {
+  margin-left: auto;
+  color: var(--pv-sub);
+  font-size: 12px;
+}
+.pv-list a:is(:hover, :focus, [aria-current]) {
+  background: var(--pv-raised);
+}
+.pv-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  border-radius: 8px;
+  border: 1px solid var(--pv-edge);
+  padding: 11px 16px;
+  background: #193340;
+  box-shadow: 0 4px 20px #0004;
+  width: max-content;
+  max-width: 90vw;
+}
+.pv-toast[hidden] {
+  display: none;
+}
+:is(.pv-top, .pv-after, .pv-list, .pv-search) :is(a, button):focus-visible,
+button.pv-favorite:focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 1px;
+}
+@media (max-width: 1080px) {
+  :root {
+    --pv-width: calc(100% - 56px);
+  }
+  .pv-top .pv-inner {
+    gap: 18px;
+  }
+  .pv-crumb {
+    padding-left: 16px;
+    gap: 10px;
+  }
+  .pv-more {
+    gap: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .pv-crumb .pv-divider,
+  .pv-crumb a:nth-of-type(2),
+  .pv-top kbd {
+    display: none;
+  }
+  .pv-crumb {
+    border: 0;
+    padding: 0;
+  }
+  .pv-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pv-pager a:nth-child(2) {
+    display: none;
+  }
+  .pv-pager a:last-child {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .pv-pager span {
+    display: none;
+  }
+  .pv-more {
+    display: grid;
+    gap: 10px;
+  }
+}
+@media (max-width: 660px) {
+  :root {
+    --pv-width: calc(100% - 32px);
+  }
+  .pv-top .pv-inner {
+    gap: 8px;
+    min-height: 58px;
+  }
+  .pv-top .pv-brand {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .pv-brand svg {
+    width: 28px;
+  }
+  .pv-top[data-topic] .pv-brand small,
+  .pv-crumb .pv-icon,
+  .pv-crumb b,
+  .pv-list small {
+    display: none;
+  }
+  .pv-crumb {
+    font-size: 13px;
+    margin-left: 4px;
+  }
+  .pv-actions {
+    gap: 0;
+  }
+  .pv-actions button[data-switch] {
+    font-size: 13px;
+    gap: 5px;
+    margin-left: 0;
+    padding: 0 8px;
+  }
+  .pv-tail {
+    gap: 12px;
+  }
+  .pv-pager,
+  .pv-list a {
+    font-size: 14px;
+    gap: 10px;
+  }
+}
+@media (max-width: 390px) {
+  .pv-actions .pv-savefile {
+    display: none;
+  }
+  .pv-top .pv-inner {
+    gap: 5px;
+  }
+  .pv-tail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  .pv-top,
+  .pv-after,
+  .pv-toast,
+  .pv-finder {
+    display: none !important;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  color: var(--pv-text);
+  background: var(--pv-bg);
+  font: 16px/1.65 var(--pv-font);
+  -webkit-font-smoothing: antialiased;
+}
+:is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--pv-aqua);
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: var(--pv-aqua);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:is(button, a, input, select, summary, canvas, [tabindex]):focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 3px;
+}
+:where(h1, h2, h3, figure, p) {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.lab {
+  width: var(--pv-width);
+  margin: auto;
+  padding: 36px 0 50px;
+}
+.lab-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.lab-meta,
+.chapter-title > span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--pv-aqua);
+  font: 600 12px/1.5 var(--pv-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.lab-meta i {
+  width: 18px;
+  height: 1px;
+  background: var(--pv-edge);
+}
+.lab-meta a {
+  flex-shrink: 0;
+}
+.lab-heading h1 {
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  margin: 10px 0;
+}
+.lab-heading p,
+.lab p {
+  color: var(--pv-sub);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
+.lab-btn,
+.presets button,
+.dialog-title button,
+.files button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--pv-text);
+  border-radius: 7px;
+  border: 1px solid var(--pv-edge);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.lab-btn:hover,
+.presets button:hover,
+.files button:hover {
+  border-color: var(--pv-aqua);
+  text-decoration: none;
+  background: #12313b;
+}
+.lab-btn.emphasis {
+  background: var(--pv-aqua);
+  border-color: var(--pv-aqua);
+  color: #072121;
+  font-weight: 650;
+}
+.lab-btn.emphasis:hover,
+#play:hover {
+  background: #92f6e4;
+}
+.lab-btn .pv-icon {
+  width: 16px;
+}
+#lab-warning,
+noscript {
+  padding: 14px;
+  margin: 0 0 14px;
+  border: 1px solid #ad7944;
+  color: var(--pv-gold);
+}
+.studio,
+.analysis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(325px, 30%);
+  gap: 20px;
+  align-items: stretch;
+}
+.lab-main,
+.settings,
+.analysis,
+.theory-layout > *,
+.chart,
+.interpret {
+  min-width: 0;
+}
+.lab-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+}
+.chart,
+.settings,
+.measure,
+.interpret,
+#comparison,
+.notes,
+.bridge {
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-line);
+  border-radius: 13px;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--pv-chart);
+}
+.lab h2,
+#lab-dialog h2,
+#share-dialog h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.chart-top,
+.settings-header,
+.compare-title,
+.dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chart-top {
+  padding: 15px 21px 0;
+}
+.chart-top h2,
+.settings-header h2,
+.compare-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chart-top h2 span,
+.derivation h3 span {
+  font: 500 13px/1.6 var(--pv-mono);
+  color: var(--pv-aqua);
+}
+.chart-top h2 b {
+  font-weight: 650;
+}
+.image-save,
+.settings-header button {
+  display: inline-flex;
+  font-size: 13px;
+  line-height: 1;
+  align-items: center;
+  gap: 5px;
+  color: var(--pv-sub);
+  min-height: 32px;
+  flex-shrink: 0;
+}
+.image-save:hover,
+.settings-header button:hover {
+  color: var(--pv-aqua);
+}
+:is(.image-save, .settings-header button) svg {
+  width: 15px;
+  height: 15px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  color: var(--pv-sub);
+  font-size: 13px;
+  margin: 9px 22px 6px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 18px;
+  display: inline-block;
+  border-bottom: 2px solid var(--series);
+}
+.legend i.dash {
+  border-bottom-style: dashed;
+}
+.plot-surface {
+  position: relative;
+  min-height: 305px;
+  flex: 1;
+  margin: 0 8px;
+}
+#primary-panel:has(.field-plot) .plot-surface {
+  min-height: 395px;
+}
+.lab .plot-surface canvas,
+.compare-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.probe {
+  min-height: 40px;
+  padding: 9px 20px;
+  border-top: 1px solid #182d3b;
+  color: var(--pv-sub);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.probe.reading {
+  color: var(--pv-aqua);
+}
+.measure {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 17px 0;
+}
+.measure > div {
+  padding: 0 19px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.measure > div + div {
+  border-left: 1px solid var(--pv-line);
+}
+.measure span,
+.check span {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.measure b,
+.check strong {
+  font: 600 clamp(17px, 1.57vw, 24px)/1.3 var(--pv-mono);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+.measure > div:first-child b,
+.check strong {
+  color: var(--pv-aqua);
+}
+.measure small,
+.check small {
+  font-size: 12.5px;
+  color: var(--pv-sub);
+  display: inline-block;
+  margin-left: 6px;
+}
+.settings,
+.interpret {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.settings-header h2 svg,
+.compare-title h2 svg {
+  color: var(--pv-aqua);
+}
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 13px 0 11px;
+  gap: 7px;
+}
+.presets button {
+  font-size: 13px;
+  padding: 5px 6px;
+  border: 1px solid var(--pv-line);
+  background: var(--pv-raised);
+  color: var(--pv-sub);
+  min-height: 34px;
+}
+.presets button[aria-pressed='true'],
+.pin[aria-pressed='true'] {
+  background: #103739;
+  border-color: #337669;
+  color: var(--pv-aqua);
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex-grow: 1;
+}
+.knob {
+  padding: 5px 0;
+  line-height: 1.35;
+  min-width: 0;
+}
+.knob[data-off] {
+  opacity: 0.55;
+}
+.knob-header,
+.knob-header > div,
+.sweep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.knob label {
+  font-size: 13.5px;
+  color: #d6e4eb;
+}
+.knob input[type='number'] {
+  width: 62px;
+  height: 28px;
+  border: 1px solid var(--pv-line);
+  border-radius: 5px;
+  background: var(--pv-chart);
+  appearance: textfield;
+  -moz-appearance: textfield;
+  text-align: right;
+  padding: 2px 6px;
+  color: var(--pv-aqua);
+  font: 500 14px/1.3 var(--pv-mono);
+}
+.knob input::-webkit-inner-spin-button,
+.knob input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.knob .unit {
+  font-size: 12px;
+  color: var(--pv-sub);
+  white-space: nowrap;
+}
+.knob .unit:empty {
+  display: none;
+}
+.knob select {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 7px 0;
+  background: var(--pv-chart);
+  border: 1px solid var(--pv-edge);
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 0 9px;
+}
+.knob input[type='range'] {
+  display: block;
+  appearance: none;
+  width: 100%;
+  padding: 0;
+  height: 23px;
+  cursor: pointer;
+  margin: 1px 0 0;
+  background: linear-gradient(to right, var(--pv-aqua) var(--fill, 0%), #34515f var(--fill, 0%)) center /
+    100% 4px no-repeat;
+}
+.knob input:disabled {
+  cursor: default;
+}
+.knob input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pv-aqua);
+  box-shadow: 0 0 0 3px #173a41;
+}
+.knob input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pv-aqua);
+}
+.sweep {
+  gap: 14px;
+  padding: 10px 0 9px;
+  margin-top: 7px;
+  border-top: 1px solid var(--pv-line);
+}
+.sweep .knob {
+  flex: 1;
+}
+#play {
+  background: var(--pv-aqua);
+  color: #082426;
+  width: 39px;
+  height: 39px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#play[aria-pressed='false'] svg:last-child,
+#play[aria-pressed='true'] svg:first-child {
+  display: none;
+}
+#play svg {
+  stroke-width: 2.7px;
+}
+#play svg:first-child {
+  fill: currentColor;
+}
+.pin {
+  width: 100%;
+}
+.analysis {
+  margin-top: 20px;
+}
+.analysis .plot-surface {
+  min-height: 260px;
+}
+.interpret {
+  gap: 14px;
+}
+.interpret p,
+.notes p,
+.lab details {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.check {
+  padding: 15px 0;
+  border-block: 1px solid var(--pv-line);
+  margin-top: auto;
+}
+.check p {
+  margin-top: 9px;
+}
+.lab details summary {
+  cursor: pointer;
+  color: var(--pv-aqua);
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab details p,
+.lab details details {
+  margin-top: 8px;
+}
+#comparison {
+  margin-top: 18px;
+  padding: 18px 22px;
+}
+#comparison p {
+  font-size: 14px;
+  margin: 9px 0;
+}
+#compare-body {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+#compare-data {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+#compare-body table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#compare-body :is(td, th) {
+  padding: 7px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--pv-line);
+}
+#compare-body th {
+  font-weight: 550;
+  color: var(--pv-sub);
+}
+#compare-body tr > :first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.compare-field {
+  position: relative;
+  flex: 0 0 280px;
+  height: 265px;
+}
+.compare-field canvas {
+  cursor: default;
+}
+.theory,
+.bridges {
+  padding-top: 50px;
+}
+.chapter-title {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  border-bottom: 1px solid var(--pv-line);
+  padding-bottom: 17px;
+  margin-bottom: 24px;
+}
+.chapter-title h2 {
+  font-size: 24px;
+}
+.chapter-title a {
+  margin-left: auto;
+  font-size: 14px;
+}
+.theory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 30%);
+  gap: 36px;
+  align-items: start;
+}
+.derivation + .derivation {
+  margin-top: 28px;
+}
+.lab h3 {
+  font-size: 17px;
+  color: var(--pv-text);
+  font-weight: 650;
+}
+.derivation h3 span {
+  margin-right: 9px;
+}
+.math-display {
+  margin: 12px 0;
+  padding: 17px 18px;
+  border-left: 2px solid var(--pv-aqua);
+  background: #10202c;
+  overflow-x: auto;
+  color: #f2f9ff;
+}
+.math-display math {
+  font-size: 1.22em;
+  min-width: max-content;
+  margin: 0 auto;
+}
+.derivation p {
+  line-height: 1.85;
+  font-size: 15px;
+}
+.notes {
+  padding: 22px;
+}
+.notes h3 {
+  margin-bottom: 9px;
+  font-size: 16px;
+}
+.notes h3:not(:first-child) {
+  margin-top: 22px;
+}
+.notes a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.notes a svg {
+  width: 14px;
+  height: 14px;
+}
+.bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.bridge {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 6px;
+  color: var(--pv-text);
+}
+.bridge:hover {
+  text-decoration: none;
+  border-color: var(--pv-aqua);
+}
+.bridge span,
+.bridge small {
+  color: var(--pv-sub);
+  font-size: 14px;
+}
+.bridge span {
+  font: 12px var(--pv-mono);
+  color: var(--pv-aqua);
+  margin-bottom: 7px;
+}
+.bridge b {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+}
+.bridge em {
+  font: normal 13px/1.6 var(--pv-font);
+  color: var(--pv-gold);
+  padding-top: 4px;
+}
+body:has(.lab) .pv-more {
+  display: none;
+}
+body:has(.lab) .pv-tail {
+  margin-top: 20px;
+  border-top: 1px solid var(--pv-line);
+  padding-top: 20px;
+}
+.lab ~ dialog:not(.pv-finder) {
+  border: 1px solid var(--pv-edge);
+  width: min(425px, calc(100% - 24px));
+  background: var(--pv-panel);
+  border-radius: 15px;
+  color: var(--pv-text);
+  padding: 22px;
+}
+.lab ~ dialog::backdrop {
+  background: #020810bc;
+  backdrop-filter: blur(5px);
+}
+.dialog-title button {
+  padding: 6px;
+  min-height: 34px;
+}
+.files {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.files button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 15px;
+  gap: 12px;
+}
+.files button svg {
+  color: var(--pv-aqua);
+}
+.files small {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 13px;
+}
+#file-status:not(:empty),
+#share-dialog p {
+  color: var(--pv-sub);
+  font-size: 14px;
+  margin: 15px 0;
+}
+#share-field {
+  width: 100%;
+  padding: 10px;
+  background: var(--pv-chart);
+  border: 1px solid var(--pv-edge);
+  border-radius: 6px;
+}
+@media (max-width: 1100px) {
+  .lab {
+    padding-top: 26px;
+  }
+  .lab-heading {
+    gap: 15px;
+  }
+  .studio,
+  .analysis {
+    gap: 14px;
+  }
+  .measure > div {
+    padding: 0 12px;
+  }
+  .measure small {
+    display: block;
+    margin: 3px 0 0;
+  }
+  .settings,
+  .interpret {
+    padding: 15px 18px;
+  }
+}
+@media (max-width: 880px) {
+  .studio,
+  .analysis,
+  .theory-layout {
+    grid-template-columns: 1fr;
+  }
+  .theory-layout {
+    gap: 22px;
+  }
+  .settings .controls,
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 22px;
+  }
+  .presets {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .settings .controls {
+    align-items: center;
+  }
+  .bridge-grid {
+    grid-template-columns: 1fr;
+  }
+  .analysis {
+    margin-top: 14px;
+  }
+  .measure small {
+    display: inline-block;
+    margin-left: 5px;
+  }
+  #compare-body {
+    display: block;
+  }
+}
+@media (max-width: 570px) {
+  .lab {
+    padding: 22px 0 26px;
+  }
+  .lab-heading {
+    margin-bottom: 15px;
+  }
+  .lab-meta,
+  .chapter-title > span {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  .lab-heading h1 {
+    font-size: 29px;
+  }
+  .lab-heading p {
+    font-size: 15px;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .toolbar .lab-btn {
+    font-size: 12.5px;
+    padding: 0 8px;
+    gap: 4px;
+    min-height: 36px;
+  }
+  .toolbar .lab-btn svg {
+    width: 14px;
+  }
+  .lab h2 {
+    font-size: 16px;
+  }
+  .chart-top {
+    padding: 10px 12px 0;
+  }
+  .chart-top h2 {
+    gap: 6px;
+  }
+  .chart-top h2 span {
+    display: none;
+  }
+  .chart-top button {
+    font-size: 12px;
+  }
+  .plot-surface {
+    min-height: 242px;
+    margin: 0 2px;
+  }
+  #primary-panel:has(.field-plot) .plot-surface {
+    min-height: min(94vw, 390px);
+  }
+  .legend {
+    margin: 5px 12px;
+    font-size: 12px;
+    gap: 3px 12px;
+  }
+  .legend i {
+    width: 14px;
+  }
+  .probe {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .measure {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 0;
+    row-gap: 14px;
+  }
+  .measure > div:nth-child(odd) {
+    border: 0;
+  }
+  .measure span {
+    margin-bottom: 3px;
+  }
+  .measure b {
+    font-size: 18px;
+  }
+  .measure small {
+    font-size: 11px;
+  }
+  .settings .controls {
+    display: block;
+  }
+  .presets {
+    grid-template-columns: 1fr 1fr;
+  }
+  .settings,
+  .interpret,
+  #comparison,
+  .bridge,
+  .notes {
+    padding: 15px;
+  }
+  .knob input[type='number'] {
+    height: 32px;
+    font-size: 16px;
+  }
+  .knob input[type='range'] {
+    height: 28px;
+  }
+  .chapter-title {
+    margin-bottom: 16px;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  .chapter-title h2 {
+    font-size: 21px;
+  }
+  .chapter-title > span {
+    display: none;
+  }
+  .math-display {
+    font-size: 14px;
+    padding: 12px 10px;
+  }
+  .theory,
+  .bridges {
+    padding-top: 28px;
+  }
+  .lab .bridge-grid {
+    gap: 10px;
+  }
+  .lab .derivation p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .toolbar .lab-btn svg {
+    display: none;
+  }
+  .toolbar .lab-btn {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .lab-meta {
+    letter-spacing: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+@media print {
+  .toolbar,
+  .settings,
+  .lab .image-save,
+  .bridges,
+  .chapter-title a {
+    display: none;
+  }
+  .studio,
+  .analysis,
+  .theory-layout {
+    display: block;
+  }
+  .chart,
+  .measure,
+  .notes,
+  .derivation {
+    break-inside: avoid;
+    margin: 12px 0;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+  body {
+    --pv-width: 100%;
+  }
+}
+
+.to-studio {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--pv-aqua);
+  background: #103038;
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.to-studio svg:last-child {
+  margin-left: auto;
+}
+
+.pv-top .pv-actions .jump {
+  width: auto;
+  padding: 0 10px;
+  color: var(--pv-aqua);
+  font-weight: 550;
+}
+.connected .lab-heading {
+  margin-bottom: 20px;
+}
+.parameter-deck {
+  background: var(--pv-panel);
+  padding: 16px 22px;
+  border: 1px solid var(--pv-line);
+  border-radius: 12px;
+}
+.knobs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+.knobs .knob-header {
+  flex-wrap: wrap;
+}
+.knobs .knob-header .unit {
+  font-size: 11px;
+}
+.preset-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--pv-line);
+  padding-top: 12px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.preset-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pv-sub);
+  font-size: 13px;
+  min-height: 33px;
+  border: 1px solid var(--pv-line);
+  padding: 0 10px;
+  border-radius: 6px;
+}
+.preset-row :is(button[aria-pressed='true'], button:hover) {
+  color: var(--pv-aqua);
+  background: #103739;
+  border-color: #337669;
+}
+#pin-d {
+  margin-left: auto;
+}
+.keyline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--pv-sub);
+  margin: 20px 0 12px;
+  font-size: 14px;
+}
+.keyline .signal,
+.keyline .reference {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--pv-mono);
+  color: var(--pv-text);
+}
+.keyline .signal:before,
+.keyline .reference:before {
+  content: '';
+  width: 22px;
+  border-bottom: 2px solid var(--pv-aqua);
+}
+.keyline .reference:before {
+  border-bottom: 2px dashed #e4e8ff;
+}
+.instrument-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.instrument-grid .plot-surface {
+  min-height: 224px;
+}
+.instrument-grid canvas {
+  cursor: default !important;
+}
+.instrument-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+  padding: 10px 21px;
+  color: var(--pv-sub);
+}
+.instrument-reading strong {
+  color: var(--pv-aqua);
+  font: 600 23px var(--pv-mono);
+}
+.instrument-reading small {
+  margin-left: auto;
+  font: 13px var(--pv-mono);
+  color: #ceddf9;
+}
+.instrument-grid .chart-top a {
+  font-size: 13px;
+}
+.instrument-grid .chart-top a svg {
+  width: 14px;
+  margin-left: 3px;
+}
+#inverse .chapter-title {
+  margin-bottom: 14px;
+}
+#reset-table {
+  margin-left: auto;
+}
+.inverse-list {
+  border-block: 1px solid var(--pv-line);
+  margin: 18px 0;
+}
+.inverse-row {
+  padding: 16px 0;
+  display: grid;
+  grid-template-columns: 1fr 24% 35%;
+  gap: 16px;
+  align-items: center;
+}
+.inverse-row + .inverse-row {
+  border-top: 1px solid var(--pv-line);
+}
+.inverse-row small {
+  display: block;
+  color: var(--pv-sub);
+  font: 14px/1.6 var(--pv-mono);
+  margin-top: 6px;
+}
+.inverse-row input,
+#copy-value {
+  width: 155px;
+  max-width: 80%;
+  height: 40px;
+  border: 1px solid var(--pv-edge);
+  background: var(--pv-panel);
+  color: var(--pv-text);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.inverse-row input[aria-invalid='true'] {
+  border-color: var(--pv-gold);
+}
+.inverse-row output {
+  color: var(--pv-aqua);
+  font: 14px/1.55 var(--pv-mono);
+}
+#comparison-note {
+  color: var(--pv-text);
+  margin-bottom: 11px;
+}
+.hint {
+  font-size: 14px;
+}
+.conditions {
+  margin-top: 24px;
+}
+.conditions p {
+  margin-top: 10px;
+}
+.studio-end {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--pv-aqua);
+  font-size: 14px;
+}
+@media (max-width: 1050px) {
+  .knobs {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 32px;
+  }
+  .inverse-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .inverse-row div:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .instrument-grid {
+    grid-template-columns: 1fr;
+  }
+  .parameter-deck {
+    padding: 12px;
+  }
+  .knobs {
+    gap: 8px 16px;
+  }
+  .keyline {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .preset-row button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  #pin-d {
+    margin-left: 0;
+  }
+  .instrument-reading {
+    padding: 9px 12px;
+  }
+  .inverse-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #reset-table {
+    min-height: 35px;
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 560px) {
+  .knobs .knob-header {
+    display: grid;
+  }
+  .knob-header label {
+    font-size: 13px;
+  }
+  .connected .lab-heading h1 {
+    font-size: clamp(22px, 6.7vw, 30px);
+  }
+  .pv-top[data-studio] .pv-brand small,
+  .pv-top[data-studio] .pv-crumb svg {
+    display: none;
+  }
+  .pv-top[data-studio] .pv-inner {
+    gap: 4px;
+  }
+  .pv-top .pv-actions .jump {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  .instrument-reading strong {
+    font-size: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .knobs {
+    grid-template-columns: 1fr;
+  }
+  .knobs .knob-header {
+    display: flex;
+  }
+  .connected .toolbar .lab-btn {
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="pv-top" id="pv-top" role="navigation" aria-label="实验室" data-studio>
+  <div class="pv-inner"><a class="pv-brand" href="../index.html" aria-label="PDE Visualization 首页"><svg viewBox="0 0 40 38" fill="none" width="38" height="36" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M2 15C11 15 10 3 18 3S25 24 38 10" opacity="1"/><path d="M2 20C11 20 10 8 18 8S25 27 38 15" opacity="0.84"/><path d="M2 25C11 25 10 13 18 13S25 30 38 20" opacity="0.6799999999999999"/><path d="M2 30C11 30 10 18 18 18S25 33 38 25" opacity="0.52"/></g></svg><span>PDE <small>Visualization</small></span></a>
+    <div class="pv-crumb"><a class="pv-back" href="../index.html?category=chemistry#topics"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 9q-.8 2 1.5 2h13q2.3 0 1.5-2l-6-9V3M8 14h8"/></svg> 化学模型</a></div>
+    <div class="pv-actions">
+      <a class="pv-savefile" href="index.html" download="diffusion-studio.html" title="下载离线实验台" aria-label="下载离线实验台"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+      <a href="#inverse" class="jump">由读数求 D ↓</a>
+    </div>
+  </div>
+</div>
+<main class="lab connected">
+  <div class="lab-heading">
+    <div><div class="lab-meta">化学联动实验 <i></i> DIFFUSION</div>
+    <h1>一个扩散系数，四种观测</h1>
+    <p>调节同一个溶质的 D，比较空间展宽、两种电流响应和核磁回波。</p></div>
+    <div class="toolbar">
+      <button class="lab-btn" type="button" id="save-sheet"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 导出读数 CSV</button>
+      <button class="lab-btn emphasis" type="button" id="copy-studio"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8l2-2a5 5 0 0 1 7 7l-3 3m-2 0-2 2a5 5 0 0 1-7-7l3-3m1 7 6-6"/></svg> 复制参数链接</button>
+    </div>
+  </div>
+  <p role="alert" id="lab-warning" hidden></p>
+  <section class="parameter-deck" aria-label="共享实验条件">
+    <div class="knobs"><div class="knob" data-control="D">
+    <div class="knob-header"><label for="input-D">扩散系数 D</label><div><input type="number" inputmode="decimal" id="number-D" aria-label="扩散系数 D 数值 10⁻⁹ m²/s" min="0.1" max="3" step="0.05" value="1.6"><span class="unit">10⁻⁹ m²/s</span></div></div>
+    <input id="input-D" type="range" min="0.1" max="3" step="0.05" value="1.6">
+  </div>
+<div class="knob" data-control="t">
+    <div class="knob-header"><label for="input-t">扩散时间 t</label><div><input type="number" inputmode="decimal" id="number-t" aria-label="扩散时间 t 数值 s" min="0.1" max="10" step="0.05" value="1"><span class="unit">s</span></div></div>
+    <input id="input-t" type="range" min="0.1" max="10" step="0.05" value="1">
+  </div>
+<div class="knob" data-control="scan">
+    <div class="knob-header"><label for="input-scan">扫描速率 ν</label><div><input type="number" inputmode="decimal" id="number-scan" aria-label="扫描速率 ν 数值 mV/s" min="10" max="500" step="5" value="100"><span class="unit">mV/s</span></div></div>
+    <input id="input-scan" type="range" min="10" max="500" step="5" value="100">
+  </div>
+<div class="knob" data-control="G">
+    <div class="knob-header"><label for="input-G">梯度幅值 G</label><div><input type="number" inputmode="decimal" id="number-G" aria-label="梯度幅值 G 数值 mT/m" min="20" max="400" step="2" value="160"><span class="unit">mT/m</span></div></div>
+    <input id="input-G" type="range" min="20" max="400" step="2" value="160">
+  </div></div>
+    <div class="preset-row"><button type="button" data-D-value="0.2">慢扩散 · 0.2</button><button type="button" data-D-value="0.8">参考溶质 · 0.8</button><button type="button" data-D-value="1.6">较快扩散 · 1.6</button><button type="button" data-D-value="2.8">快扩散 · 2.8</button>
+      <button type="button" id="pin-d"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 3 6 6-3 .5-4.5 5 .4 3L7 11l3-.2 5-5zM3 21l7-7"/></svg> 设当前 D 为基准</button>
+      <button type="button" id="reset"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7"/></svg> 重置</button>
+    </div>
+  </section>
+  <div class="keyline">
+    <span class="signal" id="now-d"></span><span class="reference" id="ref-d"></span>
+    <span>单位均为 10⁻⁹ m²/s</span>
+  </div>
+  <section class="instrument-grid" aria-label="四种独立观测">
+    <article class="chart" id="instrument-0">
+      <div class="chart-top"><h2><span>C01</span> 脉冲展宽</h2>
+        <a data-open="0" href="../topics/reaction-diffusion/index.html">进入专题 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="instrument-reading"><span>标准差 σ</span><strong id="measurement-0"></strong><span>μm</span><small id="ratio-0"></small></div>
+      <div class="plot-surface"><canvas id="graph-0" role="img" aria-label="脉冲展宽的当前曲线和基准"></canvas></div>
+      <p class="probe">空间方差随扩散系数线性增加。</p>
+    </article>
+    <article class="chart" id="instrument-1">
+      <div class="chart-top"><h2><span>C06</span> 计时安培</h2>
+        <a data-open="1" href="../topics/cottrell/index.html">进入专题 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="instrument-reading"><span>电流 |i|</span><strong id="measurement-1"></strong><span>μA</span><small id="ratio-1"></small></div>
+      <div class="plot-surface"><canvas id="graph-1" role="img" aria-label="计时安培的当前曲线和基准"></canvas></div>
+      <p class="probe">电极完全吸收。相同时间内扩散越快，浓度通量越大。</p>
+    </article>
+    <article class="chart" id="instrument-2">
+      <div class="chart-top"><h2><span>C07</span> 循环伏安</h2>
+        <a data-open="2" href="../topics/cyclic-voltammetry/index.html">进入专题 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="instrument-reading"><span>还原峰 |iₚ|</span><strong id="measurement-2"></strong><span>μA</span><small id="ratio-2"></small></div>
+      <div class="plot-surface"><canvas id="graph-2" role="img" aria-label="循环伏安的当前曲线和基准"></canvas></div>
+      <p class="probe">同一扫速下峰高随 √D 变化。反推值还含有限扫描步长引入的误差。</p>
+    </article>
+    <article class="chart" id="instrument-3">
+      <div class="chart-top"><h2><span>C09</span> 扩散 NMR</h2>
+        <a data-open="3" href="../topics/diffusion-nmr/index.html">进入专题 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="instrument-reading"><span>剩余信号</span><strong id="measurement-3"></strong><span>%</span><small id="ratio-3"></small></div>
+      <div class="plot-surface"><canvas id="graph-3" role="img" aria-label="扩散 NMR的当前曲线和基准"></canvas></div>
+      <p class="probe">相同梯度下扩散越快，回波信号越弱。</p>
+    </article>
+  </section>
+  <section id="inverse" class="theory">
+    <div class="chapter-title"><span>RECONSTRUCTION</span><h2>由读数反推 D</h2><button type="button" id="reset-table" class="lab-btn">使用模拟读数</button></div>
+    <p>默认用四个模型的输出独立反推。可以手动修改一项读数，检查它与其他观测是否相符。改变上方条件后重新载入模拟值。</p>
+    <div class="inverse-list">
+      <div class="inverse-row">
+        <div><label for="obs-0">脉冲展宽 · 标准差 σ</label><small>σ² − σ₀² = 2Dt</small></div>
+        <div><input id="obs-0" type="number" inputmode="decimal" min="0" step="any"> μm</div>
+        <output id="derived-0" for="obs-0"></output>
+      </div>
+      <div class="inverse-row">
+        <div><label for="obs-1">计时安培 · 电流 |i|</label><small>|i| = FAc* √(D/πt)</small></div>
+        <div><input id="obs-1" type="number" inputmode="decimal" min="0" step="any"> μA</div>
+        <output id="derived-1" for="obs-1"></output>
+      </div>
+      <div class="inverse-row">
+        <div><label for="obs-2">循环伏安 · 还原峰 |iₚ|</label><small>|iₚ| ≈ 0.4463 FAc* √(FDν/RT)</small></div>
+        <div><input id="obs-2" type="number" inputmode="decimal" min="0" step="any"> μA</div>
+        <output id="derived-2" for="obs-2"></output>
+      </div>
+      <div class="inverse-row">
+        <div><label for="obs-3">扩散 NMR · 剩余信号</label><small>S/S₀ = exp(−bD)</small></div>
+        <div><input id="obs-3" type="number" inputmode="decimal" min="0" step="any"> %</div>
+        <output id="derived-3" for="obs-3"></output>
+      </div>
+    </div>
+    <p id="comparison-note" role="status"></p>
+    <p class="hint">只在导出 CSV 时包含手动读数。参数链接分享模拟条件和基准 D。这里比较同一扩散系数下的理想响应，不用于拟合未知混合物。</p>
+  </section>
+  <section class="notes conditions">
+    <h2>共同条件与差异</h2>
+    <p>峰宽来自初始标准差 30 μm 的无反应高斯脉冲。t 同时控制展宽时间和计时安培的读数位置。双对数图里的直线斜率为 −1/2。</p>
+    <p>两种电流都使用面积 3 mm² 的平面电极、1 mM 体相浓度和单电子转移。计时安培采用完全吸收边界。循环伏安在 298.15 K 下扫描可逆电对，青色为正扫，琥珀色为回扫。反算使用 Randles–Ševčík 理论峰值，正向计算从 1 mV 步长的曲线上取峰。</p>
+    <p>扩散 NMR 采用自由扩散单组分，¹H 矩形梯度宽度 3 ms，脉冲起点间隔 55 ms。G 只影响核磁读数。进入任一专题可查看方程、限制和验证方式，参数与基准会一起带入。</p>
+  </section>
+  <div class="studio-end"><a href="../index.html#topics">← 返回专题目录</a><a href="#pv-top">回到实验 ↑</a></div>
+</main>
+<dialog id="copy-dialog"><form method="dialog"><button class="lab-btn">关闭</button></form><label>参数链接<input id="copy-value" readonly></label></dialog>
+<div class="pv-toast" role="status" hidden></div>
+<script>(() => {
+  'use strict';
+  const root = document.querySelector('#pv-top');
+  const slug = root.dataset.topic;
+  const isTopic = !!slug;
+  const finder = document.querySelector('#pv-finder');
+  const toast = document.querySelector('.pv-toast');
+  let timer;
+  function notify(message) {
+    clearTimeout(timer);
+    toast.textContent = message;
+    toast.hidden = false;
+    timer = setTimeout(() => {
+      toast.hidden = true;
+    }, 3000);
+  }
+  const prefix = 'pde-visualization:v1:';
+  const memory = new Map();
+  function load(key) {
+    if (memory.has(key)) return memory.get(key);
+    try {
+      const value = JSON.parse(localStorage.getItem(prefix + key) || '[]');
+      if (Array.isArray(value)) return value.filter((x) => typeof x === 'string');
+    } catch {
+      /* file:// and private browsing can deny storage */
+    }
+    return [];
+  }
+  function store(key, value) {
+    try {
+      localStorage.setItem(prefix + key, JSON.stringify(value));
+      return true;
+    } catch {
+      memory.set(key, value);
+      return false;
+    }
+  }
+  function paint() {
+    const saved = new Set(load('bookmarks'));
+    document.querySelectorAll('[data-save]').forEach((button) => {
+      const active = saved.has(button.dataset.save);
+      button.setAttribute('aria-pressed', String(active));
+      button.title = active ? '取消收藏' : '收藏专题';
+    });
+    document.dispatchEvent(new CustomEvent('atlas:updated'));
+  }
+  const normalize = (text) =>
+    text
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/\p{Mark}/gu, '')
+      .replace(/['’]/g, '')
+      .replace(/[‐‑‒–—−-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  window.PDEAtlas = { normalize, load, store, notify };
+  for (const button of document.querySelectorAll('[data-save]')) {
+    button.addEventListener('click', () => {
+      const data = new Set(load('bookmarks'));
+      const id = button.dataset.save;
+      if (data.has(id)) data.delete(id);
+      else data.add(id);
+      const persisted = store('bookmarks', [...data]);
+      paint();
+      notify((data.has(id) ? '已收藏' : '已取消收藏') + (persisted ? '' : ' · 当前页面暂存'));
+    });
+  }
+  window.addEventListener('pageshow', paint);
+  window.addEventListener('storage', paint);
+  paint();
+  // Derive both optional navigation destinations from one repository ID.
+  const project = 'FelixJiashengFu/pde-visualization';
+  const [owner, repo] = project.split('/');
+  const pagesHost = owner.toLowerCase() + '.github.io';
+  const protocol = location.protocol === 'file:' ? 'https:' : location.protocol;
+  const online = protocol + '//' + pagesHost + '/' + repo + '/';
+  const subDir = isTopic ? 'topics/' + slug : root.hasAttribute('data-studio') ? 'studio' : '';
+  const detached =
+    subDir && location.protocol === 'file:' && !location.pathname.endsWith('/' + subDir + '/index.html');
+  if (detached) {
+    // A copied HTML file has no sibling folders. Keep all in-page anchors
+    // local; other lessons and documentation are optional online destinations.
+    const base = online + subDir + '/index.html';
+    for (const link of document.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      if (!href.startsWith('#') && !link.hasAttribute('download') && !/^[\w-]+:/.test(href)) {
+        link.href = new URL(href, base);
+        link.title = '在浏览器中联网打开';
+      }
+    }
+    root.querySelector('.pv-savefile').hidden = true;
+  }
+  if (location.hostname === pagesHost || detached) {
+    for (const link of document.querySelectorAll('a[href$="README.md"]')) {
+      const url = new URL(link.href);
+      if (url.href.startsWith(online)) {
+        url.hostname = 'github.com';
+        url.pathname = '/' + project + '/blob/main/' + url.pathname.slice(repo.length + 2);
+        link.href = url.href;
+      }
+    }
+  }
+  if (!isTopic) return;
+  store('recent', [slug, ...load('recent').filter((x) => x !== slug)].slice(0, 8));
+  if (document.referrer) {
+    const from = new URL(document.referrer),
+      home = new URL('../../', location.href);
+    if (
+      from.origin === location.origin &&
+      [home.pathname, home.pathname + 'index.html'].includes(from.pathname)
+    ) {
+      from.hash = 'card-' + slug;
+      document.querySelectorAll('.pv-back').forEach((a) => {
+        a.href = from.href;
+      });
+    }
+  }
+  const q = finder.querySelector('input');
+  const links = [...finder.querySelectorAll('.pv-list a')];
+  const keywords = links.map((a) => normalize(a.textContent + ' ' + a.dataset.keywords));
+  function filter() {
+    const words = normalize(q.value).split(' ');
+    links.forEach((a, i) => {
+      a.hidden = !words.every((w) => keywords[i].includes(w));
+    });
+    const n = links.filter((a) => !a.hidden).length;
+    finder.querySelector('.pv-result').textContent = n
+      ? n + ' 个专题  ·  ↑ ↓ 选择，回车进入'
+      : '没有匹配的专题，请换一个关键词';
+    finder.querySelector('.pv-list').scrollTop = 0;
+  }
+  function open() {
+    q.value = '';
+    finder.showModal();
+    filter();
+    q.focus();
+  }
+  root.querySelector('[data-switch]').addEventListener('click', open);
+  finder.querySelector('[data-close]').addEventListener('click', () => finder.close());
+  q.addEventListener('input', filter);
+  finder.addEventListener('click', (e) => {
+    if (e.target === finder) finder.close();
+  });
+  finder.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      finder.close();
+      return;
+    }
+    const entries = links.filter((a) => !a.hidden);
+    if (e.key === 'Enter' && e.target === q) {
+      e.preventDefault();
+      entries[0]?.click();
+    }
+    if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const index = entries.indexOf(document.activeElement);
+      const next = index + (e.key === 'ArrowDown' ? 1 : -1);
+      (entries[next] || q).focus();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key !== '/' ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.target.closest?.('input,textarea,select,[contenteditable]') ||
+      document.querySelector('dialog[open]')
+    )
+      return;
+    event.preventDefault();
+    open();
+  });
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const math=(function chemistryMath() {
+  const F = 96485.33212,
+    R = 8.314462618;
+  const lin = (lo, hi, n = 301) => Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));
+  const sum = (a) => a.reduce((s, x) => s + x, 0);
+  function trap(x, y) {
+    let total = 0;
+    for (let i = 1; i < x.length; i++) total += ((x[i] - x[i - 1]) * (y[i] + y[i - 1])) / 2;
+    return total;
+  }
+  function bisect(f, a, b, count = 60) {
+    const sign = Math.sign(f(a));
+    if (!sign) return a;
+    if (Math.sign(f(b)) === sign) throw new RangeError('区间内未夹住根');
+    for (let i = 0; i < count; i++) {
+      const mid = (a + b) / 2;
+      if (Math.sign(f(mid)) === sign) a = mid;
+      else b = mid;
+    }
+    return (a + b) / 2;
+  }
+  // erfcx(x) = exp(x²) erfc(x), x >= 0. Power series near zero, then
+  // the continued fraction of Γ(1/2, x²); scaling avoids overflow.
+  function erfcx(x) {
+    if (x < 0) throw new RangeError('erfcx expects a nonnegative argument');
+    const z = x * x;
+    if (x < 1.4) {
+      let term = x,
+        s = term;
+      for (let i = 1; i <= 32; i++) {
+        term *= (2 * z) / (2 * i + 1);
+        s += term;
+      }
+      return Math.exp(z) - (2 * s) / Math.sqrt(Math.PI);
+    }
+    let b = z + 0.5,
+      c = 1e200,
+      d = 1 / b,
+      h = d;
+    for (let i = 1; i <= 120; i++) {
+      const a = -i * (i - 0.5);
+      b += 2;
+      d = 1 / (a * d + b);
+      c = b + a / c;
+      h *= d * c;
+      if (Math.abs(d * c - 1) < 2e-15) break;
+    }
+    return (x * h) / Math.sqrt(Math.PI);
+  }
+  const erfc = (x) => (x < 0 ? 2 - erfc(-x) : Math.exp(-x * x) * erfcx(x));
+  const range = (key, label, unit, min, max, step, value) => ({
+    key,
+    label,
+    unit,
+    min,
+    max,
+    step,
+    value,
+  });
+  const choice = (key, label, options, value = 0) => ({
+    ...range(key, label, '', 0, options.length - 1, 1, value),
+    options,
+  });
+  const diffusion = (value = 1) => range('D', '扩散系数 D', '10⁻⁹ m²/s', 0.1, 3, 0.05, value);
+  const line = (name, x, y, options = {}) => ({
+    name,
+    x,
+    y: typeof y === 'function' ? x.map(y) : Array.from(y),
+    ...options,
+  });
+  const plot = (title, xLabel, yLabel, lines, options = {}) => ({
+    title,
+    xLabel,
+    yLabel,
+    lines,
+    ...options,
+  });
+  function fmt(x, digits = 4) {
+    if (typeof x === 'string') return x;
+    if (!Number.isFinite(x)) throw new RangeError('计算结果超出数值范围');
+    if (x === 0) return '0';
+    return Math.abs(x) < 1e-3 || Math.abs(x) >= 1e5
+      ? x.toExponential(digits - 1)
+      : String(+x.toPrecision(digits));
+  }
+  return { F, R, lin, sum, trap, bisect, erfcx, erfc, range, choice, diffusion, line, plot, fmt };
+})();
+  const studio=(function makeStudio(math, factories) {
+  const { F, R, diffusion, range } = math;
+  const controls = [
+    diffusion(1.6),
+    range('t', '扩散时间 t', 's', 0.1, 10, 0.05, 1),
+    range('scan', '扫描速率 ν', 'mV/s', 10, 500, 5, 100),
+    range('G', '梯度幅值 G', 'mT/m', 20, 400, 2, 160),
+  ];
+  const labs = factories.map((create) => create(math));
+  const descriptions = [
+    ['脉冲展宽', '标准差 σ', 'μm', 'σ² − σ₀² = 2Dt', '空间方差随扩散系数线性增加。'],
+    [
+      '计时安培',
+      '电流 |i|',
+      'μA',
+      '|i| = FAc* √(D/πt)',
+      '电极完全吸收。相同时间内扩散越快，浓度通量越大。',
+    ],
+    [
+      '循环伏安',
+      '还原峰 |iₚ|',
+      'μA',
+      '|iₚ| ≈ 0.4463 FAc* √(FDν/RT)',
+      '同一扫速下峰高随 √D 变化。反推值还含有限扫描步长引入的误差。',
+    ],
+    ['扩散 NMR', '剩余信号', '%', 'S/S₀ = exp(−bD)', '相同梯度下扩散越快，回波信号越弱。'],
+  ];
+  const presets = [
+    ['慢扩散', 0.2],
+    ['参考溶质', 0.8],
+    ['较快扩散', 1.6],
+    ['快扩散', 2.8],
+  ];
+  // The inverse formulas use observable data only, without retrieving D from
+  // the forward solution. Inputs are μm, μA, μA and percent, respectively.
+  function infer(index, value, { t, scan, G }) {
+    if (!Number.isFinite(value)) return null;
+    const factor = F * 3 * 1; // n=1, A=3 mm², c*=1 mol/m³, currents in μA
+    if (index === 0) return value >= 30 ? (value ** 2 - 30 ** 2) / (2000 * t) : null;
+    if (index === 1) return value >= 0 ? 1e9 * Math.PI * t * (value / factor) ** 2 : null;
+    if (index === 2)
+      return value >= 0
+        ? (1e9 * (value / (0.4463 * factor)) ** 2 * R * 298.15) / (F * scan * 0.001)
+        : null;
+    if (index === 3 && value > 0 && value <= 100) {
+      const b = (2.6752218708e8 * G * 0.001 * 0.003) ** 2 * (0.055 - 0.003 / 3);
+      return (-1e9 * Math.log(value / 100)) / b;
+    }
+    return null;
+  }
+  function solve(p) {
+    const { D, t, scan, G } = p;
+    const sets = [
+      { D, kf: 0, kr: 0, t, sigma: 30 },
+      { D, mode: 0, t, C: 1, area: 3 },
+      { D, scan, C: 1, area: 3, phase: 27.5 },
+      { D, fraction: 100, delta: 3, Delta: 55, G },
+    ];
+    return labs.map((lab, i) => {
+      const params = { ...Object.fromEntries(lab.controls.map((c) => [c.key, c.value])), ...sets[i] };
+      const r = lab.solve(params);
+      const value = [
+        () => r.raw.width,
+        () => r.raw.current,
+        () => -r.raw.cath,
+        () => 100 * r.raw.signal,
+      ][i]();
+      const panel = i === 1 ? r.secondary : r.primary;
+      if (i === 0) {
+        // With k₊ = k₋ = 0 the A and total concentration curves coincide.
+        panel.lines = panel.lines.slice(0, 1);
+        panel.lines[0].name = '溶质浓度';
+      }
+      if (i === 1) {
+        panel.lines = panel.lines.slice(0, 1);
+        // Retain the complete early-time spike but expose the power law.
+        panel.lines[0].x = panel.lines[0].x.map((x) => Math.log10(x));
+        panel.lines[0].y = panel.lines[0].y.map((y) => Math.log10(y));
+        panel.xLabel = 'log₁₀(t / s)';
+        panel.yLabel = 'log₁₀(|i| / μA)';
+        panel.cursor = Math.log10(t);
+        panel.zero = false;
+      }
+      if (i === 2) {
+        panel.point = [r.raw.E[r.raw.ic], r.raw.cath];
+        params.phase = Math.round((r.raw.ic / (r.raw.E.length - 1)) * 400) / 4;
+      }
+      if (i === 3) {
+        panel.lines = panel.lines.slice(0, 1);
+        panel.lines[0].name = '单组分回波';
+      }
+      return { panel, params, value, inferred: infer(i, value, p) };
+    });
+  }
+  return { controls, presets, descriptions, solve, infer };
+})(math,[function reversible({ lin, trap, range, diffusion, plot, line, fmt }) {
+  const controls = [
+    diffusion(),
+    range('kf', '正向速率 k₊', 's⁻¹', 0, 3, 0.05, 0.45),
+    range('kr', '逆向速率 k₋', 's⁻¹', 0, 3, 0.05, 0.15),
+    range('sigma', '初始标准差 σ₀', 'μm', 10, 100, 2, 30),
+    range('t', '时间 t', 's', 0, 12, 0.05, 2),
+  ];
+  function solve({ D, kf, kr, sigma, t }) {
+    const K = kf + kr;
+    const fraction = (time) => (K ? (kr + kf * Math.exp(-K * time)) / K : 1);
+    const a = fraction(t),
+      width = Math.sqrt(sigma * sigma + 2000 * D * t);
+    // c0 = 1 mM. Total number per area = c0 * σ0 * sqrt(2π) μmol/m².
+    const total = (x) => (sigma / width) * Math.exp(-0.5 * (x / width) ** 2);
+    const x = lin(-5 * width, 5 * width, 501),
+      cs = x.map(total),
+      times = lin(0, 12);
+    const mass = trap(x, cs),
+      expected = sigma * Math.sqrt(2 * Math.PI);
+    return {
+      primary: plot(
+        '反应物与产物的空间分布',
+        '位置 x / μm',
+        '浓度 / mM',
+        [
+          line('反应物 A', x, (u) => a * total(u)),
+          line('产物 B', x, (u) => (1 - a) * total(u)),
+          line('A + B', x, cs, { dash: true }),
+        ],
+        { y: [0, 1.05], strip: 0 }
+      ),
+      secondary: plot(
+        '总量中的物种占比',
+        '时间 t / s',
+        '摩尔分数',
+        [line('A', times, fraction), line('B', times, (time) => 1 - fraction(time))],
+        { y: [0, 1], cursor: t }
+      ),
+      metrics: [
+        ['A 占比', a * 100, '%'],
+        ['B 占比', (1 - a) * 100, '%'],
+        ['当前标准差', width, 'μm'],
+        ['总量 / 面积', mass, 'μmol/m²'],
+      ],
+      check: [
+        '积分相对偏差',
+        Math.abs(mass / expected - 1),
+        '',
+        '在 ±5σ 内对 A + B 做梯形积分，与全空间初始量比较。有限窗口会漏掉约 5.7 × 10⁻⁷ 的总量。',
+      ],
+      note: K
+        ? `反应弛豫时间为 ${fmt(1 / K)} s，平衡时 A 占 ${fmt((100 * kr) / K)}%。在相同 D 下，反应只重新分配 A、B，总峰宽只由扩散决定。`
+        : '两个速率都为零，A 只扩散、不转化。',
+      raw: { a, width, mass, expected },
+    };
+  }
+  return {
+    controls,
+    sweep: 't',
+    presets: [
+      ['可逆反应', {}],
+      ['纯扩散', { kf: 0, kr: 0 }],
+      ['单向转化', { kr: 0, kf: 1 }],
+      ['逆反应占优', { kr: 1.2, kf: 0.2 }],
+    ],
+    solve,
+  };
+},
+function chrono({
+  F,
+  lin,
+  trap,
+  range,
+  choice,
+  diffusion,
+  plot,
+  line,
+  erfc,
+  erfcx,
+  fmt,
+}) {
+  const controls = [
+    choice('mode', '电极边界', ['完全吸收', '有限表面反应'], 1),
+    range('k', '表面速率 kₛ', 'μm/s', 1, 400, 1, 75),
+    diffusion(0.8),
+    range('C', '体相浓度 c*', 'mM', 0.1, 5, 0.1, 1),
+    range('area', '电极面积 A', 'mm²', 0.5, 12, 0.5, 3),
+    range('t', '阶跃后时间 t', 's', 0.01, 10, 0.01, 0.8),
+  ];
+  function solve({ mode, k, D, C, area, t }) {
+    const Du = D * 1000,
+      root = Math.sqrt(Du * t),
+      a = (k * t) / root,
+      gain = F * area * C * 1e-6;
+    const ideal = (s) => gain * Math.sqrt(Du / (Math.PI * s));
+    const current = (s) => (mode ? gain * k * erfcx(k * Math.sqrt(s / Du)) : ideal(s));
+    const ratio = (z) => 1 - erfc(z) + (mode ? Math.exp(-z * z) * erfcx(z + a) : 0);
+    const x = lin(0, 8 * root, 601),
+      times = lin(0.1, Math.sqrt(10), 481).map((s) => s * s);
+    const q = gain * ((2 * root) / Math.sqrt(Math.PI) + (mode ? (Du / k) * (erfcx(a) - 1) : 0));
+    const xInt = lin(0, 10 * root, 3001),
+      deficit =
+        gain *
+        trap(
+          xInt,
+          xInt.map((d) => 1 - ratio(d / (2 * root)))
+        );
+    return {
+      primary: plot(
+        '电极外的反应物浓度',
+        '距电极 x / μm',
+        '反应物 / mM',
+        [
+          line('当前边界', x, (d) => C * ratio(d / (2 * root))),
+          line('完全吸收极限', x, (d) => C * (1 - erfc(d / (2 * root))), { dash: true }),
+        ],
+        { y: [0, C * 1.06], strip: 0 }
+      ),
+      secondary: plot(
+        '计时安培曲线',
+        '阶跃后时间 / s',
+        '电流绝对值 / μA',
+        [line('电极电流', times, current), line('Cottrell 极限', times, ideal, { dash: true })],
+        { cursor: t, zero: true }
+      ),
+      metrics: [
+        ['电流绝对值', current(t), 'μA'],
+        ['累计电荷绝对值', q, 'μC'],
+        ['表面浓度', C * ratio(0), 'mM'],
+        ['达到扩散极限', (100 * current(t)) / ideal(t), '%'],
+      ],
+      check: [
+        '电荷收支偏差',
+        Math.abs(deficit - q),
+        'μC',
+        '将溶液浓度亏损的空间积分换算成电荷，与电流的时间积分闭式进行比较。检测窗口取 10√Dt。',
+      ],
+      note: mode
+        ? `表面相对速率 kₛ√(t/D) = ${fmt(a)}。这个量越大，电流越接近完全吸收极限。`
+        : '完全吸收时表面浓度固定为零。将时间增至四倍，电流减半、累计电荷加倍。',
+      raw: { q, deficit, ideal: ideal(t), current: current(t), surface: C * ratio(0) },
+    };
+  }
+  return {
+    controls,
+    sweep: 't',
+    presets: [
+      ['有限速率', {}],
+      ['Cottrell 极限', { mode: 0 }],
+      ['慢界面', { k: 5 }],
+      ['快界面', { k: 380 }],
+    ],
+    solve,
+    disabled: (p) => (p.mode === 0 ? ['k'] : []),
+  };
+},
+function voltammogram({ F, R, lin, range, diffusion, plot, line, erfc, fmt }) {
+  const controls = [
+    range('scan', '扫描速率 ν', 'mV/s', 10, 500, 5, 100),
+    diffusion(0.8),
+    range('C', '总浓度 c*', 'mM', 0.1, 5, 0.1, 1),
+    range('area', '电极面积 A', 'mm²', 0.5, 12, 0.5, 3),
+    range('phase', '扫描进度', '%', 0, 100, 0.25, 27.5),
+  ];
+  const T = 298.15;
+  // The scan shape in potential space is independent of ν, D and c*. Cache
+  // the half-derivative of a piecewise-linear Nernst boundary for one cycle.
+  function sweep(N = 1200) {
+    const E = lin(0, 1, N + 1).map((p) => 300 - 1200 * Math.min(p, 1 - p));
+    const red = E.map((e) => 1 / (1 + Math.exp((e * 0.001 * F) / (R * T))));
+    const change = red.slice(1).map((f, i) => f - red[i]);
+    const weights = change.map((_, i) => (2 * (Math.sqrt(i + 1) - Math.sqrt(i))) / Math.sqrt(Math.PI));
+    const response = E.map((_, i) => {
+      let v = 0;
+      for (let j = 0; j < i; j++) v -= change[j] * weights[i - j - 1];
+      return v;
+    });
+    return { N, E, red, change, response };
+  }
+  let cache;
+  function solve({ scan, D, C, area, phase }, N = 1200) {
+    if (!cache || cache.N !== N) cache = sweep(N);
+    const { E, red, change, response } = cache;
+    const dt = 1200 / (scan * N),
+      index = Math.round((N * phase) / 100),
+      mid = N / 2;
+    const amps = F * area * C * Math.sqrt((D * 1e-9) / dt); // mm² and μA cancel
+    const I = response.map((v) => v * amps);
+    const cath = Math.min(...I),
+      an = Math.max(...I),
+      ic = I.indexOf(cath),
+      ia = I.indexOf(an);
+    const ip = 0.4463 * F * area * C * Math.sqrt((F * D * 1e-9 * scan * 0.001) / (R * T));
+    const z = lin(0, 5, 161),
+      x = z.map((v) => v * Math.sqrt(1000 * D * dt * N));
+    // Superpose boundary increments placed at the middle of each interval.
+    const layer = z.map((u) => {
+      let c = red[0];
+      for (let j = 0; j < index; j++) {
+        const arg = 0.5 * u * Math.sqrt(N / (index - j - 0.5));
+        if (arg > 6) break;
+        c += change[j] * erfc(arg);
+      }
+      return c;
+    });
+    return {
+      primary: plot(
+        '一个完整的三角电势扫描',
+        'E − E°′ / mV',
+        '法拉第电流 / μA',
+        [
+          line('正扫 · 还原', E.slice(0, mid + 1), I.slice(0, mid + 1)),
+          line('回扫 · 氧化', E.slice(mid), I.slice(mid)),
+        ],
+        {
+          bidirectional: true,
+          point: [E[index], I[index]],
+          labels: [
+            [E[ic], cath, 'Epc'],
+            [E[ia], an, 'Epa'],
+          ],
+        }
+      ),
+      secondary: plot(
+        '当前电势下的扩散层',
+        '距电极 x / μm',
+        '浓度 / mM',
+        [
+          line(
+            'Ox',
+            x,
+            layer.map((v) => (1 - v) * C)
+          ),
+          line(
+            'Red',
+            x,
+            layer.map((v) => v * C)
+          ),
+        ],
+        { y: [0, C * 1.05], strip: 1 }
+      ),
+      metrics: [
+        ['当前电势差', E[index], 'mV'],
+        ['当前电流', I[index], 'μA'],
+        ['还原峰电流', cath, 'μA'],
+        ['双峰间距', E[ia] - E[ic], 'mV'],
+      ],
+      check: [
+        '还原峰相对偏差',
+        100 * Math.abs(-cath / ip - 1),
+        '%',
+        `Randles–Ševčík 极限给出 |iₚ| = ${fmt(ip)} μA。扫描从有限正电势开始，每步 1 mV，这里仅计算法拉第电流。`,
+      ],
+      note: `第 ${fmt(index * dt)} s，${index <= mid ? '电势向负方向扫描' : '电势已折返'}，电极表面 Red 占 ${fmt(red[index] * 100)}%。正扫和回扫即使电势相同，溶液里的浓度梯度也可能不同。`,
+      raw: { cath, an, ip, ic, ia, E, layer, red, index, dt, I },
+    };
+  }
+  return {
+    controls,
+    sweep: 'phase',
+    presets: [
+      ['还原峰附近', {}],
+      ['相同电势回扫', { phase: 72.5 }],
+      ['快速扫描', { scan: 400 }],
+      ['反转电势', { phase: 50 }],
+    ],
+    solve,
+    scanResponse: sweep,
+  };
+},
+function pfg({ lin, range, diffusion, plot, line, trap, fmt }) {
+  const controls = [
+    diffusion(1.2),
+    range('D2', '第二组分 D₂', '10⁻⁹ m²/s', 0.1, 3, 0.05, 0.3),
+    range('fraction', '第一组分信号占比', '%', 0, 100, 1, 70),
+    range('delta', '脉冲宽度 δ', 'ms', 1, 7, 0.1, 3),
+    range('Delta', '脉冲起点间隔 Δ', 'ms', 15, 150, 1, 55),
+    range('G', '梯度幅值 G', 'mT/m', 0, 600, 2, 220),
+  ];
+  const gamma = 2.6752218708e8; // ¹H, rad s⁻¹ T⁻¹
+  function solve({ D, D2, fraction, delta, Delta, G }) {
+    const a = fraction / 100,
+      width = delta * 0.001,
+      gap = Delta * 0.001;
+    const b = (g) => (gamma * g * 0.001 * width) ** 2 * (gap - width / 3);
+    const signal = (g) => a * Math.exp(-b(g) * D * 1e-9) + (1 - a) * Math.exp(-b(g) * D2 * 1e-9);
+    const gradients = lin(0, 600),
+      mean = a * D + (1 - a) * D2;
+    const t = [
+      ...lin(0, delta, 201).slice(0, -1),
+      ...lin(delta, Delta, 101).slice(0, -1),
+      ...lin(Delta, Delta + delta, 201),
+    ];
+    const q = t.map((s) => gamma * G * 1e-6 * Math.max(0, Math.min(s, delta, Delta + delta - s)));
+    const integrated =
+      trap(
+        t,
+        q.map((u) => u * u)
+      ) * 0.001;
+    const fitted = G === 0 ? mean : (-Math.log(signal(G)) * 1e9) / b(G);
+    return {
+      primary: plot(
+        '梯度增强时的回波衰减',
+        '梯度 G / (mT/m)',
+        '归一化信号 S / S₀',
+        [
+          line('混合回波', gradients, signal),
+          line('单指数 · 初始斜率', gradients, (g) => Math.exp(-b(g) * mean * 1e-9), { dash: true }),
+        ],
+        { cursor: G, y: [0, 1.05] }
+      ),
+      secondary: plot(
+        '两脉冲积累的空间相位',
+        '时间 / ms',
+        '波数 q / (rad/mm)',
+        [
+          line(
+            'q(t)',
+            t,
+            q.map((z) => z * 0.001)
+          ),
+        ],
+        { zero: true }
+      ),
+      metrics: [
+        ['扩散权重 b', b(G) * 1e-6, 's/mm²'],
+        ['剩余信号', 100 * signal(G), '%'],
+        ['表观扩散系数', fitted, '10⁻⁹ m²/s'],
+        ['初始斜率对应 D', mean, '10⁻⁹ m²/s'],
+      ],
+      check: [
+        'b 值积分偏差',
+        Math.abs(b(G) - integrated) * 1e-6,
+        's/mm²',
+        '分别离散两段斜坡与中间平台，对波数平方积分，独立核对矩形梯度的 Stejskal–Tanner 闭式。',
+      ],
+      note: `两个有效梯度的面积相反，末端 q 回到零。${G === 0 ? '零梯度时用小 b 极限给出表观扩散系数。' : D === D2 || a === 0 || a === 1 ? '当前信号遵循单指数衰减。' : '较慢的组分在大 b 时贡献更大，用单个 b 值得到的表观 D 会变化。'}`,
+      raw: { b: b(G), integrated, fitted, q, signal: signal(G), mean },
+    };
+  }
+  return {
+    controls,
+    sweep: 'G',
+    presets: [
+      ['两组分', {}],
+      ['单组分', { fraction: 100 }],
+      ['弱梯度', { G: 40 }],
+      ['长扩散间隔', { Delta: 130 }],
+    ],
+    solve,
+  };
+}]);
+  // The renderer receives physical coordinates, never parameter sliders.
+// A pinned series retains its original x grid and is transformed into the
+// same axes as the current solution, including a reversed voltammetric scan.
+function createPlots({ fmt }) {
+  const colors = ['#57e7ce', '#ffbd77', '#9abaff', '#e3a3ff'],
+    baseline = '#e4e8ff';
+  const sub = '#9cb5c7',
+    text = '#e1f0fa',
+    bg = '#091723',
+    grid = '#1b303f';
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const font = (ctx, size) => {
+    ctx.font = size + 'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  };
+  function frame(canvas) {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx, w, h };
+  }
+  function stroke(ctx, fromX, fromY, toX, toY, color, dash = []) {
+    ctx.beginPath();
+    ctx.moveTo(fromX, fromY);
+    ctx.lineTo(toX, toY);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = color;
+    ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function dot(ctx, x, y, color, r = 4) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = bg;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+  function label(ctx, s, x, y, color = sub, align = 'center') {
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s, x, y);
+  }
+  function bounds(p, axis) {
+    if (p[axis]) return p[axis];
+    let lo = Infinity,
+      hi = -Infinity;
+    for (const l of p.lines)
+      for (const v of l[axis]) {
+        lo = Math.min(lo, v);
+        hi = Math.max(hi, v);
+      }
+    if (axis === 'y' && p.zero) {
+      lo = Math.min(0, lo);
+      hi = Math.max(0, hi);
+    }
+    if (hi - lo < 1e-9 * Math.max(1, Math.abs(hi))) {
+      const d = Math.max(0.1, Math.abs(hi) * 0.1);
+      return [lo - d, hi + d];
+    }
+    const pad = axis === 'y' ? (hi - lo) * 0.12 : 0;
+    return [lo - (lo === 0 ? 0 : pad), hi + (hi === 0 ? 0 : pad)];
+  }
+  function ticks([lo, hi], count, integer = false) {
+    const jump = (hi - lo) / count,
+      pow = 10 ** Math.floor(Math.log10(jump));
+    const step = Math.max(
+      integer ? 1 : 0,
+      ([1, 2, 2.5, 5, 10].find((k) => k * pow >= jump) || 10) * pow
+    );
+    const out = [];
+    for (let i = Math.ceil(lo / step - 1e-8); i <= Math.floor(hi / step + 1e-8); i++)
+      out.push(i === 0 ? 0 : i * step);
+    return out;
+  }
+  function palette(v, kind) {
+    const a = Math.min(1, Math.abs(v));
+    const cold = [8, 23, 35];
+    const mid = v < 0 ? [215, 96, 45] : [14, 178, 168],
+      high = v < 0 ? [255, 220, 154] : [158, 255, 221];
+    if (kind === 'composition') {
+      const start = [25, 44, 69];
+      return start.map((n, i) => Math.round(n + (high[i] - n) * a));
+    }
+    return cold.map((n, i) =>
+      Math.round(
+        a < 0.66 ? n + ((mid[i] - n) * a) / 0.66 : mid[i] + ((high[i] - mid[i]) * (a - 0.66)) / 0.34
+      )
+    );
+  }
+  const fieldCache = new WeakMap();
+  function raster(field) {
+    if (fieldCache.has(field)) return fieldCache.get(field);
+    const { size, values, max, palette: kind, power = 1 } = field;
+    const surface = document.createElement('canvas');
+    surface.width = surface.height = size;
+    const ctx = surface.getContext('2d'),
+      data = ctx.createImageData(size, size);
+    const lookup = Array.from({ length: 1001 }, (_, i) => palette(i / 500 - 1, kind));
+    values.forEach((v, i) => {
+      const intensity = Math.sign(v) * Math.pow(Math.abs(v) / max, power);
+      const c = lookup[clamp(Math.round(500 + intensity * 500), 0, 1000)];
+      data.data[4 * i] = c[0];
+      data.data[4 * i + 1] = c[1];
+      data.data[4 * i + 2] = c[2];
+      data.data[4 * i + 3] = 255;
+    });
+    ctx.putImageData(data, 0, 0);
+    fieldCache.set(field, surface);
+    return surface;
+  }
+  function fieldPlot(frame, p, probe) {
+    const { ctx, w, h } = frame,
+      f = p.field;
+    const [lo, hi] = f.domain,
+      narrow = w < 435;
+    const side = Math.max(60, Math.min(w - (narrow ? 62 : 142), h - 65));
+    const x0 = (w - side) / 2 - (narrow ? 0 : 20),
+      y0 = (h - side) / 2 - 2;
+    font(ctx, 11.5);
+    label(ctx, p.yLabel, 12, 15, sub, 'left');
+    label(ctx, p.xLabel, w - 12, h - 13, sub, 'right');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(raster(f), x0, y0, side, side);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#355165';
+    ctx.strokeRect(x0, y0, side, side);
+    for (let i = 0; i <= 4; i++) {
+      const dx = (i / 4) * side,
+        tick = fmt(lo + ((hi - lo) * i) / 4, 3);
+      if (i !== 2 || f.palette === 'composition') {
+        stroke(ctx, x0 + dx, y0 + side, x0 + dx, y0 + side + 4, sub);
+        stroke(ctx, x0 - 4, y0 + side - dx, x0, y0 + side - dx, sub);
+      } else {
+        stroke(ctx, x0 + dx, y0, x0 + dx, y0 + side, '#bddef955', [3, 5]);
+        stroke(ctx, x0, y0 + dx, x0 + side, y0 + dx, '#bddef955', [3, 5]);
+      }
+      label(ctx, tick, x0 + dx, y0 + side + 14);
+      if (!narrow) label(ctx, tick, x0 - 9, y0 + side - dx, sub, 'right');
+    }
+    if (!narrow) {
+      const barH = side * 0.68,
+        by = y0 + (side - barH) / 2,
+        bx = x0 + side + 22;
+      for (let i = 0; i < barH; i++) {
+        const v = 1 - (i / barH) * (f.min < 0 ? 2 : 1);
+        ctx.fillStyle = 'rgb(' + palette(v, f.palette).join(',') + ')';
+        ctx.fillRect(bx, by + i, 9, 1.5);
+      }
+      label(ctx, fmt(f.max, 3), bx, by - 13, sub, 'left');
+      label(ctx, fmt(f.min, 3), bx, by + barH + 13, sub, 'left');
+      if (f.min < 0) label(ctx, '0', bx + 14, by + barH / 2, sub, 'left');
+    }
+    const map = (x, y) => ({ x: clamp((x - x0) / side, 0, 1), y: clamp((y - y0) / side, 0, 1) });
+    let info = '';
+    if (probe) {
+      const { x, y } = probe,
+        col = Math.round(x * (f.size - 1)),
+        row = Math.round(y * (f.size - 1));
+      const a = x0 + x * side,
+        b = y0 + y * side;
+      stroke(ctx, a, y0, a, y0 + side, '#ffffffab', [2, 3]);
+      stroke(ctx, x0, b, x0 + side, b, '#ffffffab', [2, 3]);
+      dot(ctx, a, b, 'white');
+      info = `x = ${fmt(lo + ((hi - lo) * col) / (f.size - 1))}   ·   y = ${fmt(hi - ((hi - lo) * row) / (f.size - 1))}   ·   ${f.label} = ${fmt(f.values[row * f.size + col], 5)}`;
+    }
+    return { map, info };
+  }
+  function band(ctx, p, x, y, mw, mh, tx) {
+    const first = p.lines[p.strip ?? 0],
+      vals = p.stripValues || first.y;
+    const valuesMin = Math.min(...vals),
+      valuesMax = Math.max(...vals);
+    const fill = (v) => {
+      const intensity = p.stripValues ? v : (v - valuesMin) / (valuesMax - valuesMin || 1);
+      ctx.fillStyle =
+        'rgb(' +
+        palette(p.stripValues ? 2 * intensity - 1 : 0.1 + 0.9 * intensity, 'phase').join(',') +
+        ')';
+    };
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, mw, mh);
+    ctx.clip();
+    for (let i = 1; i < vals.length; i++) {
+      const a = tx(first.x[i - 1]),
+        b = tx(first.x[i]);
+      fill((vals[i - 1] + vals[i]) / 2);
+      ctx.fillRect(a, y, b - a + 1, mh);
+    }
+    ctx.restore();
+  }
+  function disc(ctx, ratios, x, y, r) {
+    for (let i = Math.floor(r); i >= 0; i--) {
+      const v = ratios[Math.round((i / r) * (ratios.length - 1))];
+      ctx.fillStyle = 'rgb(' + palette(v, 'density').join(',') + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, i + 1, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    stroke(ctx, x, y, x + r, y, '#faffffdd', [3, 3]);
+    dot(ctx, x, y, text, 2);
+  }
+  function sample(l, x) {
+    const first = l.x[0],
+      last = l.x.at(-1);
+    if (x < Math.min(first, last) || x > Math.max(first, last)) return null;
+    if (l.x.length === 1) return l.y[0];
+    let a = 0,
+      b = l.x.length - 1;
+    while (b > a + 1) {
+      const mid = (a + b) >> 1;
+      if (l.x[mid] < x === first < last) a = mid;
+      else b = mid;
+    }
+    return l.y[a] + ((l.y[b] - l.y[a]) * (x - l.x[a])) / (l.x[b] - l.x[a] || 1);
+  }
+  function draw(canvas, p, previous, probe) {
+    const f = frame(canvas),
+      { ctx, w, h } = f;
+    if (p.field) return fieldPlot(f, p, probe);
+    const extent = (axis) => {
+      const [a, b] = bounds(p, axis);
+      if (!previous) return [a, b];
+      const [lo, hi] = bounds(previous, axis);
+      return [Math.min(a, lo), Math.max(b, hi)];
+    };
+    const xb = extent('x'),
+      yb = extent('y'),
+      narrow = w < 400;
+    const xt = ticks(xb, narrow ? 4 : w < 560 ? 5 : 8, p.integer),
+      yt = ticks(yb, h < 250 ? 4 : 6);
+    font(ctx, narrow ? 10.5 : 11.5);
+    const l = Math.max(narrow ? 33 : 45, Math.max(...yt.map((v) => ctx.measureText(fmt(v)).width)) + 15);
+    const r = w - (narrow ? 19 : 27),
+      hasBand = p.strip !== undefined || p.stripValues;
+    const top = hasBand ? 53 : 36,
+      bottom = h - 48,
+      span = r - l;
+    const tx = (x) => l + (span * (x - xb[0])) / (xb[1] - xb[0]);
+    const ty = (y) => bottom - ((bottom - top) * (y - yb[0])) / (yb[1] - yb[0]);
+    const insideX = (x) => Number.isFinite(x) && x >= xb[0] && x <= xb[1];
+    for (const x of xt) {
+      stroke(ctx, tx(x), top, tx(x), bottom, grid);
+      label(ctx, fmt(x), tx(x), bottom + 15);
+    }
+    for (const y of yt) {
+      stroke(ctx, l, ty(y), r, ty(y), y === 0 ? '#476079' : grid);
+      label(ctx, fmt(y), l - 8, ty(y), sub, 'right');
+    }
+    font(ctx, narrow ? 11.5 : 12.5);
+    label(ctx, p.yLabel, 14, 16, sub, 'left');
+    label(ctx, p.xLabel, r, h - 12, sub, 'right');
+    if (hasBand) band(ctx, p, l, 32, span, 9, tx);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(l - 1, top - 1, span + 2, bottom - top + 2);
+    ctx.clip();
+    function curve(s, index, isReference) {
+      const color = isReference ? baseline : colors[index];
+      ctx.beginPath();
+      s.x.forEach((x, i) => {
+        if (i) ctx.lineTo(tx(x), ty(s.y[i]));
+        else ctx.moveTo(tx(x), ty(s.y[i]));
+      });
+      if (!isReference && !index && !p.segments && s.x.length > 1 && yb[0] >= 0) {
+        const fill = ctx.createLinearGradient(0, top, 0, bottom);
+        fill.addColorStop(0, '#51dccb35');
+        fill.addColorStop(1, '#51dccb02');
+        ctx.save();
+        ctx.lineTo(tx(s.x.at(-1)), bottom);
+        ctx.lineTo(tx(s.x[0]), bottom);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.restore();
+        ctx.beginPath();
+        s.x.forEach((x, i) => ctx.lineTo(tx(x), ty(s.y[i])));
+      }
+      ctx.lineWidth = isReference ? 1.7 : s.dash ? 1.6 : 2.4;
+      ctx.strokeStyle = color;
+      ctx.setLineDash(isReference ? [3, 5] : s.dash ? [7, 5] : []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (s.dots || s.x.length === 1) s.x.forEach((x, i) => dot(ctx, tx(x), ty(s.y[i]), color, 3.8));
+    }
+    p.lines.forEach((s, i) => curve(s, i, false));
+    if (previous) {
+      curve(previous.lines[0], 0, true);
+      if (previous.bidirectional) curve(previous.lines[1], 1, true);
+    }
+    if (p.segments)
+      for (const s of p.segments) {
+        const col = s.active ? colors[2] : '#7f9aaf94';
+        stroke(ctx, tx(s.from), ty(s.y), tx(s.to), ty(s.y), col);
+        if (s.active) label(ctx, s.label, tx(s.to) + 10, ty(s.y), text, 'left');
+      }
+    if (insideX(p.cursor)) {
+      stroke(ctx, tx(p.cursor), top, tx(p.cursor), bottom, '#d9f9ff8c', [4, 4]);
+      p.lines.forEach((s, i) => {
+        const v = sample(s, p.cursor);
+        if (v !== null) dot(ctx, tx(p.cursor), ty(v), colors[i], 4.7);
+      });
+    }
+    if (p.labels)
+      for (const [x, y, title] of p.labels)
+        label(
+          ctx,
+          title,
+          tx(x) + 10,
+          clamp(ty(y) + (y > 0 ? -12 : 12), top + 9, bottom - 9),
+          text,
+          'left'
+        );
+    if (p.point) dot(ctx, tx(p.point[0]), ty(p.point[1]), text, 5.5);
+    if (p.disc) {
+      // Put the cross-section in empty space instead of obscuring the profile.
+      const center = p.disc[0] > 0.48 ? 0.72 : 0.32;
+      disc(
+        ctx,
+        p.disc,
+        l + span * 0.2,
+        top + (bottom - top) * center,
+        Math.min(52, span * 0.145, (bottom - top) * 0.14)
+      );
+    }
+    let info = '';
+    if (probe) {
+      const x = xb[0] + (xb[1] - xb[0]) * probe.x,
+        items = [fmt(x, 5)];
+      stroke(ctx, tx(x), top, tx(x), bottom, '#fff9', [2, 3]);
+      p.lines.forEach((s, i) => {
+        const y = sample(s, x);
+        if (y !== null) {
+          dot(ctx, tx(x), ty(y), colors[i]);
+          items.push(s.name + ' ' + fmt(y, 5));
+        }
+      });
+      info = items.join('  ·  ');
+    }
+    ctx.restore();
+    return { map: (x) => ({ x: clamp((x - l) / span, 0, 1), y: 0.5 }), info };
+  }
+  return { draw, colors, baseline, raster };
+}
+
+  const { controls, descriptions } = studio,
+  el = (id) => document.getElementById(id),
+  { fmt } = math;
+const defaults = Object.fromEntries(controls.map((c) => [c.key, c.value]));
+const plots = createPlots(math);
+let params,
+  baseD,
+  current,
+  reference,
+  drawId = 0,
+  timer;
+const values = () => descriptions.map((_, i) => el('obs-' + i).valueAsNumber);
+const notify = window.PDEAtlas.notify;
+function clamp(c, n) {
+  const tick = Math.round((n - c.min) / c.step);
+  return +Math.min(c.max, Math.max(c.min, c.min + c.step * tick)).toFixed(8);
+}
+function load() {
+  const q = new URLSearchParams(location.search);
+  const invalid = [];
+  const read = (key, c, fallback) => {
+    if (!q.has(key)) return fallback;
+    const n = Number(q.get(key));
+    if (Number.isFinite(n) && Math.abs(n - clamp(c, n)) < 1e-7) return clamp(c, n);
+    invalid.push(key);
+    return fallback;
+  };
+  params = Object.fromEntries(controls.map((c) => [c.key, read(c.key, c, c.value)]));
+  baseD = read('baseline', controls[0], 0.8);
+  if (invalid.length) {
+    el('lab-warning').hidden = false;
+    el('lab-warning').textContent = '无效参数已恢复默认值。请检查 ' + invalid.join('、');
+  }
+}
+function url(share) {
+  const u =
+    share && location.protocol === 'file:'
+      ? new URL('https://felixjiashengfu.github.io/pde-visualization/studio/')
+      : new URL(location.href);
+  u.search = new URLSearchParams({ ...params, baseline: baseD }).toString();
+  if (share) u.hash = '';
+  return u.href;
+}
+function save() {
+  if (location.href === url()) return;
+  try {
+    history.replaceState(null, '', url());
+  } catch (e) {
+    if (e.name !== 'SecurityError') throw e;
+  }
+}
+function inverse() {
+  let invalid = false,
+    max = 0;
+  values().forEach((v, i) => {
+    const D = studio.infer(i, v, params),
+      output = el('derived-' + i);
+    if (D === null || !Number.isFinite(D) || D > 1e8) {
+      invalid = true;
+      output.textContent = [
+        '标准差应至少为 30 μm',
+        '请输入非负电流',
+        '请输入非负峰电流',
+        '信号应大于 0 且不超过 100%',
+      ][i];
+      el('obs-' + i).setAttribute('aria-invalid', 'true');
+      return;
+    }
+    const delta = (D / params.D - 1) * 100;
+    max = Math.max(max, Math.abs(delta));
+    el('obs-' + i).setAttribute('aria-invalid', 'false');
+    output.textContent =
+      'D = ' +
+      fmt(D, 5) +
+      '   ·   ' +
+      (Math.abs(delta) < 1e-5 ? '偏差 < 0.00001%' : '偏差 ' + fmt(delta, 3) + '%');
+  });
+  el('comparison-note').textContent = invalid
+    ? '存在无法反算的读数。请检查单位与范围。'
+    : '反推 D 的单位为 10⁻⁹ m²/s。与顶部设定值相比，最大相对偏差为 ' + fmt(max, 4) + '%。';
+}
+function resetTable() {
+  current.forEach((r, i) => {
+    el('obs-' + i).value = +r.value.toPrecision(11);
+  });
+  inverse();
+}
+function redraw() {
+  if (!current) return;
+  current.forEach((r, i) => plots.draw(el('graph-' + i), r.panel, reference[i].panel));
+}
+function refresh() {
+  if (drawId) cancelAnimationFrame(drawId);
+  drawId = 0;
+  current = studio.solve(params);
+  reference = studio.solve({ ...params, D: baseD });
+  for (const c of controls) {
+    const input = el('input-' + c.key);
+    input.value = params[c.key];
+    input.setAttribute('aria-valuetext', params[c.key] + ' ' + c.unit);
+    el('number-' + c.key).value = params[c.key];
+    input.style.setProperty('--fill', (100 * (params[c.key] - c.min)) / (c.max - c.min) + '%');
+  }
+  for (const button of document.querySelectorAll('[data-d-value]'))
+    button.setAttribute('aria-pressed', String(+button.dataset.dValue === params.D));
+  el('now-d').textContent = '当前 D = ' + params.D;
+  el('ref-d').textContent = '基准 D = ' + baseD;
+  current.forEach((r, i) => {
+    el('measurement-' + i).textContent = fmt(r.value, 5);
+    el('ratio-' + i).textContent = fmt(r.value / reference[i].value, 4) + ' × 基准';
+    const a = document.querySelector('[data-open="' + i + '"]');
+    const target = new URL(a.href);
+    target.search = new URLSearchParams({
+      modelVersion: 1,
+      ...r.params,
+      ref: Object.values(reference[i].params).join(','),
+    }).toString();
+    a.href = target.href;
+  });
+  resetTable();
+  redraw();
+  clearTimeout(timer);
+  timer = setTimeout(save, 100);
+}
+function set(c, n) {
+  params[c.key] = Number.isFinite(n) ? clamp(c, n) : params[c.key];
+  el('lab-warning').hidden = true;
+  if (!drawId) drawId = requestAnimationFrame(refresh);
+}
+for (const c of controls) {
+  const slider = el('input-' + c.key),
+    number = el('number-' + c.key);
+  slider.addEventListener('input', () => set(c, slider.valueAsNumber));
+  slider.addEventListener('change', () => {
+    refresh();
+    save();
+  });
+  number.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') number.blur();
+  });
+  number.addEventListener('change', () => {
+    set(c, number.valueAsNumber);
+    refresh();
+    save();
+  });
+}
+for (const button of document.querySelectorAll('[data-d-value]'))
+  button.addEventListener('click', () => {
+    set(controls[0], Number(button.dataset.dValue));
+    refresh();
+    save();
+  });
+el('pin-d').addEventListener('click', () => {
+  baseD = params.D;
+  refresh();
+  save();
+  notify('已更新基准 D');
+});
+el('reset').addEventListener('click', () => {
+  el('lab-warning').hidden = true;
+  params = { ...defaults };
+  baseD = 0.8;
+  refresh();
+  save();
+});
+el('reset-table').addEventListener('click', resetTable);
+descriptions.forEach((_, i) => el('obs-' + i).addEventListener('input', inverse));
+el('copy-studio').addEventListener('click', async () => {
+  const link = url(true);
+  try {
+    await navigator.clipboard.writeText(link);
+    notify('已复制模拟参数与基准链接');
+  } catch {
+    el('copy-dialog').showModal();
+    el('copy-value').value = link;
+    el('copy-value').select();
+  }
+});
+el('save-sheet').addEventListener('click', () => {
+  const rows = [
+    [
+      'model',
+      'measurement',
+      'unit',
+      'simulated',
+      'baseline',
+      'entered',
+      'inferred_D_1e-9_m2_s',
+      'D_1e-9_m2_s',
+      'baseline_D_1e-9_m2_s',
+      't_s',
+      'scan_mV_s',
+      'gradient_mT_m',
+    ],
+  ];
+  const read = values();
+  for (const [i, r] of current.entries()) {
+    const input = read[i],
+      derived = studio.infer(i, input, params);
+    rows.push([
+      ...descriptions[i].slice(0, 3),
+      r.value,
+      reference[i].value,
+      Number.isFinite(input) ? input : '',
+      Number.isFinite(derived) ? derived : '',
+      params.D,
+      baseD,
+      params.t,
+      params.scan,
+      params.G,
+    ]);
+  }
+  const url = URL.createObjectURL(
+    new Blob(['\ufeff' + rows.map((row) => row.join(',')).join('\r\n') + '\r\n'], {
+      type: 'text/csv;charset=utf-8',
+    })
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'diffusion-comparison.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+});
+load();
+refresh();
+window.addEventListener('popstate', () => {
+  if (url() !== location.href) {
+    load();
+    refresh();
+  }
+});
+if (window.ResizeObserver) {
+  const observer = new ResizeObserver(redraw);
+  for (let i = 0; i < 4; i++) observer.observe(el('graph-' + i));
+} else window.addEventListener('resize', redraw);
+
+})();
+</script>
+</body></html>

@@ -1,5 +1,7 @@
 # 调和函数动态教材源码
 
+> 本专题的原始构建命令生成课程正文。随后请在仓库根目录运行 `npm run build`，把共用导航写入离线页。详见[构建指南](../../../site/README.md)。
+
 `textbook.html` 包含可编辑 HTML、CSS、SVG／Canvas 绘图和 JavaScript，公式用原生 HTML 与 Unicode 排版，不请求在线字体或脚本。`../index.html` 是由源码生成的离线专题入口；构建只调整两条仓库导航的相对路径。
 
 ```sh

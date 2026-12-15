@@ -1,0 +1,81 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "diffusion-nmr",
+  "parameters": {
+    "D": 1.2,
+    "D2": 0.3,
+    "fraction": 100,
+    "delta": 3,
+    "Delta": 55,
+    "G": 220
+  },
+  "baseline": {
+    "D": 1.2,
+    "D2": 0.3,
+    "fraction": 70,
+    "delta": 3,
+    "Delta": 55,
+    "G": 220
+  },
+  "controls": [
+    {
+      "key": "D",
+      "label": "扩散系数 D",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "D2",
+      "label": "第二组分 D₂",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "fraction",
+      "label": "第一组分信号占比",
+      "unit": "%"
+    },
+    {
+      "key": "delta",
+      "label": "脉冲宽度 δ",
+      "unit": "ms"
+    },
+    {
+      "key": "Delta",
+      "label": "脉冲起点间隔 Δ",
+      "unit": "ms"
+    },
+    {
+      "key": "G",
+      "label": "梯度幅值 G",
+      "unit": "mT/m"
+    }
+  ],
+  "readings": [
+    {
+      "name": "扩散权重 b",
+      "value": 1683.453959532557,
+      "unit": "s/mm²"
+    },
+    {
+      "name": "剩余信号",
+      "value": 13.263626440034763,
+      "unit": "%"
+    },
+    {
+      "name": "表观扩散系数",
+      "value": 1.2,
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "name": "初始斜率对应 D",
+      "value": 1.2,
+      "unit": "10⁻⁹ m²/s"
+    }
+  ],
+  "check": {
+    "name": "b 值积分偏差",
+    "value": 0.0007793768305778503,
+    "unit": "s/mm²"
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/diffusion-nmr/index.html?modelVersion=1&D=1.2&D2=0.3&fraction=100&delta=3&Delta=55&G=220&ref=1.2%2C0.3%2C70%2C3%2C55%2C220"
+}

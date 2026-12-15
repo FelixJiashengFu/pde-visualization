@@ -333,6 +333,27 @@ check('parameterRegion：扫描 (F,k) 网格，五种区域都出现，且 strip
   assert(cnt.uniform > cnt.stripes + cnt.spots + cnt.waves, '均匀态应是多数');
 });
 
+check('化学收支：自催化项在两个物种间等量转移', () => {
+  const p={F:.03,k:.062};
+  const q=T.reactionBudget([.5,1],[.5,0],p);
+  close(q.rate,.0625);
+  close(q.feed,.0075);
+  close(q.loss,.023);
+  close(q.net,-.0155);
+});
+check('周期边界下逐步核对两个物种的补给、转化与流失', () => {
+  let {u,v}=T.seedField(32,32,7);
+  const params={nx:32,ny:32,dt:.5,F:.03,k:.062,Du:.16,Dv:.08};
+  for(let i=0;i<100;i++){
+    const a=T.reactionBudget(u,v,params);
+    const next=T.grayScottStep(u,v,params);
+    close((sum(next.u)-sum(u))/1024,params.dt*(a.feed-a.rate),5e-14);
+    close((sum(next.v)-sum(v))/1024,params.dt*(a.rate-a.loss),5e-14);
+    const b=T.reactionBudget(next.u,next.v,params);
+    close(b.total-a.total,params.dt*a.net,5e-14);
+    u=next.u;v=next.v;
+  }
+});
 // ---------- 结构 ----------
 check('单文件：无外部脚本/样式/字体/CDN，必需控件与画布齐全', () => {
   assert(html.includes('lang="zh-CN"'));
@@ -340,7 +361,7 @@ check('单文件：无外部脚本/样式/字体/CDN，必需控件与画布齐�
   assert(!/<link[^>]+href=["']?https?:/i.test(html), '存在外部样式引用');
   assert(!/https?:\/\//i.test(html.replace(/<a\b[^>]*>/gi, '')), '存在外部资源 URL 引用');
   assert(!/cdn|mathjax|katex|googleapis/i.test(html), '存在外部资源关键字');
-  for (const id of ['dsp-ratio', 'dsp-a', 'dsp-b', 'pat-preset', 'pat-F', 'pat-k', 'pat-Dv', 'pat-view', 'pat-seed',
+  for (const id of ['dsp-ratio', 'dsp-a', 'dsp-b', 'pat-preset', 'pat-F', 'pat-k', 'pat-Dv', 'pat-view', 'pat-seed', 'pat-step', 'pat-budget', 'pat-export',
     'st-play', 'st-reset', 'st-reseed', 'st-seed', 'st-profile', 'st-canvas']) {
     assert(html.includes('id="' + id + '"'), '缺少控件或画布 ' + id);
   }

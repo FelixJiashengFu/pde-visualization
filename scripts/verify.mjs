@@ -1,8 +1,9 @@
+import frame from '../site/frame.cjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -22,6 +23,23 @@ assert(topics.length > 0, 'topics/ 中至少应有一个专题');
 
 function attr(attributes, name) {
   return attributes.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1] ?? '';
+}
+
+function verifyNavigation(file) {
+  const html = read(file).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const from = join(root,file);
+  for (const [,href] of html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/gi)) {
+    if (/^(https?:|mailto:)/i.test(href)) continue;
+    const [path,hash] = href.split('#');
+    const clean = decodeURIComponent(path.split('?')[0]);
+    const target = clean ? resolve(dirname(from),clean) : from;
+    assert(target.startsWith(resolve(root)+sep) && statSync(target,{throwIfNoEntry:false}),
+      file+' 链接指向不存在的文件 '+href);
+    if (hash && target.endsWith('.html')) {
+      const destination = target===from ? html : readFileSync(target,'utf8');
+      assert(destination.includes('id="'+hash+'"'),file+' 链接锚点不存在 '+href);
+    }
+  }
 }
 
 function verifySite() {
@@ -65,8 +83,27 @@ function verifySite() {
       assert(statSync(path, { throwIfNoEntry: false })?.isFile(), `缺少专题文件：topics/${slug}/${file}`);
     }
   }
+  for(const file of ['index.html','studio/index.html',...topics.map(slug=>'topics/'+slug+'/index.html')]) {
+    verifyNavigation(file);
+  }
+  const groupsData = JSON.parse(read('site/catalog.json'));
+  const chemistry = groupsData.find(g=>g.id==='chemistry').items;
+  for(const item of chemistry) {
+    const snapshot = JSON.parse(read('docs/chemistry/examples/'+item.slug+'.json'));
+    assert.equal(snapshot.topic,item.slug);
+    const url = new URL(snapshot.url);
+    assert.equal(url.pathname,'/pde-visualization/topics/'+item.slug+'/index.html');
+    assert.equal(url.searchParams.get('modelVersion'),String(snapshot.version));
+    for(const [key,value] of Object.entries(snapshot.parameters)) assert.equal(url.searchParams.get(key),String(value));
+    assert.equal(url.searchParams.get('ref'),Object.values(snapshot.baseline).join(','));
+    assert(read('docs/chemistry/README.md').includes('(examples/'+item.slug+'.json)'));
+  }
   for (const file of ['README.md', 'README.en.md']) {
     const docs = read(file);
+    const counts = matches(docs,/(\d+) (?:个专题|topics\b)/g);
+    assert(counts.length && counts.every(n=>Number(n)===topics.length),file+' 专题数不一致');
+    const categoryCounts = matches(docs,/(\d+) (?:类|个方向|categories\b)/g);
+    assert(categoryCounts.length && categoryCounts.every(n=>Number(n)===categories.size),file+' 分类数不一致');
     const links = new Set(matches(docs, /\]\((?:\.\/)?topics\/([a-z0-9-]+)\/README\.md\)/g));
     assert.deepEqual(links, topicSet, `${file} 的专题说明链接必须覆盖 topics/`);
     const badge = docs.match(/badge\/(?:offline|%E7%A6%BB%E7%BA%BF%E5%8F%AF%E7%94%A8)-(\d+)%20%2F%20(\d+)-/);
@@ -76,6 +113,9 @@ function verifySite() {
 }
 
 function verifyBuilds() {
+  const atlas = spawnSync(process.execPath, ['scripts/build-atlas.cjs','--check'], { cwd:root,stdio:'inherit' });
+  if (atlas.error) throw atlas.error;
+  assert.equal(atlas.status,0,'目录、导航或化学模型与源码不一致');
   const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
   const builds = [
     ['damped-wave', process.execPath, 'source/tests/build_standalone.js', ['index.html']],
@@ -96,8 +136,10 @@ function verifyBuilds() {
       for (const file of outputs) {
         const normalized = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
         assert(
-          normalized(join(staging, file)) === normalized(join(source, file)),
-          `topics/${slug}/${file} 与源码不一致，运行 ${tool === process.execPath ? 'node' : tool} topics/${slug}/${entry}`,
+          (file === 'index.html'
+            ? frame.wrapLesson(normalized(join(staging, file)), slug)
+            : normalized(join(staging, file))) === normalized(join(source, file)),
+          `topics/${slug}/${file} 与源码不一致，运行 ${tool === process.execPath ? 'node' : tool} topics/${slug}/${entry} 后运行 npm run build`,
         );
       }
       console.log(`PASS build: ${slug}`);
@@ -112,6 +154,9 @@ function verifyBuilds() {
 }
 
 function verifyMath() {
+  const studio = spawnSync(process.execPath, ['site/studio/verify.cjs'], {cwd:root,stdio:'inherit'});
+  if(studio.error) throw studio.error;
+  assert.equal(studio.status,0,'联动实验核验失败');
   const failures = [];
   for (const slug of topics) {
     const file = `topics/${slug}/source/verify.cjs`;

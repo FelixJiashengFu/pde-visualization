@@ -9,7 +9,7 @@
 :root{
   --bg:#0a0e15; --bg2:#0f141f; --card:#141b28; --card2:#1a2332;
   --bd:rgba(255,255,255,.09); --bd2:rgba(255,255,255,.16);
-  --tx:#e8eef6; --tx2:#9dabc0; --tx3:#6b7a90;
+  --tx:#e8eef6; --tx2:#9dabc0; --tx3:#a4b4ca;
   --cy:#4fc3f7; --am:#f4c542; --rd:#e2554a; --gn:#5ee08a; --pu:#a78bfa;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -789,7 +789,7 @@ function init3D(){
   overlay = document.getElementById('overlay');
   if(!HAS3D){
     wrap.insertAdjacentHTML('afterbegin',
-      '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#6b7a90;font-size:14px">'+
+      '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#a4b4ca;font-size:14px">'+
       '3D 库未能加载（离线状态），下方文字与曲线图仍可正常阅读</div>');
     return;
   }
@@ -1028,25 +1028,25 @@ function setLegend(m){
       '<span><i style="background:#e2554a"></i>最大值点 x₀ 与外法向 ν</span>'+
       '<span><i style="background:#4fc3f7"></i>向内：u 严格下降</span>'+
       '<span><i style="background:#5ee08a"></i>内部点（值更小）</span>'+
-      '<span style="color:#6b7a90">半透明球 = B_R(y)</span>';
+      '<span style="color:#a4b4ca">半透明球 = B_R(y)</span>';
   } else if(m === 'temp'){
     el.innerHTML =
       '<span style="width:100%">球面值 $u(x)=|x-y|^2+a\\cdot(x-y)$（$\\Delta u=2n&gt;0$）'+
       '<div class="bar"></div>'+
-      '<div style="display:flex;justify-content:space-between;color:#6b7a90;font-size:11px">'+
+      '<div style="display:flex;justify-content:space-between;color:#a4b4ca;font-size:11px">'+
       '<span>冷 · 值小</span><span>热 · 值大（x₀）</span></div></span>';
   } else if(m === 'aux'){
     el.innerHTML =
       '<span style="width:100%">$v(x)=e^{-\\alpha r^2}-e^{-\\alpha R^2}$，$\\alpha='+alpha.toFixed(1)+'$'+
       '<div class="bar g"></div>'+
-      '<div style="display:flex;justify-content:space-between;color:#6b7a90;font-size:11px">'+
+      '<div style="display:flex;justify-content:space-between;color:#a4b4ca;font-size:11px">'+
       '<span>v = 0（球面）</span><span>v 最大（球心）</span></div></span>';
   } else {
     el.innerHTML =
       '<span><i style="background:#8fc7ff"></i>外边界 ∂B_R</span>'+
       '<span><i style="background:#f4c542"></i>内边界 ∂B_ρ（挖去）</span>'+
       '<span><i style="background:#e2554a"></i>x₀：w 达到上界 0</span>'+
-      '<span style="color:#6b7a90">环域 A 上 Δw &gt; 0</span>';
+      '<span style="color:#a4b4ca">环域 A 上 Δw &gt; 0</span>';
   }
   if(typeof renderMathInElement === 'function'){
     renderMathInElement(el, {delimiters:[{left:'$', right:'$', display:false}], throwOnError:false});
@@ -1075,7 +1075,7 @@ function setupCanvas(cv, H){
 function frame(ctx, W, H, pad, ymin, ymax, xlab, ylab){
   var pw = W-pad.l-pad.r, ph = H-pad.t-pad.b;
   ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 1;
-  ctx.fillStyle = '#6b7a90'; ctx.font = '11px system-ui,sans-serif';
+  ctx.fillStyle = '#a4b4ca'; ctx.font = '11px system-ui,sans-serif';
   ctx.beginPath();
   ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t+ph); ctx.lineTo(pad.l+pw, pad.t+ph);
   ctx.stroke();
@@ -1083,7 +1083,7 @@ function frame(ctx, W, H, pad, ymin, ymax, xlab, ylab){
     var x = pad.l + pw*i/4;
     ctx.strokeStyle = 'rgba(255,255,255,.06)';
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t+ph); ctx.stroke();
-    ctx.fillStyle = '#6b7a90';
+    ctx.fillStyle = '#a4b4ca';
     ctx.fillText((i/4).toFixed(2), x-9, pad.t+ph+15);
   }
   ctx.textAlign = 'right';
@@ -1135,7 +1135,7 @@ function drawV(){
   ctx.fillText('v(0)=' + f(0).toFixed(3), p.sc(0)+7, p.sy(f(0))+4);
   ctx.fillStyle = '#f4c542';
   ctx.fillText('环域 A', pad.l + fr.pw*(RHO+R)/2 - 18, pad.t+12);
-  ctx.fillStyle = '#6b7a90'; ctx.font = '10.5px system-ui,sans-serif';
+  ctx.fillStyle = '#a4b4ca'; ctx.font = '10.5px system-ui,sans-serif';
   ctx.fillText('r=ρ', pad.l + fr.pw*RHO - 11, pad.t + fr.ph + 27);
 }
 function drawL(){
