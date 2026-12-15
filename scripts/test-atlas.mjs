@@ -306,6 +306,24 @@ try {
   await pattern(page, home);
   await edges(page, home);
   await context.setOffline(true);
+  await page.goto(pathToFileURL(join(root, 'index.html')).href);
+  const localFile = page.locator('#card-cyclic-voltammetry .download-topic');
+  await localFile.click();
+  assert.equal(
+    await page.locator('.pv-location input').inputValue(),
+    join(root, 'topics/cyclic-voltammetry/index.html')
+  );
+  await page.keyboard.press('Escape');
+  await page.locator('.pv-location').waitFor({ state: 'detached' });
+  await page.locator('#card-cyclic-voltammetry .topic-entry').click();
+  await page.locator('#readings b').first().waitFor();
+  await page.locator('.pv-savefile').click();
+  assert.equal(
+    await page.locator('.pv-location input').inputValue(),
+    join(root, 'topics/cyclic-voltammetry/index.html')
+  );
+  await page.keyboard.press('Escape');
+  console.log('PASS ' + engine + ' local file location and direct navigation');
   for (const t of chemistry) {
     await page.goto(pathToFileURL(join(root, 'topics', t.slug, 'index.html')).href);
     await page.locator('#pin').click();

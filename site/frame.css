@@ -409,3 +409,43 @@ button.pv-favorite:focus-visible {
     display: none !important;
   }
 }
+
+dialog.pv-location {
+  width: min(480px, calc(100% - 28px));
+  border: 1px solid var(--pv-edge);
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--pv-panel);
+  color: var(--pv-text);
+  font: 15px/1.6 var(--pv-font);
+}
+.pv-location::backdrop {
+  background: #020810bb;
+}
+.pv-location p {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.pv-location input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--pv-chart);
+  color: var(--pv-text);
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--pv-edge);
+  margin: 16px 0;
+  font: 14px var(--pv-mono);
+}
+.pv-location button {
+  border-radius: 6px;
+  min-height: 38px;
+  cursor: pointer;
+  background: var(--pv-aqua);
+  color: #05241e;
+  font: 600 14px var(--pv-font);
+  border: 0;
+  padding: 0 16px;
+}

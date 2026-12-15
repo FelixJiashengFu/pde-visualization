@@ -100,6 +100,45 @@
       }
     }
   }
+  // Under file: the HTML already exists, and browsers may navigate to
+  // sibling files instead of honoring a download attribute. Reveal its path
+  // locally, without fetching files or putting local paths into share URLs.
+  if (location.protocol === 'file:' && !detached) {
+    for (const link of document.querySelectorAll('.pv-savefile, .download-topic')) {
+      const target = new URL(link.href);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = link.className;
+      button.title = '查看独立 HTML 的文件位置';
+      button.setAttribute('aria-label', '文件位置 · ' + link.download);
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.append(link.querySelector('svg'));
+      if (link.classList.contains('download-topic')) button.append('文件位置');
+      link.replaceWith(button);
+      button.addEventListener('click', () => {
+        const box = document.createElement('dialog');
+        box.className = 'pv-location';
+        box.setAttribute('aria-label', '独立 HTML 的文件位置');
+        const hint = document.createElement('p');
+        hint.textContent = '此专题已保存在本地。复制下面的 HTML 文件即可独立使用。';
+        const path = document.createElement('input');
+        path.type = 'text';
+        path.readOnly = true;
+        path.setAttribute('aria-label', '本地文件路径');
+        const decoded = decodeURIComponent(target.pathname);
+        path.value = /^\/[A-Za-z]:\//.test(decoded) ? decoded.slice(1).replaceAll('/', '\\') : decoded;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '关闭';
+        close.addEventListener('click', () => box.close());
+        box.addEventListener('close', () => box.remove(), { once: true });
+        box.append(hint, path, close);
+        document.body.append(box);
+        box.showModal();
+        path.select();
+      });
+    }
+  }
   if (!isTopic) return;
   store('recent', [slug, ...load('recent').filter((x) => x !== slug)].slice(0, 8));
   if (document.referrer) {

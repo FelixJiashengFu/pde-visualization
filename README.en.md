@@ -57,7 +57,7 @@ This is a live browser capture. Switching the same square wave to Fejér means r
 
 ### Local and offline use
 
-Use the download link on any catalog card to save its standalone `index.html`. All 33 topics in the current source open offline. Two-dimensional plots use Canvas. Some 3D experiments require WebGL. A current Chromium, Firefox, or Safari build supports the native MathML used in some lessons. Computation runs in the browser.
+In the local catalog, select 文件位置 to find a lesson on disk. Use the download link on any online catalog card to save its standalone `index.html`. All 33 topics in the current source open offline. Two-dimensional plots use Canvas. Some 3D experiments require WebGL. A current Chromium, Firefox, or Safari build supports the native MathML used in some lessons. Computation runs in the browser.
 
 ```bash
 git clone https://github.com/FelixJiashengFu/pde-visualization.git

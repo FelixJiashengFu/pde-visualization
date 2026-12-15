@@ -58,7 +58,7 @@
 
 ### 本地与离线
 
-当前源码中的 33 个专题都可通过目录卡片的“下载 HTML”保存为单文件，下载后断网也能打开。二维图使用 Canvas，部分三维实验需要 WebGL。公式包含原生 MathML 时，请使用支持它的现代浏览器。推荐使用当前版 Chromium、Firefox 或 Safari。网页在浏览器本地计算。
+解压后可在本地目录点击“文件位置”找到已保存的专题。在线版 33 个专题都可通过目录卡片的“下载 HTML”保存为单文件，下载后断网也能打开。二维图使用 Canvas，部分三维实验需要 WebGL。公式包含原生 MathML 时，请使用支持它的现代浏览器。推荐使用当前版 Chromium、Firefox 或 Safari。网页在浏览器本地计算。
 
 ```bash
 git clone https://github.com/FelixJiashengFu/pde-visualization.git

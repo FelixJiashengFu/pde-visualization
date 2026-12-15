@@ -205,7 +205,7 @@ function home() {
     </section>
     <section class="pv-inner offline" id="offline">
       <h2>离线使用</h2>
-      <p>单个专题选「下载 HTML」。完整课程下载仓库 ZIP，解压后打开根目录的 <code>index.html</code>。计算、公式和图表均在浏览器中运行。部分三维实验需要 WebGL，外部参考资料需要网络。</p>
+      <p>在线查看时选「下载 HTML」保存单个专题。离线目录可点「文件位置」查看原文件。完整课程下载仓库 ZIP，解压后打开根目录的 <code>index.html</code>。计算、公式和图表均在浏览器中运行。部分三维实验需要 WebGL，外部参考资料需要网络。</p>
       <p>收藏和最近浏览保存在当前浏览器。本地单文件之间可能不共享记录。化学实验可另存 JSON 恢复参数，或导出 CSV 和 PNG。</p>
       <a class="primary" href="${repo}/archive/refs/heads/main.zip">${icon('download')} 下载仓库 ZIP</a>
     </section>
