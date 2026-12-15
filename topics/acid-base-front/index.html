@@ -1,0 +1,2961 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="两股强酸强碱相遇，跟踪中性点和指示剂变色区，读出局部 pH。 两边浓度不同，中性点会往哪边移动？">
+<title>酸碱中和前沿 · 化学模型 | PDE Visualization</title>
+<!-- Generated from topics/acid-base-front/source and site/chemistry. Run npm run build. -->
+<style>* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  color: var(--pv-text);
+  background: var(--pv-bg);
+  font: 16px/1.65 var(--pv-font);
+  -webkit-font-smoothing: antialiased;
+}
+:is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--pv-aqua);
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: var(--pv-aqua);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:is(button, a, input, select, summary, canvas, [tabindex]):focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 3px;
+}
+:where(h1, h2, h3, figure, p) {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.lab {
+  width: var(--pv-width);
+  margin: auto;
+  padding: 36px 0 50px;
+}
+.lab-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.lab-meta,
+.chapter-title > span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--pv-aqua);
+  font: 600 12px/1.5 var(--pv-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.lab-meta i {
+  width: 18px;
+  height: 1px;
+  background: var(--pv-edge);
+}
+.lab-meta a {
+  flex-shrink: 0;
+}
+.lab-heading h1 {
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  margin: 10px 0;
+}
+.lab-heading p,
+.lab p {
+  color: var(--pv-sub);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
+.lab-btn,
+.presets button,
+.dialog-title button,
+.files button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--pv-text);
+  border-radius: 7px;
+  border: 1px solid var(--pv-edge);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.lab-btn:hover,
+.presets button:hover,
+.files button:hover {
+  border-color: var(--pv-aqua);
+  text-decoration: none;
+  background: #12313b;
+}
+.lab-btn.emphasis {
+  background: var(--pv-aqua);
+  border-color: var(--pv-aqua);
+  color: #072121;
+  font-weight: 650;
+}
+.lab-btn.emphasis:hover,
+#play:hover {
+  background: #92f6e4;
+}
+.lab-btn .pv-icon {
+  width: 16px;
+}
+#lab-warning,
+noscript {
+  padding: 14px;
+  margin: 0 0 14px;
+  border: 1px solid #ad7944;
+  color: var(--pv-gold);
+}
+.studio,
+.analysis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(325px, 30%);
+  gap: 20px;
+  align-items: stretch;
+}
+.lab-main,
+.settings,
+.analysis,
+.theory-layout > *,
+.chart,
+.interpret {
+  min-width: 0;
+}
+.lab-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+}
+.chart,
+.settings,
+.measure,
+.interpret,
+#comparison,
+.notes,
+.bridge {
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-line);
+  border-radius: 13px;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--pv-chart);
+}
+.lab h2,
+#lab-dialog h2,
+#share-dialog h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.chart-top,
+.settings-header,
+.compare-title,
+.dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chart-top {
+  padding: 15px 21px 0;
+}
+.chart-top h2,
+.settings-header h2,
+.compare-title h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chart-top h2 span,
+.derivation h3 span {
+  font: 500 13px/1.6 var(--pv-mono);
+  color: var(--pv-aqua);
+}
+.chart-top h2 b {
+  font-weight: 650;
+}
+.image-save,
+.settings-header button {
+  display: inline-flex;
+  font-size: 13px;
+  line-height: 1;
+  align-items: center;
+  gap: 5px;
+  color: var(--pv-sub);
+  min-height: 32px;
+  flex-shrink: 0;
+}
+.image-save:hover,
+.settings-header button:hover {
+  color: var(--pv-aqua);
+}
+:is(.image-save, .settings-header button) svg {
+  width: 15px;
+  height: 15px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  color: var(--pv-sub);
+  font-size: 13px;
+  margin: 9px 22px 6px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 18px;
+  display: inline-block;
+  border-bottom: 2px solid var(--series);
+}
+.legend i.dash {
+  border-bottom-style: dashed;
+}
+.plot-surface {
+  position: relative;
+  min-height: 305px;
+  flex: 1;
+  margin: 0 8px;
+}
+#primary-panel:has(.field-plot) .plot-surface {
+  min-height: 395px;
+}
+.lab .plot-surface canvas,
+.compare-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.probe {
+  min-height: 40px;
+  padding: 9px 20px;
+  border-top: 1px solid #182d3b;
+  color: var(--pv-sub);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.probe.reading {
+  color: var(--pv-aqua);
+}
+.measure {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 17px 0;
+}
+.measure > div {
+  padding: 0 19px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.measure > div + div {
+  border-left: 1px solid var(--pv-line);
+}
+.measure span,
+.check span {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.measure b,
+.check strong {
+  font: 600 clamp(17px, 1.57vw, 24px)/1.3 var(--pv-mono);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+.measure > div:first-child b,
+.check strong {
+  color: var(--pv-aqua);
+}
+.measure small,
+.check small {
+  font-size: 12.5px;
+  color: var(--pv-sub);
+  display: inline-block;
+  margin-left: 6px;
+}
+.settings,
+.interpret {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.settings-header h2 svg,
+.compare-title h2 svg {
+  color: var(--pv-aqua);
+}
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 13px 0 11px;
+  gap: 7px;
+}
+.presets button {
+  font-size: 13px;
+  padding: 5px 6px;
+  border: 1px solid var(--pv-line);
+  background: var(--pv-raised);
+  color: var(--pv-sub);
+  min-height: 34px;
+}
+.presets button[aria-pressed='true'],
+.pin[aria-pressed='true'] {
+  background: #103739;
+  border-color: #337669;
+  color: var(--pv-aqua);
+}
+.controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex-grow: 1;
+}
+.knob {
+  padding: 5px 0;
+  line-height: 1.35;
+  min-width: 0;
+}
+.knob[data-off] {
+  opacity: 0.55;
+}
+.knob-header,
+.knob-header > div,
+.sweep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.knob label {
+  font-size: 13.5px;
+  color: #d6e4eb;
+}
+.knob input[type='number'] {
+  width: 62px;
+  height: 28px;
+  border: 1px solid var(--pv-line);
+  border-radius: 5px;
+  background: var(--pv-chart);
+  appearance: textfield;
+  -moz-appearance: textfield;
+  text-align: right;
+  padding: 2px 6px;
+  color: var(--pv-aqua);
+  font: 500 14px/1.3 var(--pv-mono);
+}
+.knob input::-webkit-inner-spin-button,
+.knob input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.knob .unit {
+  font-size: 12px;
+  color: var(--pv-sub);
+  white-space: nowrap;
+}
+.knob .unit:empty {
+  display: none;
+}
+.knob select {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 7px 0;
+  background: var(--pv-chart);
+  border: 1px solid var(--pv-edge);
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 0 9px;
+}
+.knob input[type='range'] {
+  display: block;
+  appearance: none;
+  width: 100%;
+  padding: 0;
+  height: 23px;
+  cursor: pointer;
+  margin: 1px 0 0;
+  background: linear-gradient(to right, var(--pv-aqua) var(--fill, 0%), #34515f var(--fill, 0%)) center /
+    100% 4px no-repeat;
+}
+.knob input:disabled {
+  cursor: default;
+}
+.knob input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pv-aqua);
+  box-shadow: 0 0 0 3px #173a41;
+}
+.knob input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pv-aqua);
+}
+.sweep {
+  gap: 14px;
+  padding: 10px 0 9px;
+  margin-top: 7px;
+  border-top: 1px solid var(--pv-line);
+}
+.sweep .knob {
+  flex: 1;
+}
+#play {
+  background: var(--pv-aqua);
+  color: #082426;
+  width: 39px;
+  height: 39px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#play[aria-pressed='false'] svg:last-child,
+#play[aria-pressed='true'] svg:first-child {
+  display: none;
+}
+#play svg {
+  stroke-width: 2.7px;
+}
+#play svg:first-child {
+  fill: currentColor;
+}
+.pin {
+  width: 100%;
+}
+.analysis {
+  margin-top: 20px;
+}
+.analysis .plot-surface {
+  min-height: 260px;
+}
+.interpret {
+  gap: 14px;
+}
+.interpret p,
+.notes p,
+.lab details {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.check {
+  padding: 15px 0;
+  border-block: 1px solid var(--pv-line);
+  margin-top: auto;
+}
+.check p {
+  margin-top: 9px;
+}
+.lab details summary {
+  cursor: pointer;
+  color: var(--pv-aqua);
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab details p,
+.lab details details {
+  margin-top: 8px;
+}
+#comparison {
+  margin-top: 18px;
+  padding: 18px 22px;
+}
+#comparison p {
+  font-size: 14px;
+  margin: 9px 0;
+}
+#compare-body {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+#compare-data {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+#compare-body table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#compare-body :is(td, th) {
+  padding: 7px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--pv-line);
+}
+#compare-body th {
+  font-weight: 550;
+  color: var(--pv-sub);
+}
+#compare-body tr > :first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.compare-field {
+  position: relative;
+  flex: 0 0 280px;
+  height: 265px;
+}
+.compare-field canvas {
+  cursor: default;
+}
+.theory,
+.bridges {
+  padding-top: 50px;
+}
+.chapter-title {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  border-bottom: 1px solid var(--pv-line);
+  padding-bottom: 17px;
+  margin-bottom: 24px;
+}
+.chapter-title h2 {
+  font-size: 24px;
+}
+.chapter-title a {
+  margin-left: auto;
+  font-size: 14px;
+}
+.theory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 30%);
+  gap: 36px;
+  align-items: start;
+}
+.derivation + .derivation {
+  margin-top: 28px;
+}
+.lab h3 {
+  font-size: 17px;
+  color: var(--pv-text);
+  font-weight: 650;
+}
+.derivation h3 span {
+  margin-right: 9px;
+}
+.math-display {
+  margin: 12px 0;
+  padding: 17px 18px;
+  border-left: 2px solid var(--pv-aqua);
+  background: #10202c;
+  overflow-x: auto;
+  color: #f2f9ff;
+}
+.math-display math {
+  font-size: 1.22em;
+  min-width: max-content;
+  margin: 0 auto;
+}
+.derivation p {
+  line-height: 1.85;
+  font-size: 15px;
+}
+.notes {
+  padding: 22px;
+}
+.notes h3 {
+  margin-bottom: 9px;
+  font-size: 16px;
+}
+.notes h3:not(:first-child) {
+  margin-top: 22px;
+}
+.notes a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.notes a svg {
+  width: 14px;
+  height: 14px;
+}
+.bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.bridge {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 6px;
+  color: var(--pv-text);
+}
+.bridge:hover {
+  text-decoration: none;
+  border-color: var(--pv-aqua);
+}
+.bridge span,
+.bridge small {
+  color: var(--pv-sub);
+  font-size: 14px;
+}
+.bridge span {
+  font: 12px var(--pv-mono);
+  color: var(--pv-aqua);
+  margin-bottom: 7px;
+}
+.bridge b {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+}
+.bridge em {
+  font: normal 13px/1.6 var(--pv-font);
+  color: var(--pv-gold);
+  padding-top: 4px;
+}
+body:has(.lab) .pv-more {
+  display: none;
+}
+body:has(.lab) .pv-tail {
+  margin-top: 20px;
+  border-top: 1px solid var(--pv-line);
+  padding-top: 20px;
+}
+.lab ~ dialog:not(.pv-finder) {
+  border: 1px solid var(--pv-edge);
+  width: min(425px, calc(100% - 24px));
+  background: var(--pv-panel);
+  border-radius: 15px;
+  color: var(--pv-text);
+  padding: 22px;
+}
+.lab ~ dialog::backdrop {
+  background: #020810bc;
+  backdrop-filter: blur(5px);
+}
+.dialog-title button {
+  padding: 6px;
+  min-height: 34px;
+}
+.files {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.files button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 15px;
+  gap: 12px;
+}
+.files button svg {
+  color: var(--pv-aqua);
+}
+.files small {
+  display: block;
+  color: var(--pv-sub);
+  font-size: 13px;
+}
+#file-status:not(:empty),
+#share-dialog p {
+  color: var(--pv-sub);
+  font-size: 14px;
+  margin: 15px 0;
+}
+#share-field {
+  width: 100%;
+  padding: 10px;
+  background: var(--pv-chart);
+  border: 1px solid var(--pv-edge);
+  border-radius: 6px;
+}
+@media (max-width: 1100px) {
+  .lab {
+    padding-top: 26px;
+  }
+  .lab-heading {
+    gap: 15px;
+  }
+  .studio,
+  .analysis {
+    gap: 14px;
+  }
+  .measure > div {
+    padding: 0 12px;
+  }
+  .measure small {
+    display: block;
+    margin: 3px 0 0;
+  }
+  .settings,
+  .interpret {
+    padding: 15px 18px;
+  }
+}
+@media (max-width: 880px) {
+  .studio,
+  .analysis,
+  .theory-layout {
+    grid-template-columns: 1fr;
+  }
+  .theory-layout {
+    gap: 22px;
+  }
+  .settings .controls,
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 22px;
+  }
+  .presets {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .settings .controls {
+    align-items: center;
+  }
+  .bridge-grid {
+    grid-template-columns: 1fr;
+  }
+  .analysis {
+    margin-top: 14px;
+  }
+  .measure small {
+    display: inline-block;
+    margin-left: 5px;
+  }
+  #compare-body {
+    display: block;
+  }
+}
+@media (max-width: 570px) {
+  .lab {
+    padding: 22px 0 26px;
+  }
+  .lab-heading {
+    margin-bottom: 15px;
+  }
+  .lab-meta,
+  .chapter-title > span {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  .lab-heading h1 {
+    font-size: 29px;
+  }
+  .lab-heading p {
+    font-size: 15px;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .toolbar .lab-btn {
+    font-size: 12.5px;
+    padding: 0 8px;
+    gap: 4px;
+    min-height: 36px;
+  }
+  .toolbar .lab-btn svg {
+    width: 14px;
+  }
+  .lab h2 {
+    font-size: 16px;
+  }
+  .chart-top {
+    padding: 10px 12px 0;
+  }
+  .chart-top h2 {
+    gap: 6px;
+  }
+  .chart-top h2 span {
+    display: none;
+  }
+  .chart-top button {
+    font-size: 12px;
+  }
+  .plot-surface {
+    min-height: 242px;
+    margin: 0 2px;
+  }
+  #primary-panel:has(.field-plot) .plot-surface {
+    min-height: min(94vw, 390px);
+  }
+  .legend {
+    margin: 5px 12px;
+    font-size: 12px;
+    gap: 3px 12px;
+  }
+  .legend i {
+    width: 14px;
+  }
+  .probe {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .measure {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 0;
+    row-gap: 14px;
+  }
+  .measure > div:nth-child(odd) {
+    border: 0;
+  }
+  .measure span {
+    margin-bottom: 3px;
+  }
+  .measure b {
+    font-size: 18px;
+  }
+  .measure small {
+    font-size: 11px;
+  }
+  .settings .controls {
+    display: block;
+  }
+  .presets {
+    grid-template-columns: 1fr 1fr;
+  }
+  .settings,
+  .interpret,
+  #comparison,
+  .bridge,
+  .notes {
+    padding: 15px;
+  }
+  .knob input[type='number'] {
+    height: 32px;
+    font-size: 16px;
+  }
+  .knob input[type='range'] {
+    height: 28px;
+  }
+  .chapter-title {
+    margin-bottom: 16px;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  .chapter-title h2 {
+    font-size: 21px;
+  }
+  .chapter-title > span {
+    display: none;
+  }
+  .math-display {
+    font-size: 14px;
+    padding: 12px 10px;
+  }
+  .theory,
+  .bridges {
+    padding-top: 28px;
+  }
+  .lab .bridge-grid {
+    gap: 10px;
+  }
+  .lab .derivation p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .toolbar .lab-btn svg {
+    display: none;
+  }
+  .toolbar .lab-btn {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .lab-meta {
+    letter-spacing: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+@media print {
+  .toolbar,
+  .settings,
+  .lab .image-save,
+  .bridges,
+  .chapter-title a {
+    display: none;
+  }
+  .studio,
+  .analysis,
+  .theory-layout {
+    display: block;
+  }
+  .chart,
+  .measure,
+  .notes,
+  .derivation {
+    break-inside: avoid;
+    margin: 12px 0;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+  body {
+    --pv-width: 100%;
+  }
+}
+
+.to-studio {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--pv-aqua);
+  background: #103038;
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.to-studio svg:last-child {
+  margin-left: auto;
+}
+</style>
+<!-- atlas:head -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20role%3D%22img%22%20aria-label%3D%22PDE%20Visualization%22%3E%0A%20%20%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23091722%22%2F%3E%0A%20%20%3Cg%20transform%3D%22translate(4%205)%22%20fill%3D%22none%22%3E%3Cg%20stroke%3D%22%2360e6cf%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%222.4%22%3E%3Cpath%20d%3D%22M2%2015C11%2015%2010%203%2018%203S25%2024%2038%2010%22%20opacity%3D%221%22%2F%3E%3Cpath%20d%3D%22M2%2020C11%2020%2010%208%2018%208S25%2027%2038%2015%22%20opacity%3D%220.84%22%2F%3E%3Cpath%20d%3D%22M2%2025C11%2025%2010%2013%2018%2013S25%2030%2038%2020%22%20opacity%3D%220.6799999999999999%22%2F%3E%3Cpath%20d%3D%22M2%2030C11%2030%2010%2018%2018%2018S25%2033%2038%2025%22%20opacity%3D%220.52%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
+<style id="pv-style">
+:root {
+  --pv-bg: #08131c;
+  --pv-panel: #0d1c28;
+  --pv-raised: #122532;
+  --pv-chart: #091723;
+  --pv-line: #243a47;
+  --pv-edge: #345361;
+  --pv-text: #edf6f9;
+  --pv-sub: #a6bdcb;
+  --pv-aqua: #60e6cf;
+  --pv-gold: #ffbf76;
+  --pv-blue: #8abfff;
+  --pv-font:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --pv-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  --pv-width: min(1256px, calc(100% - 96px));
+}
+.pv-top,
+.pv-after,
+.pv-finder,
+.pv-toast {
+  color-scheme: dark;
+  background: var(--pv-bg);
+  color: var(--pv-text);
+  font: 14px/1.55 var(--pv-font);
+  letter-spacing: normal;
+  text-align: left;
+  box-sizing: border-box;
+}
+:is(.pv-top, .pv-after, .pv-finder) * {
+  box-sizing: border-box;
+}
+:is(.pv-top, .pv-after, .pv-finder) :is(a, button, input, kbd) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: normal;
+  text-decoration: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
+}
+:is(.pv-top, .pv-after, .pv-finder) :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+:is(.pv-top, .pv-after, .pv-finder) [hidden] {
+  display: none !important;
+}
+.pv-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.pv-top {
+  border-bottom: 1px solid var(--pv-line);
+  position: relative;
+  z-index: 12;
+}
+.pv-inner {
+  width: var(--pv-width);
+  margin: auto;
+}
+.pv-top .pv-inner {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 32px;
+}
+.pv-top .pv-brand {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1;
+  gap: 10px;
+  white-space: nowrap;
+}
+.pv-brand svg {
+  color: var(--pv-aqua);
+  display: block;
+  width: 34px;
+}
+.pv-brand small {
+  font: 500 18px/1 var(--pv-font);
+  letter-spacing: -0.6px;
+  margin-left: 1px;
+  color: var(--pv-text);
+}
+.pv-crumb,
+.pv-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--pv-sub);
+}
+.pv-crumb {
+  border-left: 1px solid var(--pv-line);
+  padding-left: 28px;
+}
+.pv-divider {
+  color: #627e90;
+}
+.pv-crumb b,
+.pv-finder b,
+.pv-more b {
+  font: 600 12px/1 var(--pv-mono);
+  color: var(--pv-aqua);
+}
+.pv-actions {
+  margin-left: auto;
+  gap: 6px;
+}
+.pv-actions :is(a, button),
+button.pv-favorite,
+.pv-search button {
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--pv-sub);
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  flex: none;
+}
+.pv-actions button[data-switch] {
+  width: auto;
+  gap: 9px;
+  background: var(--pv-panel);
+  border-color: var(--pv-line);
+  padding: 0 11px;
+  margin-left: 6px;
+  color: var(--pv-text);
+}
+.pv-top kbd {
+  font: 13px var(--pv-mono);
+  border: 1px solid var(--pv-edge);
+  border-radius: 4px;
+  color: var(--pv-sub);
+  padding: 1px 6px;
+}
+.pv-actions :is(a, button):hover,
+button.pv-favorite:hover,
+.pv-search button:hover {
+  background: var(--pv-raised);
+  color: var(--pv-aqua);
+}
+button.pv-favorite[aria-pressed='true'] {
+  color: var(--pv-gold);
+}
+button.pv-favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.pv-top a:hover,
+.pv-after a:hover {
+  color: var(--pv-aqua);
+}
+.pv-after {
+  padding: 24px 0;
+  border-top: 1px solid var(--pv-line);
+}
+.pv-pager,
+.pv-more,
+.pv-tail {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.pv-pager {
+  justify-content: space-between;
+}
+.pv-pager span,
+.pv-tail a,
+.pv-more a {
+  color: var(--pv-sub);
+}
+.pv-more {
+  margin: 22px 0;
+  padding: 22px 0;
+  border-block: 1px solid var(--pv-line);
+}
+.pv-more a {
+  gap: 8px;
+}
+.pv-more a svg {
+  width: 15px;
+}
+.pv-tail {
+  font-size: 13px;
+}
+.pv-tail a:first-child {
+  margin-right: auto;
+}
+dialog.pv-finder {
+  width: min(600px, calc(100% - 24px));
+  padding: 0;
+  margin: auto;
+  border-radius: 15px;
+  border: 1px solid var(--pv-edge);
+  box-shadow: 0 30px 120px #0009;
+  overflow: hidden;
+  max-height: 90dvh;
+}
+.pv-finder::backdrop {
+  background: #020810bc;
+  backdrop-filter: blur(5px);
+}
+.pv-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--pv-line);
+  padding: 10px 14px 10px 22px;
+}
+.pv-search input {
+  flex: 1;
+  font-size: 17px;
+  background: transparent;
+  outline: none;
+  height: 44px;
+}
+.pv-search:focus-within {
+  border-bottom-color: var(--pv-aqua);
+}
+.pv-search input::placeholder {
+  color: var(--pv-sub);
+}
+.pv-shortcuts {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 22px 0;
+  color: var(--pv-aqua);
+  font-size: 13px;
+}
+.pv-shortcuts a:hover {
+  text-decoration: underline;
+}
+.pv-result {
+  color: var(--pv-sub);
+  padding: 14px 22px 9px;
+  font-size: 13px;
+}
+.pv-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(460px, 55dvh);
+  padding: 4px 10px 12px;
+}
+.pv-list a {
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.pv-list a :is(b, small) {
+  flex: none;
+}
+.pv-list small {
+  margin-left: auto;
+  color: var(--pv-sub);
+  font-size: 12px;
+}
+.pv-list a:is(:hover, :focus, [aria-current]) {
+  background: var(--pv-raised);
+}
+.pv-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  border-radius: 8px;
+  border: 1px solid var(--pv-edge);
+  padding: 11px 16px;
+  background: #193340;
+  box-shadow: 0 4px 20px #0004;
+  width: max-content;
+  max-width: 90vw;
+}
+.pv-toast[hidden] {
+  display: none;
+}
+:is(.pv-top, .pv-after, .pv-list, .pv-search) :is(a, button):focus-visible,
+button.pv-favorite:focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 1px;
+}
+@media (max-width: 1080px) {
+  :root {
+    --pv-width: calc(100% - 56px);
+  }
+  .pv-top .pv-inner {
+    gap: 18px;
+  }
+  .pv-crumb {
+    padding-left: 16px;
+    gap: 10px;
+  }
+  .pv-more {
+    gap: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .pv-crumb .pv-divider,
+  .pv-crumb a:nth-of-type(2),
+  .pv-top kbd {
+    display: none;
+  }
+  .pv-crumb {
+    border: 0;
+    padding: 0;
+  }
+  .pv-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pv-pager a:nth-child(2) {
+    display: none;
+  }
+  .pv-pager a:last-child {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .pv-pager span {
+    display: none;
+  }
+  .pv-more {
+    display: grid;
+    gap: 10px;
+  }
+}
+@media (max-width: 660px) {
+  :root {
+    --pv-width: calc(100% - 32px);
+  }
+  .pv-top .pv-inner {
+    gap: 8px;
+    min-height: 58px;
+  }
+  .pv-top .pv-brand {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .pv-brand svg {
+    width: 28px;
+  }
+  .pv-top[data-topic] .pv-brand small,
+  .pv-crumb .pv-icon,
+  .pv-crumb b,
+  .pv-list small {
+    display: none;
+  }
+  .pv-crumb {
+    font-size: 13px;
+    margin-left: 4px;
+  }
+  .pv-actions {
+    gap: 0;
+  }
+  .pv-actions button[data-switch] {
+    font-size: 13px;
+    gap: 5px;
+    margin-left: 0;
+    padding: 0 8px;
+  }
+  .pv-tail {
+    gap: 12px;
+  }
+  .pv-pager,
+  .pv-list a {
+    font-size: 14px;
+    gap: 10px;
+  }
+}
+@media (max-width: 390px) {
+  .pv-actions .pv-savefile {
+    display: none;
+  }
+  .pv-top .pv-inner {
+    gap: 5px;
+  }
+  .pv-tail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  .pv-top,
+  .pv-after,
+  .pv-toast,
+  .pv-finder {
+    display: none !important;
+  }
+}
+
+dialog.pv-location {
+  width: min(480px, calc(100% - 28px));
+  border: 1px solid var(--pv-edge);
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--pv-panel);
+  color: var(--pv-text);
+  font: 15px/1.6 var(--pv-font);
+}
+.pv-location::backdrop {
+  background: #020810bb;
+}
+.pv-location p {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.pv-location input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--pv-chart);
+  color: var(--pv-text);
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--pv-edge);
+  margin: 16px 0;
+  font: 14px var(--pv-mono);
+}
+.pv-location button {
+  border-radius: 6px;
+  min-height: 38px;
+  cursor: pointer;
+  background: var(--pv-aqua);
+  color: #05241e;
+  font: 600 14px var(--pv-font);
+  border: 0;
+  padding: 0 16px;
+}
+</style>
+<!-- atlas:/head --></head>
+<body><!-- atlas:start -->
+<div class="pv-top" id="pv-top" role="navigation" aria-label="专题库" data-topic="acid-base-front">
+  <div class="pv-inner">
+    <a class="pv-brand" href="../../index.html" aria-label="PDE Visualization 首页"><svg viewBox="0 0 40 38" fill="none" width="38" height="36" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M2 15C11 15 10 3 18 3S25 24 38 10" opacity="1"/><path d="M2 20C11 20 10 8 18 8S25 27 38 15" opacity="0.84"/><path d="M2 25C11 25 10 13 18 13S25 30 38 20" opacity="0.6799999999999999"/><path d="M2 30C11 30 10 18 18 18S25 33 38 25" opacity="0.52"/></g></svg><span>PDE <small>Visualization</small></span></a>
+    <div class="pv-crumb"><a class="pv-back" href="../../index.html#card-acid-base-front"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>专题目录</span></a><span class="pv-divider">/</span>
+    <a href="../../index.html?category=chemistry#topics">化学模型</a><b>C02</b></div>
+    <div class="pv-actions">
+      <button type="button" class="pv-favorite" data-save="acid-base-front" aria-pressed="false" aria-label="收藏酸碱中和前沿" title="收藏专题"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z"/></svg></button>
+      <a class="pv-savefile" aria-label="下载当前专题 HTML" title="下载当前专题 HTML" href="index.html" download="acid-base-front.html"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+      <button type="button" data-switch><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg> 切换专题 <kbd>/</kbd></button>
+    </div>
+  </div>
+</div>
+<!-- atlas:/start -->
+<main class="lab">
+  <header class="lab-heading">
+    <div>
+      <div class="lab-meta"><a href="../../index.html?category=chemistry#topics">反应与扩散</a><i></i> Acid–base neutralization</div>
+      <h1>酸碱中和前沿</h1>
+      <p>两边浓度不同，中性点会往哪边移动？</p>
+    </div>
+    <div class="toolbar">
+      <a class="lab-btn" href="#theory"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg> 模型原理</a>
+      <button class="lab-btn" id="export" type="button"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 数据导出</button>
+      <button class="lab-btn emphasis" type="button" id="copy"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8l2-2a5 5 0 0 1 7 7l-3 3m-2 0-2 2a5 5 0 0 1-7-7l3-3m1 7 6-6"/></svg> 复制实验链接</button>
+    </div>
+  </header>
+  <noscript>请启用 JavaScript 运行交互实验。下方的方程、假设和练习可直接阅读。</noscript>
+  <div id="lab-warning" role="alert" hidden></div>
+  <section class="studio" aria-label="交互实验">
+    <div class="lab-main">
+      <figure class="chart" id="primary-panel">
+    <div class="chart-top"><h2 id="primary-title"><span>01</span> <b></b></h2><button class="image-save" type="button" data-image="primary" aria-label="保存图 01 为 PNG" title="下载 PNG"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> PNG</button></div>
+    <div class="legend" id="primary-legend"></div>
+    <div class="plot-surface"><canvas id="primary" tabindex="0" role="img" aria-labelledby="primary-title" aria-describedby="primary-probe"></canvas></div>
+    <figcaption class="probe" id="primary-probe" aria-live="off"></figcaption>
+  </figure>
+      <div class="measure" id="readings" aria-label="当前计算结果"></div>
+    </div>
+    <aside class="settings" aria-labelledby="params-title">
+      <div class="settings-header">
+        <h2 id="params-title"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9m4 0h3M4 18h3m4 0h9M13 4h4v4h-4zM7 16h4v4H7z"/></svg> 实验参数</h2>
+        <button id="reset" type="button"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7"/></svg> 重置</button>
+      </div>
+      <div class="presets" aria-label="示例参数">
+        <button type="button" data-preset="0" aria-pressed="true">酸过量</button>
+        <button type="button" data-preset="1" aria-pressed="false">等浓度</button>
+        <button type="button" data-preset="2" aria-pressed="false">碱过量</button>
+        <button type="button" data-preset="3" aria-pressed="false">高 pKₐ 指示剂</button>
+      </div>
+      <div class="controls"><div class="knob" data-control="acid">
+    <div class="knob-header"><label for="input-acid">左侧强酸</label><div><input type="number" inputmode="decimal" id="number-acid" aria-label="左侧强酸 数值 mM" min="0.1" max="10" step="0.1" value="2"><span class="unit">mM</span></div></div>
+    <input id="input-acid" type="range" min="0.1" max="10" step="0.1" value="2">
+  </div>
+<div class="knob" data-control="base">
+    <div class="knob-header"><label for="input-base">右侧强碱</label><div><input type="number" inputmode="decimal" id="number-base" aria-label="右侧强碱 数值 mM" min="0.1" max="10" step="0.1" value="1"><span class="unit">mM</span></div></div>
+    <input id="input-base" type="range" min="0.1" max="10" step="0.1" value="1">
+  </div>
+<div class="knob" data-control="D">
+    <div class="knob-header"><label for="input-D">扩散系数 D</label><div><input type="number" inputmode="decimal" id="number-D" aria-label="扩散系数 D 数值 10⁻⁹ m²/s" min="0.1" max="3" step="0.05" value="1.5"><span class="unit">10⁻⁹ m²/s</span></div></div>
+    <input id="input-D" type="range" min="0.1" max="3" step="0.05" value="1.5">
+  </div>
+<div class="knob" data-control="pKa">
+    <div class="knob-header"><label for="input-pKa">指示剂 pKₐ</label><div><input type="number" inputmode="decimal" id="number-pKa" aria-label="指示剂 pKₐ 数值 " min="3" max="11" step="0.1" value="7.1"><span class="unit"></span></div></div>
+    <input id="input-pKa" type="range" min="3" max="11" step="0.1" value="7.1">
+  </div></div>
+      <div class="sweep">
+        <button type="button" id="play" aria-pressed="false" aria-label="播放参数变化" title="播放参数变化">
+          <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14m8-14v14"/></svg></button>
+        <div class="knob" data-control="t">
+    <div class="knob-header"><label for="input-t">接触时间 t</label><div><input type="number" inputmode="decimal" id="number-t" aria-label="接触时间 t 数值 s" min="0.1" max="20" step="0.1" value="4"><span class="unit">s</span></div></div>
+    <input id="input-t" type="range" min="0.1" max="20" step="0.1" value="4">
+  </div>
+      </div>
+      <button class="lab-btn pin" type="button" id="pin" aria-pressed="false"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 3 6 6-3 .5-4.5 5 .4 3L7 11l3-.2 5-5zM3 21l7-7"/></svg> <span>锁定当前结果作对照</span></button>
+    </aside>
+  </section>
+  <section id="comparison" aria-labelledby="compare-title" hidden>
+    <div class="compare-title"><h2 id="compare-title"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 3 6 6-3 .5-4.5 5 .4 3L7 11l3-.2 5-5zM3 21l7-7"/></svg> 基准对照</h2>
+      <button class="lab-btn" id="restore" type="button">恢复基准</button></div>
+    <p id="changes"></p><div id="compare-body"><div id="compare-data"></div>
+    <div class="compare-field" hidden><canvas id="field-reference" role="img" aria-label="锁定时的基准场"></canvas></div></div>
+  </section>
+  <section class="analysis" aria-label="读图与核验">
+    <figure class="chart" id="secondary-panel">
+    <div class="chart-top"><h2 id="secondary-title"><span>02</span> <b></b></h2><button class="image-save" type="button" data-image="secondary" aria-label="保存图 02 为 PNG" title="下载 PNG"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> PNG</button></div>
+    <div class="legend" id="secondary-legend"></div>
+    <div class="plot-surface"><canvas id="secondary" tabindex="0" role="img" aria-labelledby="secondary-title" aria-describedby="secondary-probe"></canvas></div>
+    <figcaption class="probe" id="secondary-probe" aria-live="off"></figcaption>
+  </figure>
+    <div class="interpret">
+      <h2>读图与检验</h2>
+      <p id="insight"></p>
+      <div class="check"><span id="check-name"></span><strong id="check-value"></strong><p id="check-detail"></p></div>
+      <details><summary>动手验证</summary><p>用“等浓度”预设改变指示剂 pKₐ，中性点和半变色位置会一起动吗？</p>
+        <details><summary>核对答案</summary><p>中性点保持在原点。半变色位置满足 pH = pKₐ，pKₐ 越大，它越靠近碱性一侧，有时会超出视野。</p></details>
+      </details>
+    </div>
+  </section>
+  <section class="theory" id="theory">
+    <div class="chapter-title"><span>MODEL NOTES</span><h2>方程与推导</h2><a href="#pv-top">回到实验 ↑</a></div>
+    <div class="theory-layout"><div>
+      <article class="derivation">
+        <h3><span>01</span> 选择不受中和反应影响的量</h3>
+        <div class="math-display" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>q</mi><mo>=</mo><mo stretchy="false">[</mo><msup><mi mathvariant="normal">H</mi><mo>+</mo></msup><mo stretchy="false">]</mo><mo>−</mo><mo stretchy="false">[</mo><msup><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">H</mi></mrow><mo>−</mo></msup><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><msub><mi mathvariant="normal">∂</mi><mi>t</mi></msub><mi>q</mi><mo>=</mo><mi>D</mi><msub><mi mathvariant="normal">∂</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mi>q</mi></mrow><annotation encoding="application/x-tex">q=[\mathrm{H}^+]-[\mathrm{OH}^-],\qquad \partial_t q=D\partial_{xx}q</annotation></semantics></math></span></div>
+        <p>设左半轴为浓度 A 的一元强酸，右半轴为浓度 B 的一元强碱。初值分别是 A 和 −B，远场保持两侧原值。假设所有离子具有同一有效扩散系数，局部电中性，快反应等量消耗 H⁺ 与 OH⁻。</p></article>
+<article class="derivation">
+        <h3><span>02</span> 扩散磨平浓度阶跃</h3>
+        <div class="math-display" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>A</mi><mo>+</mo><mi>B</mi></mrow><mn>2</mn></mfrac><mi mathvariant="normal">erfc</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mfrac><mi>x</mi><mrow><mn>2</mn><msqrt><mrow><mi>D</mi><mi>t</mi></mrow></msqrt></mrow></mfrac><mo fence="true">)</mo></mrow><mo>−</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">q(x,t)=\frac{A+B}{2}\operatorname{erfc}\!\left(\frac{x}{2\sqrt{Dt}}\right)-B</annotation></semantics></math></span></div>
+        <p>用高斯热核卷积阶跃初值。q = 0 对应中性点，位置取决于 A/B 和 √Dt。当 A = B，几何中心始终中性。</p></article>
+<article class="derivation">
+        <h3><span>03</span> 再从水的离子积还原 pH</h3>
+        <div class="math-display" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mfrac><mrow><mi>q</mi><mo>+</mo><msqrt><mrow><msup><mi>q</mi><mn>2</mn></msup><mo>+</mo><mn>4</mn><msub><mi>K</mi><mi>w</mi></msub></mrow></msqrt></mrow><mn>2</mn></mfrac><mo separator="true">,</mo><mspace width="2em"/><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">H</mi></mrow><mo>=</mo><mo>−</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>10</mn></msub><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mfrac><mi>h</mi><mrow><mn>1</mn><mtext> </mtext><mi mathvariant="normal">M</mi></mrow></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">h=\frac{q+\sqrt{q^2+4K_w}}{2},\qquad \mathrm{pH}=-\log_{10}\!\left(\frac{h}{1\,\mathrm{M}}\right)</annotation></semantics></math></span></div>
+        <p>A、B 和 q 换成 mol/L，25 °C 取 Kw = 10⁻¹⁴ (mol/L)²。指示剂碱式比例为 1/(1 + 10^(pKₐ−pH))。颜色带显示这一比例。</p></article>
+    </div>
+    <aside class="notes">
+      <h3>计算方法</h3><p>在强碱区用有理化的正根避免相消误差。对中性点和 pH 跳变区做二分求根与自适应补点，避免均匀网格跨过整个变色区。</p>
+      <h3>适用范围</h3><p>示意等扩散、理想溶液和微量指示剂。真实质子迁移率、活度、缓冲、电场和混合流动均可能改变前沿。</p>
+      <h3>参考资料</h3>
+      <a href="https://chem.libretexts.org/Bookshelves/General_Chemistry/Chem1_%28Lower%29/13%3A_Acid-Base_Equilibria/13.07%3A_Exact_Calculations_and_Approximations" target="_blank" rel="noopener noreferrer">Chemistry LibreTexts · Exact acid–base calculations <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://goldbook.iupac.org/terms/view/D01719" target="_blank" rel="noopener noreferrer">IUPAC · Diffusion coefficient <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="README.md">模型说明与核验脚本 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </aside></div>
+  </section>
+  <section class="bridges">
+    <div class="chapter-title"><span>CONTINUE</span><h2>关联实验</h2></div>
+<a class="to-studio" href="../../studio/index.html" data-transfer="D"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7l-6 9q-.8 2 1.5 2h13q2.3 0 1.5-2l-6-9V3M8 14h8"/></svg> 带入当前 D，对比峰宽、电流和 NMR 回波 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    <div class="bridge-grid"><a class="bridge" href="../reaction-diffusion/index.html" data-transfer="D">
+      <span>C01 &nbsp; / &nbsp; 化学模型</span>
+      <b>可逆反应与扩散 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+      <small>比较守恒量的另一种选择</small>
+      <em>带入当前扩散系数</em></a>
+<a class="bridge" href="../heat-reflection-duhamel/index.html" data-transfer="">
+      <span>D03 &nbsp; / &nbsp; 热与扩散</span>
+      <b>半直线扩散与 Duhamel 原理 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+      <small>从误差函数看扩散边界</small>
+      </a>
+<a class="bridge" href="../nernst-planck/index.html" data-transfer="D">
+      <span>C04 &nbsp; / &nbsp; 化学模型</span>
+      <b>离子迁移与扩散 <svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+      <small>加入电势梯度驱动离子迁移</small>
+      <em>带入当前扩散系数</em></a></div>
+  </section>
+</main>
+<dialog id="lab-dialog" aria-labelledby="export-title">
+  <div class="dialog-title"><h2 id="export-title">实验数据</h2><form method="dialog"><button aria-label="关闭"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form></div>
+  <div class="files">
+    <button data-format="csv" type="button"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>导出 CSV<small>两幅图的采样值、物理单位与参数</small></span></button>
+    <button data-format="json" type="button"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>保存实验 JSON<small>参数、基准、读数和模型版本</small></span></button>
+    <button id="import" type="button"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7"/></svg><span>导入实验 JSON<small>从本专题保存的文件恢复实验</small></span></button>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </div>
+  <p id="file-status" role="status"></p>
+</dialog>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <div class="dialog-title"><h2 id="share-title">复制实验链接</h2><form method="dialog"><button aria-label="关闭"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></form></div>
+  <p>链接包含当前参数和锁定的基准。单文件离线使用时也可保存 JSON。</p>
+  <input id="share-field" type="text" readonly aria-label="实验链接">
+</dialog>
+<script id="chemistry-core">
+(() => {
+  'use strict';
+  const math=(function chemistryMath() {
+  const F = 96485.33212,
+    R = 8.314462618;
+  const lin = (lo, hi, n = 301) => Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));
+  const sum = (a) => a.reduce((s, x) => s + x, 0);
+  function trap(x, y) {
+    let total = 0;
+    for (let i = 1; i < x.length; i++) total += ((x[i] - x[i - 1]) * (y[i] + y[i - 1])) / 2;
+    return total;
+  }
+  function bisect(f, a, b, count = 60) {
+    const sign = Math.sign(f(a));
+    if (!sign) return a;
+    if (Math.sign(f(b)) === sign) throw new RangeError('区间内未夹住根');
+    for (let i = 0; i < count; i++) {
+      const mid = (a + b) / 2;
+      if (Math.sign(f(mid)) === sign) a = mid;
+      else b = mid;
+    }
+    return (a + b) / 2;
+  }
+  // erfcx(x) = exp(x²) erfc(x), x >= 0. Power series near zero, then
+  // the continued fraction of Γ(1/2, x²); scaling avoids overflow.
+  function erfcx(x) {
+    if (x < 0) throw new RangeError('erfcx expects a nonnegative argument');
+    const z = x * x;
+    if (x < 1.4) {
+      let term = x,
+        s = term;
+      for (let i = 1; i <= 32; i++) {
+        term *= (2 * z) / (2 * i + 1);
+        s += term;
+      }
+      return Math.exp(z) - (2 * s) / Math.sqrt(Math.PI);
+    }
+    let b = z + 0.5,
+      c = 1e200,
+      d = 1 / b,
+      h = d;
+    for (let i = 1; i <= 120; i++) {
+      const a = -i * (i - 0.5);
+      b += 2;
+      d = 1 / (a * d + b);
+      c = b + a / c;
+      h *= d * c;
+      if (Math.abs(d * c - 1) < 2e-15) break;
+    }
+    return (x * h) / Math.sqrt(Math.PI);
+  }
+  const erfc = (x) => (x < 0 ? 2 - erfc(-x) : Math.exp(-x * x) * erfcx(x));
+  const range = (key, label, unit, min, max, step, value) => ({
+    key,
+    label,
+    unit,
+    min,
+    max,
+    step,
+    value,
+  });
+  const choice = (key, label, options, value = 0) => ({
+    ...range(key, label, '', 0, options.length - 1, 1, value),
+    options,
+  });
+  const diffusion = (value = 1) => range('D', '扩散系数 D', '10⁻⁹ m²/s', 0.1, 3, 0.05, value);
+  const line = (name, x, y, options = {}) => ({
+    name,
+    x,
+    y: typeof y === 'function' ? x.map(y) : Array.from(y),
+    ...options,
+  });
+  const plot = (title, xLabel, yLabel, lines, options = {}) => ({
+    title,
+    xLabel,
+    yLabel,
+    lines,
+    ...options,
+  });
+  function fmt(x, digits = 4) {
+    if (typeof x === 'string') return x;
+    if (!Number.isFinite(x)) throw new RangeError('计算结果超出数值范围');
+    if (x === 0) return '0';
+    return Math.abs(x) < 1e-3 || Math.abs(x) >= 1e5
+      ? x.toExponential(digits - 1)
+      : String(+x.toPrecision(digits));
+  }
+  return { F, R, lin, sum, trap, bisect, erfcx, erfc, range, choice, diffusion, line, plot, fmt };
+})();
+  const model=(function acidFront({ lin, range, diffusion, plot, line, erfc, bisect, fmt }) {
+  const controls = [
+    range('acid', '左侧强酸', 'mM', 0.1, 10, 0.1, 2),
+    range('base', '右侧强碱', 'mM', 0.1, 10, 0.1, 1),
+    diffusion(1.5),
+    range('pKa', '指示剂 pKₐ', '', 3, 11, 0.1, 7.1),
+    range('t', '接触时间 t', 's', 0.1, 20, 0.1, 4),
+  ];
+  const Kw = 1e-14;
+  function hydrogen(q) {
+    const d = Math.hypot(q, 2 * Math.sqrt(Kw));
+    return q >= 0 ? (q + d) / 2 : (2 * Kw) / (d - q);
+  }
+  function solve({ acid, base, D, t, pKa }) {
+    const scale = 2 * Math.sqrt(D * 1000 * t);
+    const excess = (z) => (0.5 * (acid + base) * erfc(z) - base) * 0.001;
+    const ph = (z) => -Math.log10(hydrogen(excess(z)));
+    const neutral = bisect(excess, -6, 6);
+    const points = [...lin(-3, 3, 601), neutral];
+    // Resolve the narrow pH jump even with a large strong-electrolyte excess.
+    for (const value of lin(1, 13, 241)) {
+      if (value > ph(-3) && value < ph(3)) points.push(bisect((z) => ph(z) - value, -3, 3, 38));
+    }
+    const x = [...new Set(points)].sort((a, b) => a - b).map((z) => z * scale);
+    const pHs = x.map((u) => ph(u / scale)),
+      color = pHs.map((v) => 1 / (1 + 10 ** (pKa - v)));
+    const times = lin(0, 20),
+      pos = neutral * scale;
+    return {
+      primary: plot(
+        '混合界面与指示剂变色',
+        '位置 x / μm',
+        'pH',
+        [line('局部 pH', x, pHs), line('中性 pH', x, () => 7, { dash: true })],
+        { y: [0, 14], cursor: pos, stripValues: color, stripLabel: '指示剂碱式比例 · 0 到 1' }
+      ),
+      secondary: plot(
+        '中性点的迁移',
+        '时间 t / s',
+        '中性点位置 / μm',
+        [line('pH = 7', times, (s) => 2 * neutral * Math.sqrt(1000 * D * s))],
+        { cursor: t, zero: true }
+      ),
+      metrics: [
+        ['中性点位置', pos, 'μm'],
+        ['原点 pH', ph(0), ''],
+        ['原点碱式比例', 100 / (1 + 10 ** (pKa - ph(0))), '%'],
+        ['扩散尺度 2√Dt', scale, 'μm'],
+      ],
+      check: [
+        '中性点 pH 偏差',
+        Math.abs(ph(neutral) - 7),
+        '',
+        '独立求解守恒量 q = 0，再由水的离子积复算 pH。这里固定 25 °C，采用理想稀溶液近似。',
+      ],
+      note:
+        (acid === base
+          ? '左右等浓度，中性点停在原点。'
+          : `中性点向${acid > base ? '右侧的碱' : '左侧的酸'}移动。位移与 √t 成正比，时间增至四倍，位移加倍。`) +
+        ` 指示剂在 pH = ${fmt(pKa)} 时两种形态各占一半。`,
+      raw: { neutral, pos, pHs, color },
+    };
+  }
+  return {
+    controls,
+    sweep: 't',
+    presets: [
+      ['酸过量', {}],
+      ['等浓度', { acid: 1, base: 1 }],
+      ['碱过量', { base: 5, acid: 1 }],
+      ['高 pKₐ 指示剂', { pKa: 9.4 }],
+    ],
+    solve,
+    hydrogen,
+  };
+})(math);
+  const topic={"slug":"acid-base-front","title":"酸碱中和前沿","version":1};
+  // The renderer receives physical coordinates, never parameter sliders.
+// A pinned series retains its original x grid and is transformed into the
+// same axes as the current solution, including a reversed voltammetric scan.
+function createPlots({ fmt }) {
+  const colors = ['#57e7ce', '#ffbd77', '#9abaff', '#e3a3ff'],
+    baseline = '#e4e8ff';
+  const sub = '#9cb5c7',
+    text = '#e1f0fa',
+    bg = '#091723',
+    grid = '#1b303f';
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const font = (ctx, size) => {
+    ctx.font = size + 'px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+  };
+  function frame(canvas) {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    return { ctx, w, h };
+  }
+  function stroke(ctx, fromX, fromY, toX, toY, color, dash = []) {
+    ctx.beginPath();
+    ctx.moveTo(fromX, fromY);
+    ctx.lineTo(toX, toY);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = color;
+    ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function dot(ctx, x, y, color, r = 4) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = bg;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+  function label(ctx, s, x, y, color = sub, align = 'center') {
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(s, x, y);
+  }
+  function bounds(p, axis) {
+    if (p[axis]) return p[axis];
+    let lo = Infinity,
+      hi = -Infinity;
+    for (const l of p.lines)
+      for (const v of l[axis]) {
+        lo = Math.min(lo, v);
+        hi = Math.max(hi, v);
+      }
+    if (axis === 'y' && p.zero) {
+      lo = Math.min(0, lo);
+      hi = Math.max(0, hi);
+    }
+    if (hi - lo < 1e-9 * Math.max(1, Math.abs(hi))) {
+      const d = Math.max(0.1, Math.abs(hi) * 0.1);
+      return [lo - d, hi + d];
+    }
+    const pad = axis === 'y' ? (hi - lo) * 0.12 : 0;
+    return [lo - (lo === 0 ? 0 : pad), hi + (hi === 0 ? 0 : pad)];
+  }
+  function ticks([lo, hi], count, integer = false) {
+    const jump = (hi - lo) / count,
+      pow = 10 ** Math.floor(Math.log10(jump));
+    const step = Math.max(
+      integer ? 1 : 0,
+      ([1, 2, 2.5, 5, 10].find((k) => k * pow >= jump) || 10) * pow
+    );
+    const out = [];
+    for (let i = Math.ceil(lo / step - 1e-8); i <= Math.floor(hi / step + 1e-8); i++)
+      out.push(i === 0 ? 0 : i * step);
+    return out;
+  }
+  function palette(v, kind) {
+    const a = Math.min(1, Math.abs(v));
+    const cold = [8, 23, 35];
+    const mid = v < 0 ? [215, 96, 45] : [14, 178, 168],
+      high = v < 0 ? [255, 220, 154] : [158, 255, 221];
+    if (kind === 'composition') {
+      const start = [25, 44, 69];
+      return start.map((n, i) => Math.round(n + (high[i] - n) * a));
+    }
+    return cold.map((n, i) =>
+      Math.round(
+        a < 0.66 ? n + ((mid[i] - n) * a) / 0.66 : mid[i] + ((high[i] - mid[i]) * (a - 0.66)) / 0.34
+      )
+    );
+  }
+  const fieldCache = new WeakMap();
+  function raster(field) {
+    if (fieldCache.has(field)) return fieldCache.get(field);
+    const { size, values, max, palette: kind, power = 1 } = field;
+    const surface = document.createElement('canvas');
+    surface.width = surface.height = size;
+    const ctx = surface.getContext('2d'),
+      data = ctx.createImageData(size, size);
+    const lookup = Array.from({ length: 1001 }, (_, i) => palette(i / 500 - 1, kind));
+    values.forEach((v, i) => {
+      const intensity = Math.sign(v) * Math.pow(Math.abs(v) / max, power);
+      const c = lookup[clamp(Math.round(500 + intensity * 500), 0, 1000)];
+      data.data[4 * i] = c[0];
+      data.data[4 * i + 1] = c[1];
+      data.data[4 * i + 2] = c[2];
+      data.data[4 * i + 3] = 255;
+    });
+    ctx.putImageData(data, 0, 0);
+    fieldCache.set(field, surface);
+    return surface;
+  }
+  function fieldPlot(frame, p, probe) {
+    const { ctx, w, h } = frame,
+      f = p.field;
+    const [lo, hi] = f.domain,
+      narrow = w < 435;
+    const side = Math.max(60, Math.min(w - (narrow ? 62 : 142), h - 65));
+    const x0 = (w - side) / 2 - (narrow ? 0 : 20),
+      y0 = (h - side) / 2 - 2;
+    font(ctx, 11.5);
+    label(ctx, p.yLabel, 12, 15, sub, 'left');
+    label(ctx, p.xLabel, w - 12, h - 13, sub, 'right');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(raster(f), x0, y0, side, side);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#355165';
+    ctx.strokeRect(x0, y0, side, side);
+    for (let i = 0; i <= 4; i++) {
+      const dx = (i / 4) * side,
+        tick = fmt(lo + ((hi - lo) * i) / 4, 3);
+      if (i !== 2 || f.palette === 'composition') {
+        stroke(ctx, x0 + dx, y0 + side, x0 + dx, y0 + side + 4, sub);
+        stroke(ctx, x0 - 4, y0 + side - dx, x0, y0 + side - dx, sub);
+      } else {
+        stroke(ctx, x0 + dx, y0, x0 + dx, y0 + side, '#bddef955', [3, 5]);
+        stroke(ctx, x0, y0 + dx, x0 + side, y0 + dx, '#bddef955', [3, 5]);
+      }
+      label(ctx, tick, x0 + dx, y0 + side + 14);
+      if (!narrow) label(ctx, tick, x0 - 9, y0 + side - dx, sub, 'right');
+    }
+    if (!narrow) {
+      const barH = side * 0.68,
+        by = y0 + (side - barH) / 2,
+        bx = x0 + side + 22;
+      for (let i = 0; i < barH; i++) {
+        const v = 1 - (i / barH) * (f.min < 0 ? 2 : 1);
+        ctx.fillStyle = 'rgb(' + palette(v, f.palette).join(',') + ')';
+        ctx.fillRect(bx, by + i, 9, 1.5);
+      }
+      label(ctx, fmt(f.max, 3), bx, by - 13, sub, 'left');
+      label(ctx, fmt(f.min, 3), bx, by + barH + 13, sub, 'left');
+      if (f.min < 0) label(ctx, '0', bx + 14, by + barH / 2, sub, 'left');
+    }
+    const map = (x, y) => ({ x: clamp((x - x0) / side, 0, 1), y: clamp((y - y0) / side, 0, 1) });
+    let info = '';
+    if (probe) {
+      const { x, y } = probe,
+        col = Math.round(x * (f.size - 1)),
+        row = Math.round(y * (f.size - 1));
+      const a = x0 + x * side,
+        b = y0 + y * side;
+      stroke(ctx, a, y0, a, y0 + side, '#ffffffab', [2, 3]);
+      stroke(ctx, x0, b, x0 + side, b, '#ffffffab', [2, 3]);
+      dot(ctx, a, b, 'white');
+      info = `x = ${fmt(lo + ((hi - lo) * col) / (f.size - 1))}   ·   y = ${fmt(hi - ((hi - lo) * row) / (f.size - 1))}   ·   ${f.label} = ${fmt(f.values[row * f.size + col], 5)}`;
+    }
+    return { map, info };
+  }
+  function band(ctx, p, x, y, mw, mh, tx) {
+    const first = p.lines[p.strip ?? 0],
+      vals = p.stripValues || first.y;
+    const valuesMin = Math.min(...vals),
+      valuesMax = Math.max(...vals);
+    const fill = (v) => {
+      const intensity = p.stripValues ? v : (v - valuesMin) / (valuesMax - valuesMin || 1);
+      ctx.fillStyle =
+        'rgb(' +
+        palette(p.stripValues ? 2 * intensity - 1 : 0.1 + 0.9 * intensity, 'phase').join(',') +
+        ')';
+    };
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, mw, mh);
+    ctx.clip();
+    for (let i = 1; i < vals.length; i++) {
+      const a = tx(first.x[i - 1]),
+        b = tx(first.x[i]);
+      fill((vals[i - 1] + vals[i]) / 2);
+      ctx.fillRect(a, y, b - a + 1, mh);
+    }
+    ctx.restore();
+  }
+  function disc(ctx, ratios, x, y, r) {
+    for (let i = Math.floor(r); i >= 0; i--) {
+      const v = ratios[Math.round((i / r) * (ratios.length - 1))];
+      ctx.fillStyle = 'rgb(' + palette(v, 'density').join(',') + ')';
+      ctx.beginPath();
+      ctx.arc(x, y, i + 1, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    stroke(ctx, x, y, x + r, y, '#faffffdd', [3, 3]);
+    dot(ctx, x, y, text, 2);
+  }
+  function sample(l, x) {
+    const first = l.x[0],
+      last = l.x.at(-1);
+    if (x < Math.min(first, last) || x > Math.max(first, last)) return null;
+    if (l.x.length === 1) return l.y[0];
+    let a = 0,
+      b = l.x.length - 1;
+    while (b > a + 1) {
+      const mid = (a + b) >> 1;
+      if (l.x[mid] < x === first < last) a = mid;
+      else b = mid;
+    }
+    return l.y[a] + ((l.y[b] - l.y[a]) * (x - l.x[a])) / (l.x[b] - l.x[a] || 1);
+  }
+  function draw(canvas, p, previous, probe) {
+    const f = frame(canvas),
+      { ctx, w, h } = f;
+    if (p.field) return fieldPlot(f, p, probe);
+    const extent = (axis) => {
+      const [a, b] = bounds(p, axis);
+      if (!previous) return [a, b];
+      const [lo, hi] = bounds(previous, axis);
+      return [Math.min(a, lo), Math.max(b, hi)];
+    };
+    const xb = extent('x'),
+      yb = extent('y'),
+      narrow = w < 400;
+    const xt = ticks(xb, narrow ? 4 : w < 560 ? 5 : 8, p.integer),
+      yt = ticks(yb, h < 250 ? 4 : 6);
+    font(ctx, narrow ? 10.5 : 11.5);
+    const l = Math.max(narrow ? 33 : 45, Math.max(...yt.map((v) => ctx.measureText(fmt(v)).width)) + 15);
+    const r = w - (narrow ? 19 : 27),
+      hasBand = p.strip !== undefined || p.stripValues;
+    const top = hasBand ? 53 : 36,
+      bottom = h - 48,
+      span = r - l;
+    const tx = (x) => l + (span * (x - xb[0])) / (xb[1] - xb[0]);
+    const ty = (y) => bottom - ((bottom - top) * (y - yb[0])) / (yb[1] - yb[0]);
+    const insideX = (x) => Number.isFinite(x) && x >= xb[0] && x <= xb[1];
+    for (const x of xt) {
+      stroke(ctx, tx(x), top, tx(x), bottom, grid);
+      label(ctx, fmt(x), tx(x), bottom + 15);
+    }
+    for (const y of yt) {
+      stroke(ctx, l, ty(y), r, ty(y), y === 0 ? '#476079' : grid);
+      label(ctx, fmt(y), l - 8, ty(y), sub, 'right');
+    }
+    font(ctx, narrow ? 11.5 : 12.5);
+    label(ctx, p.yLabel, 14, 16, sub, 'left');
+    label(ctx, p.xLabel, r, h - 12, sub, 'right');
+    if (hasBand) band(ctx, p, l, 32, span, 9, tx);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(l - 1, top - 1, span + 2, bottom - top + 2);
+    ctx.clip();
+    function curve(s, index, isReference) {
+      const color = isReference ? baseline : colors[index];
+      ctx.beginPath();
+      s.x.forEach((x, i) => {
+        if (i) ctx.lineTo(tx(x), ty(s.y[i]));
+        else ctx.moveTo(tx(x), ty(s.y[i]));
+      });
+      if (!isReference && !index && !p.segments && s.x.length > 1 && yb[0] >= 0) {
+        const fill = ctx.createLinearGradient(0, top, 0, bottom);
+        fill.addColorStop(0, '#51dccb35');
+        fill.addColorStop(1, '#51dccb02');
+        ctx.save();
+        ctx.lineTo(tx(s.x.at(-1)), bottom);
+        ctx.lineTo(tx(s.x[0]), bottom);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.restore();
+        ctx.beginPath();
+        s.x.forEach((x, i) => ctx.lineTo(tx(x), ty(s.y[i])));
+      }
+      ctx.lineWidth = isReference ? 1.7 : s.dash ? 1.6 : 2.4;
+      ctx.strokeStyle = color;
+      ctx.setLineDash(isReference ? [3, 5] : s.dash ? [7, 5] : []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (s.dots || s.x.length === 1) s.x.forEach((x, i) => dot(ctx, tx(x), ty(s.y[i]), color, 3.8));
+    }
+    p.lines.forEach((s, i) => curve(s, i, false));
+    if (previous) {
+      curve(previous.lines[0], 0, true);
+      if (previous.bidirectional) curve(previous.lines[1], 1, true);
+    }
+    if (p.segments)
+      for (const s of p.segments) {
+        const col = s.active ? colors[2] : '#7f9aaf94';
+        stroke(ctx, tx(s.from), ty(s.y), tx(s.to), ty(s.y), col);
+        if (s.active) label(ctx, s.label, tx(s.to) + 10, ty(s.y), text, 'left');
+      }
+    if (insideX(p.cursor)) {
+      stroke(ctx, tx(p.cursor), top, tx(p.cursor), bottom, '#d9f9ff8c', [4, 4]);
+      p.lines.forEach((s, i) => {
+        const v = sample(s, p.cursor);
+        if (v !== null) dot(ctx, tx(p.cursor), ty(v), colors[i], 4.7);
+      });
+    }
+    if (p.labels)
+      for (const [x, y, title] of p.labels)
+        label(
+          ctx,
+          title,
+          tx(x) + 10,
+          clamp(ty(y) + (y > 0 ? -12 : 12), top + 9, bottom - 9),
+          text,
+          'left'
+        );
+    if (p.point) dot(ctx, tx(p.point[0]), ty(p.point[1]), text, 5.5);
+    if (p.disc) {
+      // Put the cross-section in empty space instead of obscuring the profile.
+      const center = p.disc[0] > 0.48 ? 0.72 : 0.32;
+      disc(
+        ctx,
+        p.disc,
+        l + span * 0.2,
+        top + (bottom - top) * center,
+        Math.min(52, span * 0.145, (bottom - top) * 0.14)
+      );
+    }
+    let info = '';
+    if (probe) {
+      const x = xb[0] + (xb[1] - xb[0]) * probe.x,
+        items = [fmt(x, 5)];
+      stroke(ctx, tx(x), top, tx(x), bottom, '#fff9', [2, 3]);
+      p.lines.forEach((s, i) => {
+        const y = sample(s, x);
+        if (y !== null) {
+          dot(ctx, tx(x), ty(y), colors[i]);
+          items.push(s.name + ' ' + fmt(y, 5));
+        }
+      });
+      info = items.join('  ·  ');
+    }
+    ctx.restore();
+    return { map: (x) => ({ x: clamp((x - l) / span, 0, 1), y: 0.5 }), info };
+  }
+  return { draw, colors, baseline, raster };
+}
+
+  function experimentFiles({ topic, model, math, getState, restore, stop, validate, makeURL }) {
+  const el = (id) => document.getElementById(id),
+    dialog = el('lab-dialog'),
+    status = el('file-status');
+  function download(content, filename, type) {
+    const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
+    const a = document.createElement('a');
+    a.download = topic.slug + '-' + filename;
+    a.href = url;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+  function jsonData({ params, base, result }) {
+    return {
+      format: 'pde-visualization/lab',
+      version: topic.version,
+      topic: topic.slug,
+      parameters: params,
+      baseline: base,
+      controls: model.controls.map(({ key, label, unit, options }) => ({ key, label, unit, options })),
+      readings: result.metrics.map(([name, value, unit]) => ({ name, value, unit })),
+      check: { name: result.check[0], value: result.check[1], unit: result.check[2] },
+      url: makeURL(true),
+    };
+  }
+  function csvData({ params, base, result, reference }) {
+    const cell = (v) =>
+      typeof v === 'number' ? String(v) : '"' + String(v).replaceAll('"', '""') + '"';
+    const rows = [];
+    const row = (...values) => rows.push(values.map(cell).join(','));
+    row(
+      'topic',
+      'version',
+      'run',
+      'panel',
+      'series',
+      'x_label',
+      'x',
+      'y_label',
+      'y',
+      'value_label',
+      'value'
+    );
+    function write(run, p, r) {
+      const add = (...args) => row(topic.slug, topic.version, run, ...args);
+      for (const c of model.controls)
+        add('parameters', c.key, '', '', '', '', c.label + ' ' + c.unit, p[c.key]);
+      for (const m of [...r.metrics, r.check]) add('readings', m[0], '', '', '', '', m[2], m[1]);
+      for (const [id, panel] of [
+        ['primary', r.primary],
+        ['secondary', r.secondary],
+      ]) {
+        for (const s of panel.lines) {
+          s.x.forEach((x, i) => add(id, s.name, panel.xLabel, x, panel.yLabel, s.y[i], '', ''));
+        }
+        if (panel.segments)
+          for (const { label, from, to, y } of panel.segments) {
+            for (const x of [from, to]) add(id, label, panel.xLabel, x, panel.yLabel, y, '', '');
+          }
+        if (panel.stripValues)
+          panel.stripValues.forEach((v, i) =>
+            add(id, panel.stripLabel, panel.xLabel, panel.lines[0].x[i], '', '', 'fraction', v)
+          );
+        if (panel.field) {
+          const {
+            size,
+            domain: [lo, hi],
+            values,
+            label,
+          } = panel.field;
+          const step = (hi - lo) / (size - 1);
+          for (let j = 0; j < size; j++)
+            for (let i = 0; i < size; i++) {
+              add(
+                id,
+                panel.title,
+                panel.xLabel,
+                lo + i * step,
+                panel.yLabel,
+                hi - j * step,
+                label,
+                values[j * size + i]
+              );
+            }
+        }
+      }
+    }
+    write('current', params, result);
+    if (base) write('baseline', base, reference);
+    return '\ufeff' + rows.join('\r\n') + '\r\n';
+  }
+  function image(id) {
+    const { params, result, base } = getState(),
+      source = el(id),
+      panel = result[id];
+    const target = document.createElement('canvas'),
+      ctx = target.getContext('2d');
+    const width = Math.max(720, source.clientWidth),
+      height = source.clientHeight;
+    target.width = width * 2;
+    target.height = (height + 195) * 2;
+    ctx.scale(2, 2);
+    ctx.fillStyle = '#091723';
+    ctx.fillRect(0, 0, width, height + 195);
+    ctx.fillStyle = '#60e6cf';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('PDE Visualization   /   ' + topic.title, 22, 27);
+    ctx.fillStyle = '#edf6f9';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(panel.title, 22, 58);
+    ctx.font = '14px sans-serif';
+    let x = 22;
+    for (const span of el(id + '-legend').children) {
+      ctx.fillStyle = span.querySelector('i')?.style.getPropertyValue('--series') || '#bcd2dd';
+      ctx.fillText(span.textContent, x, 84);
+      x += ctx.measureText(span.textContent).width + 20;
+    }
+    ctx.drawImage(source, (width - source.clientWidth) / 2, 96, source.clientWidth, height);
+    function describe(p, prefix, y) {
+      const description = model.controls
+        .map((c) => c.label + ' ' + (c.options ? c.options[p[c.key]] : p[c.key] + ' ' + c.unit))
+        .join('   /   ');
+      ctx.fillStyle = '#a6bdcb';
+      ctx.font = '13px sans-serif';
+      ctx.fillText(prefix + '  ' + description, 22, y, width - 44);
+    }
+    describe(params, '当前', height + 121);
+    if (base) describe(base, '基准', height + 144);
+    ctx.fillStyle = '#86a3b6';
+    ctx.font = '12px monospace';
+    ctx.fillText(topic.slug + '   ·   model v' + topic.version, 22, height + 174);
+    target.toBlob((blob) => {
+      if (blob) download(blob, id + '.png');
+      else window.PDEAtlas.notify('无法生成 PNG');
+    }, 'image/png');
+  }
+  el('export').addEventListener('click', () => {
+    stop();
+    status.textContent = '';
+    dialog.showModal();
+  });
+  for (const b of document.querySelectorAll('[data-format]'))
+    b.addEventListener('click', () => {
+      const csv = b.dataset.format === 'csv';
+      const state = getState();
+      if (csv) download(csvData(state), 'data.csv', 'text/csv;charset=utf-8');
+      else
+        download(JSON.stringify(jsonData(state), null, 2) + '\n', 'experiment.json', 'application/json');
+      status.textContent = csv ? '已生成 CSV 数据表。' : '已生成可重新导入的 JSON 文件。';
+    });
+  for (const b of document.querySelectorAll('[data-image]'))
+    b.addEventListener('click', () => {
+      stop();
+      image(b.dataset.image);
+    });
+  el('import').addEventListener('click', () => el('import-file').click());
+  el('import-file').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 100000) throw new Error('文件过大，请选择本实验导出的 JSON。');
+      const data = JSON.parse(await file.text());
+      if (
+        data?.format !== 'pde-visualization/lab' ||
+        data.topic !== topic.slug ||
+        data.version !== topic.version
+      ) {
+        throw new Error('专题或模型版本不匹配。请使用当前专题导出的 JSON。');
+      }
+      const p = validate(data.parameters),
+        base = data.baseline === null ? null : validate(data.baseline);
+      restore(p, base);
+      dialog.close();
+      window.PDEAtlas.notify('已恢复实验并重新计算');
+    } catch (e) {
+      status.textContent = e instanceof SyntaxError ? '无法读取 JSON，请检查文件。' : e.message;
+    } finally {
+      event.target.value = '';
+    }
+  });
+  el('copy').addEventListener('click', async () => {
+    stop();
+    const url = makeURL(true);
+    try {
+      await navigator.clipboard.writeText(url);
+      window.PDEAtlas.notify('实验链接已复制' + (location.protocol === 'file:' ? ' · 在线版' : ''));
+    } catch {
+      el('share-field').value = url;
+      el('share-dialog').showModal();
+      el('share-field').select();
+    }
+  });
+}
+
+  const el = (id) => document.getElementById(id);
+const { controls, presets } = model;
+const sweep = controls.find((c) => c.key === model.sweep);
+const defaults = Object.fromEntries(controls.map((c) => [c.key, c.value]));
+const plots = createPlots(math);
+const panels = ['primary', 'secondary'];
+const chartState = { primary: {}, secondary: {} };
+let params = { ...defaults },
+  base = null,
+  result,
+  reference = null,
+  animation = 0,
+  pending = 0,
+  historyTimer;
+const describe = (c, v) => (c.options ? c.options[v] : v + (c.unit ? ' ' + c.unit : ''));
+function textNode(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+function warning(message = '') {
+  el('lab-warning').textContent = message;
+  el('lab-warning').hidden = !message;
+}
+function snapped(c, x) {
+  const v = c.min + Math.round((x - c.min) / c.step) * c.step;
+  return Number(Math.min(c.max, Math.max(c.min, v)).toFixed(8));
+}
+function validate(data) {
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    Array.isArray(data) ||
+    Object.keys(data).length !== controls.length
+  )
+    throw new Error('实验参数不完整。');
+  return Object.fromEntries(
+    controls.map((c) => {
+      const x = data[c.key];
+      if (!Number.isFinite(x) || Math.abs(snapped(c, x) - x) > 1e-7)
+        throw new Error(c.label + ' 不在可用参数范围内。');
+      return [c.key, snapped(c, x)];
+    })
+  );
+}
+function readURL() {
+  const q = new URLSearchParams(location.search),
+    p = { ...defaults };
+  if (q.has('modelVersion') && q.get('modelVersion') !== String(topic.version))
+    throw new Error('该链接的模型版本不匹配。');
+  for (const c of controls)
+    if (q.has(c.key)) p[c.key] = q.get(c.key).trim() === '' ? NaN : Number(q.get(c.key));
+  let locked = null;
+  if (q.has('ref')) {
+    const values = q.get('ref').split(',');
+    if (values.length !== controls.length || values.some((x) => !x.trim()))
+      throw new Error('基准参数不完整。');
+    locked = validate(Object.fromEntries(controls.map((c, i) => [c.key, Number(values[i])])));
+  }
+  return [validate(p), locked];
+}
+function makeURL(share = false) {
+  const url =
+    share && location.protocol === 'file:'
+      ? new URL(
+          'https://felixjiashengfu.github.io/pde-visualization/topics/' + topic.slug + '/index.html'
+        )
+      : new URL(location.href);
+  url.search = '';
+  if (share) url.hash = '';
+  if (share || base || controls.some((c) => params[c.key] !== c.value)) {
+    url.searchParams.set('modelVersion', topic.version);
+    for (const c of controls) url.searchParams.set(c.key, params[c.key]);
+    if (base) url.searchParams.set('ref', controls.map((c) => base[c.key]).join(','));
+  }
+  return url.href;
+}
+function saveURL() {
+  const href = makeURL();
+  try {
+    if (href !== location.href) history.replaceState(null, '', href);
+  } catch (e) {
+    if (e.name !== 'SecurityError') throw e;
+  }
+}
+function controlsUI() {
+  const off = model.disabled?.(params) || [];
+  for (const c of controls) {
+    const input = el('input-' + c.key),
+      number = el('number-' + c.key),
+      value = params[c.key];
+    input.value = String(value);
+    input.disabled = off.includes(c.key);
+    input.closest('.knob').toggleAttribute('data-off', input.disabled);
+    if (number) {
+      input.style.setProperty('--fill', (100 * (value - c.min)) / (c.max - c.min) + '%');
+      input.setAttribute('aria-valuetext', describe(c, value));
+      number.value = value;
+      number.disabled = input.disabled;
+    }
+  }
+  for (const b of document.querySelectorAll('[data-preset]')) {
+    const p = { ...defaults, ...presets[Number(b.dataset.preset)][1] };
+    b.setAttribute('aria-pressed', String(controls.every((c) => p[c.key] === params[c.key])));
+  }
+  el('pin').setAttribute('aria-pressed', String(!!base));
+  el('pin').querySelector('span').textContent = base ? '移除基准' : '锁定当前结果作对照';
+  for (const a of document.querySelectorAll('[data-transfer]')) {
+    const link = new URL(a.href);
+    for (const key of a.dataset.transfer.split(',').filter(Boolean))
+      link.searchParams.set(key, params[key]);
+    if (a.dataset.transfer) a.href = link.href;
+  }
+}
+function renderNumbers() {
+  el('readings').replaceChildren(
+    ...result.metrics.map(([name, value, unit, digits]) => {
+      const block = document.createElement('div');
+      block.append(textNode('span', name), textNode('b', math.fmt(value, digits)));
+      if (unit) block.append(textNode('small', unit));
+      return block;
+    })
+  );
+  el('insight').textContent = result.note;
+  const [name, value, unit, details] = result.check;
+  el('check-name').textContent = name;
+  el('check-value').textContent = math.fmt(value);
+  if (unit) el('check-value').append(textNode('small', unit));
+  el('check-detail').textContent = details;
+  el('comparison').hidden = !base;
+  if (!base) return;
+  const changes = controls
+    .filter((c) => params[c.key] !== base[c.key])
+    .map((c) => c.label + '  ' + describe(c, base[c.key]) + ' → ' + describe(c, params[c.key]));
+  el('changes').textContent =
+    changes.join('   ·   ') || '已保留当前结果。改变参数或选择另一组预设后，在此比较读数。';
+  const table = document.createElement('table');
+  const header = table.createTHead().insertRow();
+  ['观测量', '基准', '当前', '变化量'].forEach((s) => header.append(textNode('th', s)));
+  const body = table.createTBody();
+  result.metrics.forEach(([title, x, unit, digits], i) => {
+    const y = reference.metrics[i][1],
+      row = body.insertRow();
+    row.append(textNode('th', title + (unit ? ' / ' + unit : '')));
+    row.insertCell().textContent = math.fmt(y, digits);
+    row.insertCell().textContent = math.fmt(x, digits);
+    row.insertCell().textContent =
+      (x > y ? '+' : '') + math.fmt(x - y, digits) + (unit === '%' ? ' 个百分点' : '');
+  });
+  el('compare-data').replaceChildren(table);
+  document.querySelector('.compare-field').hidden = !reference.primary.field;
+}
+function legend(id, p, prev) {
+  const items = [],
+    add = (s, color, dashed = false) => {
+      const node = document.createElement('span');
+      if (color) {
+        const key = document.createElement('i');
+        key.style.setProperty('--series', color);
+        if (dashed) key.className = 'dash';
+        node.append(key);
+      }
+      node.append(s);
+      items.push(node);
+    };
+  if (p.field) {
+    const f = p.field;
+    add(f.label);
+    add(math.fmt(f.max, 3), plots.colors[0]);
+    add(math.fmt(f.min, 3), f.min < 0 ? plots.colors[1] : '#435c75');
+  } else {
+    p.lines.forEach((l, i) => add(l.name, plots.colors[i], l.dash));
+    if (p.segments) add('所选振动态', plots.colors[2]);
+    if (prev)
+      add(prev.bidirectional ? '基准 · 整圈' : '基准 · ' + prev.lines[0].name, plots.baseline, true);
+    if (p.stripLabel) add(p.stripLabel);
+  }
+  el(id + '-legend').replaceChildren(...items);
+}
+function draw(id) {
+  const state = chartState[id];
+  const p = result[id],
+    prev = reference?.[id];
+  const { map, info } = plots.draw(el(id), p, prev, state.probe);
+  state.map = map;
+  const caption = el(id + '-probe');
+  caption.textContent =
+    info ||
+    (p.field
+      ? '移动指针或用方向键读取网格值 · 色标见图例'
+      : p.disc
+        ? '圆盘为浓度剖面 · 移动指针或用方向键读数'
+        : p.strip !== undefined
+          ? '色带对应' + p.lines[p.strip].name + '的相对分布 · 移动指针或用方向键读数'
+          : '移动指针或用方向键读取曲线 · 横坐标为' + p.xLabel);
+  caption.classList.toggle('reading', !!info);
+}
+function repaint() {
+  if (!result) return;
+  panels.forEach(draw);
+  if (reference?.primary.field) plots.draw(el('field-reference'), reference.primary);
+}
+function update() {
+  if (pending) cancelAnimationFrame(pending);
+  pending = 0;
+  try {
+    result = model.solve(params);
+    controlsUI();
+    renderNumbers();
+    for (const id of panels) {
+      el(id).classList.toggle('field-plot', !!result[id].field);
+      el(id + '-title').querySelector('b').textContent = result[id].title;
+      legend(id, result[id], reference?.[id]);
+    }
+    repaint();
+    clearTimeout(historyTimer);
+    if (!animation) historyTimer = setTimeout(saveURL, 120);
+  } catch (error) {
+    stop();
+    warning('计算未能完成。请重置参数。');
+    throw error;
+  }
+}
+function stop() {
+  if (animation) cancelAnimationFrame(animation);
+  animation = 0;
+  el('play').setAttribute('aria-pressed', 'false');
+  el('play').title = '播放参数变化';
+  el('play').setAttribute('aria-label', '播放参数变化');
+  if (pending) update();
+  saveURL();
+}
+function restore(next, locked) {
+  stop();
+  warning();
+  params = { ...next };
+  base = locked ? { ...locked } : null;
+  reference = base ? model.solve(base) : null;
+  update();
+  saveURL();
+}
+function loadExperiment() {
+  let state;
+  try {
+    state = readURL();
+  } catch (error) {
+    restore(defaults, null);
+    warning(error.message + ' 已恢复默认值。');
+    return;
+  }
+  restore(...state);
+}
+function play() {
+  if (animation) {
+    stop();
+    return;
+  }
+  if (params[sweep.key] >= sweep.max) params[sweep.key] = sweep.min;
+  const start = params[sweep.key],
+    clock = performance.now();
+  let last = -100;
+  const frame = (now) => {
+    animation = requestAnimationFrame(frame);
+    if (now - last < 45) return;
+    last = now;
+    const next = snapped(sweep, start + ((now - clock) / 13500) * (sweep.max - sweep.min));
+    if (next !== params[sweep.key]) {
+      params[sweep.key] = next;
+      update();
+    }
+    if (next >= sweep.max) stop();
+  };
+  el('play').setAttribute('aria-pressed', 'true');
+  el('play').setAttribute('aria-label', '暂停参数变化');
+  el('play').title = '暂停参数变化';
+  animation = requestAnimationFrame(frame);
+  update();
+}
+for (const c of controls) {
+  const input = el('input-' + c.key),
+    number = el('number-' + c.key);
+  input.addEventListener('input', () => {
+    if (animation) stop();
+    warning();
+    params[c.key] = snapped(c, Number(input.value));
+    if (!pending) pending = requestAnimationFrame(update);
+  });
+  input.addEventListener('change', () => {
+    if (pending) update();
+    saveURL();
+  });
+  if (number) {
+    number.addEventListener('focus', () => {
+      if (animation) stop();
+    });
+    number.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') number.blur();
+    });
+    number.addEventListener('change', () => {
+      if (!Number.isFinite(number.valueAsNumber)) {
+        number.value = params[c.key];
+        return;
+      }
+      const v = number.valueAsNumber;
+      params[c.key] = snapped(c, v);
+      warning();
+      if (params[c.key] !== v) window.PDEAtlas.notify('已调整到最近的可用值 ' + params[c.key]);
+      update();
+      saveURL();
+    });
+  }
+}
+for (const b of document.querySelectorAll('[data-preset]'))
+  b.addEventListener('click', () => {
+    restore({ ...defaults, ...presets[Number(b.dataset.preset)][1] }, base);
+  });
+el('play').addEventListener('click', play);
+el('reset').addEventListener('click', () => restore(defaults, null));
+el('pin').addEventListener('click', () => restore(params, base ? null : params));
+el('restore').addEventListener('click', () => restore(base, null));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && animation) stop();
+});
+for (const id of panels) {
+  const canvas = el(id),
+    state = chartState[id];
+  const probe = (e) => {
+    const box = canvas.getBoundingClientRect();
+    state.probe = state.map(e.clientX - box.left, e.clientY - box.top);
+    draw(id);
+  };
+  const clear = () => {
+    state.probe = null;
+    draw(id);
+  };
+  canvas.addEventListener('pointermove', probe);
+  canvas.addEventListener('pointerdown', probe);
+  canvas.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') clear();
+  });
+  canvas.addEventListener('blur', clear);
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      clear();
+      return;
+    }
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+    e.preventDefault();
+    const pos = state.probe || { x: 0.5, y: 0.5 },
+      step = e.shiftKey ? 0.1 : 1 / (result[id].field ? result[id].field.size - 1 : 100);
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? step : -step;
+    const axis = e.key === 'ArrowLeft' || e.key === 'ArrowRight' || !result[id].field ? 'x' : 'y';
+    pos[axis] = Math.min(1, Math.max(0, pos[axis] + d));
+    state.probe = pos;
+    draw(id);
+  });
+}
+experimentFiles({
+  topic,
+  model,
+  math,
+  getState: () => ({ params, base, result, reference }),
+  restore,
+  stop,
+  validate,
+  makeURL,
+});
+window.addEventListener('popstate', loadExperiment);
+window.addEventListener('DOMContentLoaded', () => {
+  loadExperiment();
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(repaint);
+    for (const id of [...panels, 'field-reference']) observer.observe(el(id));
+  } else window.addEventListener('resize', repaint);
+});
+
+})();
+</script>
+<!-- atlas:end -->
+<div class="pv-after" role="navigation" aria-label="更多专题与帮助">
+  <div class="pv-inner">
+    <div class="pv-pager" role="navigation" aria-label="顺序阅读">
+      <a href="../reaction-diffusion/index.html"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span>上一篇</span> 可逆反应与扩散</a>
+      <a href="#pv-top">返回顶部 ↑</a>
+      <a href="../porous-catalyst/index.html"><span>下一篇</span> 多孔球催化剂<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <div class="pv-more">
+      <strong>关联专题</strong>
+      <a href="../reaction-diffusion/index.html"><b>C01</b> 可逆反应与扩散<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="../heat-reflection-duhamel/index.html"><b>D03</b> 半直线扩散与 Duhamel 原理<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="../nernst-planck/index.html"><b>C04</b> 离子迁移与扩散<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <div class="pv-tail"><a class="pv-back" href="../../index.html#card-acid-base-front"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg> 返回专题目录</a>
+      <a href="../../index.html#learning">学习路线</a><a href="README.md">说明与源码</a><a href="../../index.html#offline">离线使用</a></div>
+  </div>
+</div>
+<dialog class="pv-finder" id="pv-finder" aria-label="切换专题">
+  <div class="pv-search"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg><input type="search" id="pv-query" aria-label="检索全部专题" placeholder="输入方程、实验或关键词" autocomplete="off"><button type="button" aria-label="关闭专题搜索" data-close><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+  <div class="pv-shortcuts"><a href="../../index.html#topics">专题目录</a><a href="../../studio/index.html">四模型联动实验</a><a href="../../index.html#learning">学习路线</a></div>
+  <div class="pv-result" role="status"></div>
+  <div class="pv-list"><a href="../reaction-diffusion/index.html" data-keywords="化学模型 反应与扩散 Fick 菲克 动力学 可逆一级 高斯 质量守恒 chemical kinetics reaction diffusion Gaussian pulse"><b>C01</b><span>可逆反应与扩散</span><small>化学模型</small></a>
+    <a href="../acid-base-front/index.html" data-keywords="化学模型 反应与扩散 neutralization acid base pH HCl NaOH Kw 水自解离 电中性 指示剂 酸碱滴定 erf" aria-current="page"><b>C02</b><span>酸碱中和前沿</span><small>化学模型</small></a>
+    <a href="../porous-catalyst/index.html" data-keywords="化学模型 反应与扩散 Thiele modulus factor 反应工程 内扩散 催化效率 一级动力学 多孔介质 扩散限制 pellet"><b>C03</b><span>多孔球催化剂</span><small>化学模型</small></a>
+    <a href="../nernst-planck/index.html" data-keywords="化学模型 界面电化学 Scharfetter Gummel Nernst Planck 电迁移 玻尔兹曼 离子输运 电解质 电化学 finite volume"><b>C04</b><span>离子迁移与扩散</span><small>化学模型</small></a>
+    <a href="../double-layer/index.html" data-keywords="化学模型 界面电化学 Gouy Chapman Poisson Boltzmann PB 德拜长度 屏蔽 表面电荷 电容 电化学 德拜 玻尔兹曼"><b>C05</b><span>扩散双电层</span><small>化学模型</small></a>
+    <a href="../cottrell/index.html" data-keywords="化学模型 界面电化学 chronoamperometry 电化学 计时电流 恒电位 安培法 扩散层 电荷 Cottrell 法拉第 Robin"><b>C06</b><span>电位阶跃与计时安培</span><small>化学模型</small></a>
+    <a href="../cyclic-voltammetry/index.html" data-keywords="化学模型 界面电化学 CV cyclic voltammetry Randles Sevcik Ševčík 电化学 扫速 伏安曲线 Nernst 氧化还原 循环伏安法"><b>C07</b><span>循环伏安与可逆氧化还原</span><small>化学模型</small></a>
+    <a href="../chromatography/index.html" data-keywords="化学模型 分离与谱学 chromatography HPLC GC van Deemter 保留因子 理论塔板 高效液相色谱 分析化学 传质 色谱柱"><b>C08</b><span>色谱迁移与峰分离</span><small>化学模型</small></a>
+    <a href="../diffusion-nmr/index.html" data-keywords="化学模型 分离与谱学 PFG DOSY PGSE Stejskal Tanner Bloch Torrey 核磁共振 扩散系数 回波 磁共振"><b>C09</b><span>脉冲梯度扩散 NMR</span><small>化学模型</small></a>
+    <a href="../hydrogen-orbitals/index.html" data-keywords="化学模型 量子与材料 hydrogen atom orbital Schrödinger electron cloud 薛定谔 波函数 电子云 原子轨道 1s 2s 2p 3d 节面 量子化学"><b>C10</b><span>氢原子轨道</span><small>化学模型</small></a>
+    <a href="../morse-oscillator/index.html" data-keywords="化学模型 量子与材料 Morse vibrational spectrum energy Schrödinger IR 红外 分子光谱 量子化学 双原子分子 同位素效应 约化质量 非谐振子"><b>C11</b><span>Morse 势与分子振动</span><small>化学模型</small></a>
+    <a href="../cahn-hilliard/index.html" data-keywords="化学模型 量子与材料 Cahn Hilliard spinodal decomposition 相场 材料化学 旋节线 分解 粗化 自由能 四阶 模式 斑图"><b>C12</b><span>二元混合物相分离</span><small>化学模型</small></a>
+    <a href="../damped-wave/index.html" data-keywords="波动与振动  阻尼波动方程 受摩擦阻尼的弦 双曲型 波动 振动 能量 稳定性 唯一性 有限差分 damped wave 受摩擦阻尼的弦"><b>W01</b><span>受摩擦阻尼的弦</span><small>波动与振动</small></a>
+    <a href="../maxwell-euler/index.html" data-keywords="波动与振动  Maxwell Euler 麦克斯韦 欧拉 双曲型 非线性 电磁波 声波 介质 菲涅耳 FDTD Yee 激波管 HLL 守恒律 Maxwell 与 Euler 方程组"><b>W02</b><span>Maxwell 与 Euler 方程组</span><small>波动与振动</small></a>
+    <a href="../wave-dalembert/index.html" data-keywords="波动与振动  波动方程 d'Alembert 达朗贝尔 行波 特征线 依赖域 影响域 有限传播速度 反射 镜像 奇延拓 偶延拓 能量守恒 双曲型 wave characteristics 波动方程：d'Alembert 与特征线"><b>W03</b><span>波动方程与 d’Alembert 公式</span><small>波动与振动</small></a>
+    <a href="../circle-drum/index.html" data-keywords="波动与振动  圆形鼓面 圆膜 Bessel 贝塞尔 本征模态 节圆 节径 零点 频率比 极坐标 双曲型 波动 circle drum 圆形鼓面：Bessel 模态与节线"><b>W04</b><span>圆形鼓面与 Bessel 模态</span><small>波动与振动</small></a>
+    <a href="../first-order-characteristics/index.html" data-keywords="波动与振动  一阶方程 特征线 输运 变系数 源项 冲击时刻 拟线性 守恒律 Rankine Hugoniot 熵条件 Lax 双曲型 characteristics 一阶方程与特征线：输运、源项与冲击"><b>W05</b><span>一阶方程与特征线</span><small>波动与振动</small></a>
+    <a href="../wave-huygens/index.html" data-keywords="波动与振动  Huygens 惠更斯 强惠更斯原理 二维波动 三维波动 柱面波 球面波 尾巴 CFL 能量 双曲型 wave huygens 二维与三维波动：Huygens 原理与柱面波的尾巴"><b>W06</b><span>高维波动与 Huygens 原理</span><small>波动与振动</small></a>
+    <a href="../heat-equation/index.html" data-keywords="热与扩散  热方程 热传导 扩散 分离变量 模态衰减 热核 高斯 卷积 无穷传播速度 最大值原理 显式差分 FTCS 稳定性 von Neumann 抛物型 heat diffusion 热方程：分离变量、热核与差分稳定性"><b>D01</b><span>热方程与分离变量</span><small>热与扩散</small></a>
+    <a href="../fisher-kpp/index.html" data-keywords="热与扩散  Fisher KPP 反应扩散 行波 前沿 最小波速 逻辑斯谛 增长 扩散 抛物型 traveling wave Fisher–KPP 反应扩散：行波前沿与最小波速"><b>D02</b><span>Fisher–KPP 行波前沿</span><small>热与扩散</small></a>
+    <a href="../heat-reflection-duhamel/index.html" data-keywords="热与扩散  半直线 反射法 镜像 奇延拓 偶延拓 Dirichlet Neumann 绝热 Duhamel 杜阿梅尔 源项 热源 移动热源 Crank Nicolson 误差函数 抛物型 heat reflection source 半直线与带源的扩散：反射法与 Duhamel 原理"><b>D03</b><span>半直线扩散与 Duhamel 原理</span><small>热与扩散</small></a>
+    <a href="../laplace-rectangles-cuboids/index.html" data-keywords="势场与平衡  调和函数 Laplace 拉普拉斯 矩形 长方体 立方体 分离变量 傅里叶 正弦 双曲正弦 最大值原理 Strauss 6.1 6.2 椭圆型 harmonic rectangles cubes 调和函数：矩形与长方体"><b>E01</b><span>矩形与长方体上的调和函数</span><small>势场与平衡</small></a>
+    <a href="../harmonic-functions/index.html" data-keywords="势场与平衡  调和函数 Poisson 泊松 Laplace 平均值性质 强最大值原理 Green 格林 Dirichlet 能量 Strauss 椭圆型 harmonic mean maximum 调和函数：从边界到内部"><b>E02</b><span>调和函数与平均值原理</span><small>势场与平衡</small></a>
+    <a href="../hopf-maximum-principle/index.html" data-keywords="势场与平衡  Hopf 最大值原理 边界点引理 椭圆型 次调和 拉普拉斯 障碍函数 外法向导数 hopf maximum principle Hopf 最大值原理"><b>E03</b><span>Hopf 最大值原理</span><small>势场与平衡</small></a>
+    <a href="../poisson-green/index.html" data-keywords="势场与平衡  Poisson 泊松方程 基本解 格林函数 镜像法 半平面 圆盘 球 矩形 级数 五点差分 椭圆型 Green function Poisson 方程：基本解、格林函数与镜像法"><b>E04</b><span>Poisson 方程与格林函数</span><small>势场与平衡</small></a>
+    <a href="../weak-solutions-sobolev/index.html" data-keywords="势场与平衡  弱解 Sobolev 空间 变分法 Lax Milgram 存在唯一性 Galerkin 有限元 收敛阶 Poincare 常数 Rellich Kondrachov 紧性 weak solution 弱解与 Sobolev 空间：变分法与存在性"><b>E05</b><span>弱解与 Sobolev 空间</span><small>势场与平衡</small></a>
+    <a href="../burgers-equation/index.html" data-keywords="非线性与耦合  Burgers 伯格 非线性 耦合 激波 冲击波 特征线 交叠 粘性 扩散 Cole-Hopf 科尔霍普 Godunov 有限体积 守恒律 shock viscosity Burgers 方程：激波形成与粘性平滑"><b>L01</b><span>Burgers 方程与激波</span><small>非线性与耦合</small></a>
+    <a href="../kdv-soliton/index.html" data-keywords="非线性与耦合  KdV 孤立子 孤子 二孤子 Hirota 碰撞 相位移动 守恒量 色散 非线性 谱方法 soliton KdV 方程：孤立子、二孤子碰撞与守恒量"><b>L02</b><span>KdV 孤立子与碰撞</span><small>非线性与耦合</small></a>
+    <a href="../turing-patterns/index.html" data-keywords="非线性与耦合  Turing 图灵 斑图 Gray Scott 反应扩散 失稳 色散关系 斑点 条纹 非线性 pattern formation Turing 斑图：Gray–Scott 反应扩散与图灵失稳"><b>L03</b><span>Turing 斑图与反应扩散</span><small>非线性与耦合</small></a>
+    <a href="../power-series-radius/index.html" data-keywords="级数与收敛  幂级数 收敛半径 收敛圆 比值判别法 逐项积分 逐项求导 复变函数 级数 柯西 阿达马 水墨 power series radius of convergence 幂级数同径图解"><b>A01</b><span>幂级数的收敛半径</span><small>级数与收敛</small></a>
+    <a href="../fourier-series/index.html" data-keywords="级数与收敛  傅里叶级数 Fourier 部分和 Gibbs 吉布斯 超调 Fejér 平均 系数衰减 光滑性 Parseval 正弦级数 余弦级数 奇延拓 偶延拓 分离变量 series 傅里叶级数：部分和与 Gibbs 现象"><b>A02</b><span>傅里叶级数与 Gibbs 现象</span><small>级数与收敛</small></a>
+    <a href="../laplace-iterative/index.html" data-keywords="数值方法  Laplace 迭代 Jacobi Gauss Seidel SOR 超松弛 谱半径 收敛速度 五点差分 数值方法 iterative solver Laplace 方程的迭代解法：Jacobi、Gauss–Seidel、SOR 与谱半径"><b>M01</b><span>Laplace 方程的迭代解法</span><small>数值方法</small></a>
+    <a href="../numerical-schemes/index.html" data-keywords="数值方法  数值稳定性 von Neumann 放大因子 CFL 色散 相位误差 FTCS 迎风 Lax Wendroff Crank Nicolson 数值方法 stability 数值稳定性与色散：von Neumann 判据、CFL 与相位误差"><b>M02</b><span>数值稳定性与色散</span><small>数值方法</small></a></div>
+</dialog>
+<div class="pv-toast" role="status" hidden></div>
+<script>(() => {
+  'use strict';
+  const root = document.querySelector('#pv-top');
+  const slug = root.dataset.topic;
+  const isTopic = !!slug;
+  const finder = document.querySelector('#pv-finder');
+  const toast = document.querySelector('.pv-toast');
+  let timer;
+  function notify(message) {
+    clearTimeout(timer);
+    toast.textContent = message;
+    toast.hidden = false;
+    timer = setTimeout(() => {
+      toast.hidden = true;
+    }, 3000);
+  }
+  const prefix = 'pde-visualization:v1:';
+  const memory = new Map();
+  function load(key) {
+    if (memory.has(key)) return memory.get(key);
+    try {
+      const value = JSON.parse(localStorage.getItem(prefix + key) || '[]');
+      if (Array.isArray(value)) return value.filter((x) => typeof x === 'string');
+    } catch {
+      /* file:// and private browsing can deny storage */
+    }
+    return [];
+  }
+  function store(key, value) {
+    try {
+      localStorage.setItem(prefix + key, JSON.stringify(value));
+      return true;
+    } catch {
+      memory.set(key, value);
+      return false;
+    }
+  }
+  function paint() {
+    const saved = new Set(load('bookmarks'));
+    document.querySelectorAll('[data-save]').forEach((button) => {
+      const active = saved.has(button.dataset.save);
+      button.setAttribute('aria-pressed', String(active));
+      button.title = active ? '取消收藏' : '收藏专题';
+    });
+    document.dispatchEvent(new CustomEvent('atlas:updated'));
+  }
+  const normalize = (text) =>
+    text
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/\p{Mark}/gu, '')
+      .replace(/['’]/g, '')
+      .replace(/[‐‑‒–—−-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  window.PDEAtlas = { normalize, load, store, notify };
+  for (const button of document.querySelectorAll('[data-save]')) {
+    button.addEventListener('click', () => {
+      const data = new Set(load('bookmarks'));
+      const id = button.dataset.save;
+      if (data.has(id)) data.delete(id);
+      else data.add(id);
+      const persisted = store('bookmarks', [...data]);
+      paint();
+      notify((data.has(id) ? '已收藏' : '已取消收藏') + (persisted ? '' : ' · 当前页面暂存'));
+    });
+  }
+  window.addEventListener('pageshow', paint);
+  window.addEventListener('storage', paint);
+  paint();
+  // Derive both optional navigation destinations from one repository ID.
+  const project = 'FelixJiashengFu/pde-visualization';
+  const [owner, repo] = project.split('/');
+  const pagesHost = owner.toLowerCase() + '.github.io';
+  const protocol = location.protocol === 'file:' ? 'https:' : location.protocol;
+  const online = protocol + '//' + pagesHost + '/' + repo + '/';
+  const subDir = isTopic ? 'topics/' + slug : root.hasAttribute('data-studio') ? 'studio' : '';
+  const detached =
+    subDir && location.protocol === 'file:' && !location.pathname.endsWith('/' + subDir + '/index.html');
+  if (detached) {
+    // A copied HTML file has no sibling folders. Keep all in-page anchors
+    // local; other lessons and documentation are optional online destinations.
+    const base = online + subDir + '/index.html';
+    for (const link of document.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      if (!href.startsWith('#') && !link.hasAttribute('download') && !/^[\w-]+:/.test(href)) {
+        link.href = new URL(href, base);
+        link.title = '在浏览器中联网打开';
+      }
+    }
+    root.querySelector('.pv-savefile').hidden = true;
+  }
+  if (location.hostname === pagesHost || detached) {
+    for (const link of document.querySelectorAll('a[href$="README.md"]')) {
+      const url = new URL(link.href);
+      if (url.href.startsWith(online)) {
+        url.hostname = 'github.com';
+        url.pathname = '/' + project + '/blob/main/' + url.pathname.slice(repo.length + 2);
+        link.href = url.href;
+      }
+    }
+  }
+  // Under file: the HTML already exists, and browsers may navigate to
+  // sibling files instead of honoring a download attribute. Reveal its path
+  // locally, without fetching files or putting local paths into share URLs.
+  if (location.protocol === 'file:' && !detached) {
+    for (const link of document.querySelectorAll('.pv-savefile, .download-topic')) {
+      const target = new URL(link.href);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = link.className;
+      button.title = '查看独立 HTML 的文件位置';
+      button.setAttribute('aria-label', '文件位置 · ' + link.download);
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.append(link.querySelector('svg'));
+      if (link.classList.contains('download-topic')) button.append('文件位置');
+      link.replaceWith(button);
+      button.addEventListener('click', () => {
+        const box = document.createElement('dialog');
+        box.className = 'pv-location';
+        box.setAttribute('aria-label', '独立 HTML 的文件位置');
+        const hint = document.createElement('p');
+        hint.textContent = '此专题已保存在本地。复制下面的 HTML 文件即可独立使用。';
+        const path = document.createElement('input');
+        path.type = 'text';
+        path.readOnly = true;
+        path.setAttribute('aria-label', '本地文件路径');
+        const decoded = decodeURIComponent(target.pathname);
+        path.value = /^\/[A-Za-z]:\//.test(decoded) ? decoded.slice(1).replaceAll('/', '\\') : decoded;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '关闭';
+        close.addEventListener('click', () => box.close());
+        box.addEventListener('close', () => box.remove(), { once: true });
+        box.append(hint, path, close);
+        document.body.append(box);
+        box.showModal();
+        path.select();
+      });
+    }
+  }
+  if (!isTopic) return;
+  store('recent', [slug, ...load('recent').filter((x) => x !== slug)].slice(0, 8));
+  if (document.referrer) {
+    const from = new URL(document.referrer),
+      home = new URL('../../', location.href);
+    if (
+      from.origin === location.origin &&
+      [home.pathname, home.pathname + 'index.html'].includes(from.pathname)
+    ) {
+      from.hash = 'card-' + slug;
+      document.querySelectorAll('.pv-back').forEach((a) => {
+        a.href = from.href;
+      });
+    }
+  }
+  const q = finder.querySelector('input');
+  const links = [...finder.querySelectorAll('.pv-list a')];
+  const keywords = links.map((a) => normalize(a.textContent + ' ' + a.dataset.keywords));
+  function filter() {
+    const words = normalize(q.value).split(' ');
+    links.forEach((a, i) => {
+      a.hidden = !words.every((w) => keywords[i].includes(w));
+    });
+    const n = links.filter((a) => !a.hidden).length;
+    finder.querySelector('.pv-result').textContent = n
+      ? n + ' 个专题  ·  ↑ ↓ 选择，回车进入'
+      : '没有匹配的专题，请换一个关键词';
+    finder.querySelector('.pv-list').scrollTop = 0;
+  }
+  function open() {
+    q.value = '';
+    finder.showModal();
+    filter();
+    q.focus();
+  }
+  root.querySelector('[data-switch]').addEventListener('click', open);
+  finder.querySelector('[data-close]').addEventListener('click', () => finder.close());
+  q.addEventListener('input', filter);
+  finder.addEventListener('click', (e) => {
+    if (e.target === finder) finder.close();
+  });
+  finder.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      finder.close();
+      return;
+    }
+    const entries = links.filter((a) => !a.hidden);
+    if (e.key === 'Enter' && e.target === q) {
+      e.preventDefault();
+      entries[0]?.click();
+    }
+    if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const index = entries.indexOf(document.activeElement);
+      const next = index + (e.key === 'ArrowDown' ? 1 : -1);
+      (entries[next] || q).focus();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key !== '/' ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.target.closest?.('input,textarea,select,[contenteditable]') ||
+      document.querySelector('dialog[open]')
+    )
+      return;
+    event.preventDefault();
+    open();
+  });
+})();
+</script>
+<!-- atlas:/end --></body></html>

@@ -2,10 +2,14 @@
   "name": "pde-visualization",
   "private": true,
   "scripts": {
+    "build": "node scripts/build-atlas.cjs",
+    "capture": "node scripts/capture-atlas.cjs",
     "verify": "node scripts/verify.mjs",
-    "test:browser": "node scripts/test-browser.mjs && node topics/harmonic-functions/source/tests/browser.cjs"
+    "test:browser": "node scripts/test-browser.mjs && node topics/harmonic-functions/source/tests/browser.cjs && node scripts/test-atlas.mjs",
+    "test:atlas": "node scripts/test-atlas.mjs"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "playwright": "1.65.2"
   }
 }

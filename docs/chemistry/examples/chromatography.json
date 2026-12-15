@@ -1,0 +1,74 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "chromatography",
+  "parameters": {
+    "u": 1.6,
+    "L": 150,
+    "k1": 2,
+    "alpha": 1,
+    "phase": 85
+  },
+  "baseline": {
+    "u": 1.6,
+    "L": 150,
+    "k1": 2,
+    "alpha": 1.065,
+    "phase": 85
+  },
+  "controls": [
+    {
+      "key": "u",
+      "label": "流动相线速度 u",
+      "unit": "mm/s"
+    },
+    {
+      "key": "L",
+      "label": "柱长 L",
+      "unit": "mm"
+    },
+    {
+      "key": "k1",
+      "label": "保留因子 k₁",
+      "unit": ""
+    },
+    {
+      "key": "alpha",
+      "label": "选择性 α",
+      "unit": ""
+    },
+    {
+      "key": "phase",
+      "label": "时间 / 第二峰保留时间",
+      "unit": "%"
+    }
+  ],
+  "readings": [
+    {
+      "name": "分离度 Rₛ",
+      "value": 0,
+      "unit": ""
+    },
+    {
+      "name": "塔板高度 H",
+      "value": 20.65,
+      "unit": "μm"
+    },
+    {
+      "name": "第一峰 tᵣ₁",
+      "value": 281.25,
+      "unit": "s"
+    },
+    {
+      "name": "第二峰 tᵣ₂",
+      "value": 281.25,
+      "unit": "s"
+    }
+  ],
+  "check": {
+    "name": "第一峰面积偏差",
+    "value": 8.336997758817688e-12,
+    "unit": ""
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/chromatography/index.html?modelVersion=1&u=1.6&L=150&k1=2&alpha=1&phase=85&ref=1.6%2C150%2C2%2C1.065%2C85"
+}

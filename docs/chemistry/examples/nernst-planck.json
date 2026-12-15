@@ -1,0 +1,80 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "nernst-planck",
+  "parameters": {
+    "charge": 1,
+    "voltage": 55,
+    "D": 1,
+    "T": 298,
+    "t": 1.2
+  },
+  "baseline": {
+    "charge": 2,
+    "voltage": 55,
+    "D": 1,
+    "T": 298,
+    "t": 1.2
+  },
+  "controls": [
+    {
+      "key": "charge",
+      "label": "离子电荷 z",
+      "unit": "",
+      "options": [
+        "−2",
+        "−1",
+        "+1",
+        "+2"
+      ]
+    },
+    {
+      "key": "voltage",
+      "label": "右端相对左端 Δφ",
+      "unit": "mV"
+    },
+    {
+      "key": "D",
+      "label": "扩散系数 D",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "T",
+      "label": "温度 T",
+      "unit": "K"
+    },
+    {
+      "key": "t",
+      "label": "时间 t",
+      "unit": "s"
+    }
+  ],
+  "readings": [
+    {
+      "name": "无量纲势差",
+      "value": -2.141773478775578,
+      "unit": ""
+    },
+    {
+      "name": "离子质心",
+      "value": 62.16730208658913,
+      "unit": "μm"
+    },
+    {
+      "name": "中面 J / c₀",
+      "value": 7.496856345489267,
+      "unit": "μm/s"
+    },
+    {
+      "name": "距平衡 L¹ 均差",
+      "value": 0.14389502765779813,
+      "unit": ""
+    }
+  ],
+  "check": {
+    "name": "总量相对漂移",
+    "value": 6.050715484207103e-13,
+    "unit": ""
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/nernst-planck/index.html?modelVersion=1&charge=1&voltage=55&D=1&T=298&t=1.2&ref=2%2C55%2C1%2C298%2C1.2"
+}

@@ -1,0 +1,67 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "double-layer",
+  "parameters": {
+    "salt": 10,
+    "potential": 8,
+    "eps": 78.5,
+    "T": 298
+  },
+  "baseline": {
+    "salt": 10,
+    "potential": 75,
+    "eps": 78.5,
+    "T": 298
+  },
+  "controls": [
+    {
+      "key": "salt",
+      "label": "一价盐浓度 c∞",
+      "unit": "mM"
+    },
+    {
+      "key": "potential",
+      "label": "表面电势 φ₀",
+      "unit": "mV"
+    },
+    {
+      "key": "eps",
+      "label": "相对介电常数 εᵣ",
+      "unit": ""
+    },
+    {
+      "key": "T",
+      "label": "温度 T",
+      "unit": "K"
+    }
+  ],
+  "readings": [
+    {
+      "name": "Debye 长度",
+      "value": 3.041292030753551,
+      "unit": "nm"
+    },
+    {
+      "name": "表面电荷密度",
+      "value": 1.8357140614896954,
+      "unit": "mC/m²"
+    },
+    {
+      "name": "微分电容",
+      "value": 23.131708114809797,
+      "unit": "μF/cm²"
+    },
+    {
+      "name": "线性化最大偏差",
+      "value": 0.006217914405871383,
+      "unit": "mV"
+    }
+  ],
+  "check": {
+    "name": "净电荷面密度残差",
+    "value": 8.510875600196283e-7,
+    "unit": "mC/m²"
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/double-layer/index.html?modelVersion=1&salt=10&potential=8&eps=78.5&T=298&ref=10%2C75%2C78.5%2C298"
+}

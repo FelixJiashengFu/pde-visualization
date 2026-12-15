@@ -1,0 +1,74 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "cyclic-voltammetry",
+  "parameters": {
+    "scan": 100,
+    "D": 0.8,
+    "C": 1,
+    "area": 3,
+    "phase": 72.5
+  },
+  "baseline": {
+    "scan": 100,
+    "D": 0.8,
+    "C": 1,
+    "area": 3,
+    "phase": 27.5
+  },
+  "controls": [
+    {
+      "key": "scan",
+      "label": "扫描速率 ν",
+      "unit": "mV/s"
+    },
+    {
+      "key": "D",
+      "label": "扩散系数 D",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "C",
+      "label": "总浓度 c*",
+      "unit": "mM"
+    },
+    {
+      "key": "area",
+      "label": "电极面积 A",
+      "unit": "mm²"
+    },
+    {
+      "key": "phase",
+      "label": "扫描进度",
+      "unit": "%"
+    }
+  ],
+  "readings": [
+    {
+      "name": "当前电势差",
+      "value": -30,
+      "unit": "mV"
+    },
+    {
+      "name": "当前电流",
+      "value": 1.489919124708128,
+      "unit": "μA"
+    },
+    {
+      "name": "还原峰电流",
+      "value": -7.210749037252561,
+      "unit": "μA"
+    },
+    {
+      "name": "双峰间距",
+      "value": 58,
+      "unit": "mV"
+    }
+  ],
+  "check": {
+    "name": "还原峰相对偏差",
+    "value": 0.029892206268589128,
+    "unit": "%"
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/cyclic-voltammetry/index.html?modelVersion=1&scan=100&D=0.8&C=1&area=3&phase=72.5&ref=100%2C0.8%2C1%2C3%2C27.5"
+}

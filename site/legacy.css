@@ -1,0 +1,91 @@
+/* Shared surfaces and hierarchy, keeping each lesson's mathematical colours,
+   native canvas coordinates, light reading mode and specialized controls. */
+body:has(.pv-top):not(:has(.scroll > .head, .repo-nav)) {
+  background: var(--pv-bg);
+  color: var(--pv-text);
+  font-family: var(--pv-font);
+  --panel: var(--pv-panel);
+  --canvas: var(--pv-chart);
+  --line: var(--pv-line);
+  --text: var(--pv-text);
+  --muted: var(--pv-sub);
+  --cyan: var(--pv-aqua);
+}
+body:has(.pv-top) .wrap:has(.hero),
+body:has(.pv-top) .wrap.hero,
+body:has(.pv-top) .hero ~ main.wrap {
+  max-width: 1256px;
+}
+body:has(.pv-top) .hero {
+  padding-top: 40px;
+}
+body:has(.pv-top) .hero .eyebrow {
+  color: var(--pv-aqua);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+body:has(.pv-top) .hero h1 {
+  font-size: clamp(30px, 3.6vw, 49px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+body:has(.pv-top) .hero :is(.nav, .toc) a {
+  border-radius: 7px;
+}
+body:has(.pv-top) :is(.hero, main) .card {
+  border-radius: 12px;
+}
+body:has(.pv-top) .catalog-nav,
+body:has(.pv-top) .hero .nav a[href='../../index.html'] {
+  display: none;
+}
+body:has(.pv-top) .repo-nav {
+  padding: 5px 24px;
+  font-size: 12px;
+}
+body:has(#pv-top[data-topic='power-series-radius']) {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+body:has(#pv-top[data-topic='power-series-radius']) .scroll {
+  max-width: min(720px, calc(100% - 40px));
+  margin-bottom: 48px;
+}
+body:has(.pv-top) :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.pv-top) {
+    scroll-behavior: auto;
+  }
+}
+@media (max-width: 660px) {
+  body:has(.pv-top) .hero {
+    padding-top: 25px;
+  }
+}
+body:has(.pv-top)
+  :is(.eq, .table-wrap, .math-display, .formula, .chartbox .cs, .tbl-wrap):focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 1px;
+}
+body:has(.pv-top) .toc .num {
+  opacity: 1;
+}
+body:has(.pv-top) .compare-card.warn .symbol {
+  color: #964522;
+}
+body:has(.pv-top) .formula:focus-visible {
+  outline-color: #087265;
+}
+body:has(#pv-top[data-topic='maxwell-euler']) {
+  --dim2: #9db1ca;
+}
+body:has(#pv-top[data-topic='maxwell-euler']) .small a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body:has(#pv-top[data-topic='hopf-maximum-principle']) {
+  --tx3: #a4b4ca;
+}

@@ -1,3 +1,4 @@
+import {fit,audit,widths} from './browser-checks.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -129,6 +130,12 @@ async function verifyOffline(browser, topicHrefs) {
           assert(await page.locator('math').count() > 0, 'Offline formula markup is missing');
         }
         assert.equal(await page.locator('merror, [data-mml-node="merror"]').count(), 0, 'Formula rendering error');
+        // Exercise shared navigation on the downloaded file and verify that
+        // optional links never request assets in order to initialize a lesson.
+        assert.equal(await page.locator('#pv-top').count(),1);
+        assert.equal(await page.locator('.pv-list a').count(),topicHrefs.length);
+        await fit(page,slug,[...widths].reverse());
+        await audit(page,slug);
         await page.setViewportSize({ width: 320, height: 850 });
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         assert(overflow <= 1, `Lesson overflows by ${overflow}px at 320px`);

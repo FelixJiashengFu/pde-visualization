@@ -1,0 +1,263 @@
+.pv-top .pv-actions .jump {
+  width: auto;
+  padding: 0 10px;
+  color: var(--pv-aqua);
+  font-weight: 550;
+}
+.connected .lab-heading {
+  margin-bottom: 20px;
+}
+.parameter-deck {
+  background: var(--pv-panel);
+  padding: 16px 22px;
+  border: 1px solid var(--pv-line);
+  border-radius: 12px;
+}
+.knobs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+}
+.knobs .knob-header {
+  flex-wrap: wrap;
+}
+.knobs .knob-header .unit {
+  font-size: 11px;
+}
+.preset-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--pv-line);
+  padding-top: 12px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.preset-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pv-sub);
+  font-size: 13px;
+  min-height: 33px;
+  border: 1px solid var(--pv-line);
+  padding: 0 10px;
+  border-radius: 6px;
+}
+.preset-row :is(button[aria-pressed='true'], button:hover) {
+  color: var(--pv-aqua);
+  background: #103739;
+  border-color: #337669;
+}
+#pin-d {
+  margin-left: auto;
+}
+.keyline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--pv-sub);
+  margin: 20px 0 12px;
+  font-size: 14px;
+}
+.keyline .signal,
+.keyline .reference {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--pv-mono);
+  color: var(--pv-text);
+}
+.keyline .signal:before,
+.keyline .reference:before {
+  content: '';
+  width: 22px;
+  border-bottom: 2px solid var(--pv-aqua);
+}
+.keyline .reference:before {
+  border-bottom: 2px dashed #e4e8ff;
+}
+.instrument-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.instrument-grid .plot-surface {
+  min-height: 224px;
+}
+.instrument-grid canvas {
+  cursor: default !important;
+}
+.instrument-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+  padding: 10px 21px;
+  color: var(--pv-sub);
+}
+.instrument-reading strong {
+  color: var(--pv-aqua);
+  font: 600 23px var(--pv-mono);
+}
+.instrument-reading small {
+  margin-left: auto;
+  font: 13px var(--pv-mono);
+  color: #ceddf9;
+}
+.instrument-grid .chart-top a {
+  font-size: 13px;
+}
+.instrument-grid .chart-top a svg {
+  width: 14px;
+  margin-left: 3px;
+}
+#inverse .chapter-title {
+  margin-bottom: 14px;
+}
+#reset-table {
+  margin-left: auto;
+}
+.inverse-list {
+  border-block: 1px solid var(--pv-line);
+  margin: 18px 0;
+}
+.inverse-row {
+  padding: 16px 0;
+  display: grid;
+  grid-template-columns: 1fr 24% 35%;
+  gap: 16px;
+  align-items: center;
+}
+.inverse-row + .inverse-row {
+  border-top: 1px solid var(--pv-line);
+}
+.inverse-row small {
+  display: block;
+  color: var(--pv-sub);
+  font: 14px/1.6 var(--pv-mono);
+  margin-top: 6px;
+}
+.inverse-row input,
+#copy-value {
+  width: 155px;
+  max-width: 80%;
+  height: 40px;
+  border: 1px solid var(--pv-edge);
+  background: var(--pv-panel);
+  color: var(--pv-text);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.inverse-row input[aria-invalid='true'] {
+  border-color: var(--pv-gold);
+}
+.inverse-row output {
+  color: var(--pv-aqua);
+  font: 14px/1.55 var(--pv-mono);
+}
+#comparison-note {
+  color: var(--pv-text);
+  margin-bottom: 11px;
+}
+.hint {
+  font-size: 14px;
+}
+.conditions {
+  margin-top: 24px;
+}
+.conditions p {
+  margin-top: 10px;
+}
+.studio-end {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--pv-aqua);
+  font-size: 14px;
+}
+@media (max-width: 1050px) {
+  .knobs {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 32px;
+  }
+  .inverse-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .inverse-row div:first-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .instrument-grid {
+    grid-template-columns: 1fr;
+  }
+  .parameter-deck {
+    padding: 12px;
+  }
+  .knobs {
+    gap: 8px 16px;
+  }
+  .keyline {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .preset-row button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  #pin-d {
+    margin-left: 0;
+  }
+  .instrument-reading {
+    padding: 9px 12px;
+  }
+  .inverse-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #reset-table {
+    min-height: 35px;
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 560px) {
+  .knobs .knob-header {
+    display: grid;
+  }
+  .knob-header label {
+    font-size: 13px;
+  }
+  .connected .lab-heading h1 {
+    font-size: clamp(22px, 6.7vw, 30px);
+  }
+  .pv-top[data-studio] .pv-brand small,
+  .pv-top[data-studio] .pv-crumb svg {
+    display: none;
+  }
+  .pv-top[data-studio] .pv-inner {
+    gap: 4px;
+  }
+  .pv-top .pv-actions .jump {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  .instrument-reading strong {
+    font-size: 20px;
+  }
+}
+@media (max-width: 380px) {
+  .knobs {
+    grid-template-columns: 1fr;
+  }
+  .knobs .knob-header {
+    display: flex;
+  }
+  .connected .toolbar .lab-btn {
+    font-size: 12px;
+  }
+}

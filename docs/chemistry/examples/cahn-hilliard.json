@@ -1,0 +1,67 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "cahn-hilliard",
+  "parameters": {
+    "mean": 0.25,
+    "kappa": 0.75,
+    "seed": 17,
+    "t": 50
+  },
+  "baseline": {
+    "mean": 0,
+    "kappa": 0.75,
+    "seed": 17,
+    "t": 32
+  },
+  "controls": [
+    {
+      "key": "mean",
+      "label": "平均组成 ū",
+      "unit": ""
+    },
+    {
+      "key": "kappa",
+      "label": "梯度能系数 κ",
+      "unit": ""
+    },
+    {
+      "key": "seed",
+      "label": "初始扰动种子",
+      "unit": ""
+    },
+    {
+      "key": "t",
+      "label": "无量纲时间 t",
+      "unit": ""
+    }
+  ],
+  "readings": [
+    {
+      "name": "平均组成",
+      "value": 0.2500000000000007,
+      "unit": ""
+    },
+    {
+      "name": "组成标准差",
+      "value": 0.6490097699543437,
+      "unit": ""
+    },
+    {
+      "name": "自由能密度",
+      "value": 0.15419965182823442,
+      "unit": ""
+    },
+    {
+      "name": "耗散比例",
+      "value": 30.572645836503966,
+      "unit": "%"
+    }
+  ],
+  "check": {
+    "name": "组成均值漂移",
+    "value": 7.216449660063518e-16,
+    "unit": ""
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/cahn-hilliard/index.html?modelVersion=1&mean=0.25&kappa=0.75&seed=17&t=50&ref=0%2C0.75%2C17%2C32"
+}

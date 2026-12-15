@@ -21,8 +21,567 @@ main{padding-bottom:60px}section{margin:20px 0 48px}h2{font-size:1.55rem;margin:
 .barplot{display:block;width:100%;height:230px;background:var(--canvas);border-radius:12px;border:1px solid #263958}
 @media(max-width:880px){.card{padding:16px}.viz-card{padding:10px}.grid2,.grid3,.viz-grid,.steps{grid-template-columns:1fr}.readout{grid-template-columns:repeat(2,minmax(0,1fr))}canvas.plot{height:300px}canvas.plot.tall{height:330px}canvas.plot.mini{height:190px}canvas.plot.short{height:250px}.hero{padding:34px 0 20px}}
 </style>
-</head>
-<body>
+<!-- atlas:head -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20role%3D%22img%22%20aria-label%3D%22PDE%20Visualization%22%3E%0A%20%20%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2210%22%20fill%3D%22%23091722%22%2F%3E%0A%20%20%3Cg%20transform%3D%22translate(4%205)%22%20fill%3D%22none%22%3E%3Cg%20stroke%3D%22%2360e6cf%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%222.4%22%3E%3Cpath%20d%3D%22M2%2015C11%2015%2010%203%2018%203S25%2024%2038%2010%22%20opacity%3D%221%22%2F%3E%3Cpath%20d%3D%22M2%2020C11%2020%2010%208%2018%208S25%2027%2038%2015%22%20opacity%3D%220.84%22%2F%3E%3Cpath%20d%3D%22M2%2025C11%2025%2010%2013%2018%2013S25%2030%2038%2020%22%20opacity%3D%220.6799999999999999%22%2F%3E%3Cpath%20d%3D%22M2%2030C11%2030%2010%2018%2018%2018S25%2033%2038%2025%22%20opacity%3D%220.52%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E%0A">
+<style id="pv-style">
+:root {
+  --pv-bg: #08131c;
+  --pv-panel: #0d1c28;
+  --pv-raised: #122532;
+  --pv-chart: #091723;
+  --pv-line: #243a47;
+  --pv-edge: #345361;
+  --pv-text: #edf6f9;
+  --pv-sub: #a6bdcb;
+  --pv-aqua: #60e6cf;
+  --pv-gold: #ffbf76;
+  --pv-blue: #8abfff;
+  --pv-font:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --pv-mono: ui-monospace, 'SF Mono', Consolas, monospace;
+  --pv-width: min(1256px, calc(100% - 96px));
+}
+.pv-top,
+.pv-after,
+.pv-finder,
+.pv-toast {
+  color-scheme: dark;
+  background: var(--pv-bg);
+  color: var(--pv-text);
+  font: 14px/1.55 var(--pv-font);
+  letter-spacing: normal;
+  text-align: left;
+  box-sizing: border-box;
+}
+:is(.pv-top, .pv-after, .pv-finder) * {
+  box-sizing: border-box;
+}
+:is(.pv-top, .pv-after, .pv-finder) :is(a, button, input, kbd) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: normal;
+  text-decoration: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
+}
+:is(.pv-top, .pv-after, .pv-finder) :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+:is(.pv-top, .pv-after, .pv-finder) [hidden] {
+  display: none !important;
+}
+.pv-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.pv-top {
+  border-bottom: 1px solid var(--pv-line);
+  position: relative;
+  z-index: 12;
+}
+.pv-inner {
+  width: var(--pv-width);
+  margin: auto;
+}
+.pv-top .pv-inner {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 32px;
+}
+.pv-top .pv-brand {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1;
+  gap: 10px;
+  white-space: nowrap;
+}
+.pv-brand svg {
+  color: var(--pv-aqua);
+  display: block;
+  width: 34px;
+}
+.pv-brand small {
+  font: 500 18px/1 var(--pv-font);
+  letter-spacing: -0.6px;
+  margin-left: 1px;
+  color: var(--pv-text);
+}
+.pv-crumb,
+.pv-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--pv-sub);
+}
+.pv-crumb {
+  border-left: 1px solid var(--pv-line);
+  padding-left: 28px;
+}
+.pv-divider {
+  color: #627e90;
+}
+.pv-crumb b,
+.pv-finder b,
+.pv-more b {
+  font: 600 12px/1 var(--pv-mono);
+  color: var(--pv-aqua);
+}
+.pv-actions {
+  margin-left: auto;
+  gap: 6px;
+}
+.pv-actions :is(a, button),
+button.pv-favorite,
+.pv-search button {
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--pv-sub);
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  flex: none;
+}
+.pv-actions button[data-switch] {
+  width: auto;
+  gap: 9px;
+  background: var(--pv-panel);
+  border-color: var(--pv-line);
+  padding: 0 11px;
+  margin-left: 6px;
+  color: var(--pv-text);
+}
+.pv-top kbd {
+  font: 13px var(--pv-mono);
+  border: 1px solid var(--pv-edge);
+  border-radius: 4px;
+  color: var(--pv-sub);
+  padding: 1px 6px;
+}
+.pv-actions :is(a, button):hover,
+button.pv-favorite:hover,
+.pv-search button:hover {
+  background: var(--pv-raised);
+  color: var(--pv-aqua);
+}
+button.pv-favorite[aria-pressed='true'] {
+  color: var(--pv-gold);
+}
+button.pv-favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.pv-top a:hover,
+.pv-after a:hover {
+  color: var(--pv-aqua);
+}
+.pv-after {
+  padding: 24px 0;
+  border-top: 1px solid var(--pv-line);
+}
+.pv-pager,
+.pv-more,
+.pv-tail {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.pv-pager {
+  justify-content: space-between;
+}
+.pv-pager span,
+.pv-tail a,
+.pv-more a {
+  color: var(--pv-sub);
+}
+.pv-more {
+  margin: 22px 0;
+  padding: 22px 0;
+  border-block: 1px solid var(--pv-line);
+}
+.pv-more a {
+  gap: 8px;
+}
+.pv-more a svg {
+  width: 15px;
+}
+.pv-tail {
+  font-size: 13px;
+}
+.pv-tail a:first-child {
+  margin-right: auto;
+}
+dialog.pv-finder {
+  width: min(600px, calc(100% - 24px));
+  padding: 0;
+  margin: auto;
+  border-radius: 15px;
+  border: 1px solid var(--pv-edge);
+  box-shadow: 0 30px 120px #0009;
+  overflow: hidden;
+  max-height: 90dvh;
+}
+.pv-finder::backdrop {
+  background: #020810bc;
+  backdrop-filter: blur(5px);
+}
+.pv-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-bottom: 1px solid var(--pv-line);
+  padding: 10px 14px 10px 22px;
+}
+.pv-search input {
+  flex: 1;
+  font-size: 17px;
+  background: transparent;
+  outline: none;
+  height: 44px;
+}
+.pv-search:focus-within {
+  border-bottom-color: var(--pv-aqua);
+}
+.pv-search input::placeholder {
+  color: var(--pv-sub);
+}
+.pv-shortcuts {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 22px 0;
+  color: var(--pv-aqua);
+  font-size: 13px;
+}
+.pv-shortcuts a:hover {
+  text-decoration: underline;
+}
+.pv-result {
+  color: var(--pv-sub);
+  padding: 14px 22px 9px;
+  font-size: 13px;
+}
+.pv-list {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(460px, 55dvh);
+  padding: 4px 10px 12px;
+}
+.pv-list a {
+  display: flex;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.pv-list a :is(b, small) {
+  flex: none;
+}
+.pv-list small {
+  margin-left: auto;
+  color: var(--pv-sub);
+  font-size: 12px;
+}
+.pv-list a:is(:hover, :focus, [aria-current]) {
+  background: var(--pv-raised);
+}
+.pv-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  border-radius: 8px;
+  border: 1px solid var(--pv-edge);
+  padding: 11px 16px;
+  background: #193340;
+  box-shadow: 0 4px 20px #0004;
+  width: max-content;
+  max-width: 90vw;
+}
+.pv-toast[hidden] {
+  display: none;
+}
+:is(.pv-top, .pv-after, .pv-list, .pv-search) :is(a, button):focus-visible,
+button.pv-favorite:focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 1px;
+}
+@media (max-width: 1080px) {
+  :root {
+    --pv-width: calc(100% - 56px);
+  }
+  .pv-top .pv-inner {
+    gap: 18px;
+  }
+  .pv-crumb {
+    padding-left: 16px;
+    gap: 10px;
+  }
+  .pv-more {
+    gap: 14px;
+  }
+}
+@media (max-width: 850px) {
+  .pv-crumb .pv-divider,
+  .pv-crumb a:nth-of-type(2),
+  .pv-top kbd {
+    display: none;
+  }
+  .pv-crumb {
+    border: 0;
+    padding: 0;
+  }
+  .pv-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pv-pager a:nth-child(2) {
+    display: none;
+  }
+  .pv-pager a:last-child {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  .pv-pager span {
+    display: none;
+  }
+  .pv-more {
+    display: grid;
+    gap: 10px;
+  }
+}
+@media (max-width: 660px) {
+  :root {
+    --pv-width: calc(100% - 32px);
+  }
+  .pv-top .pv-inner {
+    gap: 8px;
+    min-height: 58px;
+  }
+  .pv-top .pv-brand {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .pv-brand svg {
+    width: 28px;
+  }
+  .pv-top[data-topic] .pv-brand small,
+  .pv-crumb .pv-icon,
+  .pv-crumb b,
+  .pv-list small {
+    display: none;
+  }
+  .pv-crumb {
+    font-size: 13px;
+    margin-left: 4px;
+  }
+  .pv-actions {
+    gap: 0;
+  }
+  .pv-actions button[data-switch] {
+    font-size: 13px;
+    gap: 5px;
+    margin-left: 0;
+    padding: 0 8px;
+  }
+  .pv-tail {
+    gap: 12px;
+  }
+  .pv-pager,
+  .pv-list a {
+    font-size: 14px;
+    gap: 10px;
+  }
+}
+@media (max-width: 390px) {
+  .pv-actions .pv-savefile {
+    display: none;
+  }
+  .pv-top .pv-inner {
+    gap: 5px;
+  }
+  .pv-tail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  .pv-top,
+  .pv-after,
+  .pv-toast,
+  .pv-finder {
+    display: none !important;
+  }
+}
+
+dialog.pv-location {
+  width: min(480px, calc(100% - 28px));
+  border: 1px solid var(--pv-edge);
+  padding: 22px;
+  border-radius: 12px;
+  background: var(--pv-panel);
+  color: var(--pv-text);
+  font: 15px/1.6 var(--pv-font);
+}
+.pv-location::backdrop {
+  background: #020810bb;
+}
+.pv-location p {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.pv-location input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--pv-chart);
+  color: var(--pv-text);
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--pv-edge);
+  margin: 16px 0;
+  font: 14px var(--pv-mono);
+}
+.pv-location button {
+  border-radius: 6px;
+  min-height: 38px;
+  cursor: pointer;
+  background: var(--pv-aqua);
+  color: #05241e;
+  font: 600 14px var(--pv-font);
+  border: 0;
+  padding: 0 16px;
+}
+/* Shared surfaces and hierarchy, keeping each lesson's mathematical colours,
+   native canvas coordinates, light reading mode and specialized controls. */
+body:has(.pv-top):not(:has(.scroll > .head, .repo-nav)) {
+  background: var(--pv-bg);
+  color: var(--pv-text);
+  font-family: var(--pv-font);
+  --panel: var(--pv-panel);
+  --canvas: var(--pv-chart);
+  --line: var(--pv-line);
+  --text: var(--pv-text);
+  --muted: var(--pv-sub);
+  --cyan: var(--pv-aqua);
+}
+body:has(.pv-top) .wrap:has(.hero),
+body:has(.pv-top) .wrap.hero,
+body:has(.pv-top) .hero ~ main.wrap {
+  max-width: 1256px;
+}
+body:has(.pv-top) .hero {
+  padding-top: 40px;
+}
+body:has(.pv-top) .hero .eyebrow {
+  color: var(--pv-aqua);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+body:has(.pv-top) .hero h1 {
+  font-size: clamp(30px, 3.6vw, 49px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+body:has(.pv-top) .hero :is(.nav, .toc) a {
+  border-radius: 7px;
+}
+body:has(.pv-top) :is(.hero, main) .card {
+  border-radius: 12px;
+}
+body:has(.pv-top) .catalog-nav,
+body:has(.pv-top) .hero .nav a[href='../../index.html'] {
+  display: none;
+}
+body:has(.pv-top) .repo-nav {
+  padding: 5px 24px;
+  font-size: 12px;
+}
+body:has(#pv-top[data-topic='power-series-radius']) {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+body:has(#pv-top[data-topic='power-series-radius']) .scroll {
+  max-width: min(720px, calc(100% - 40px));
+  margin-bottom: 48px;
+}
+body:has(.pv-top) :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.pv-top) {
+    scroll-behavior: auto;
+  }
+}
+@media (max-width: 660px) {
+  body:has(.pv-top) .hero {
+    padding-top: 25px;
+  }
+}
+body:has(.pv-top)
+  :is(.eq, .table-wrap, .math-display, .formula, .chartbox .cs, .tbl-wrap):focus-visible {
+  outline: 2px solid var(--pv-aqua);
+  outline-offset: 1px;
+}
+body:has(.pv-top) .toc .num {
+  opacity: 1;
+}
+body:has(.pv-top) .compare-card.warn .symbol {
+  color: #964522;
+}
+body:has(.pv-top) .formula:focus-visible {
+  outline-color: #087265;
+}
+body:has(#pv-top[data-topic='maxwell-euler']) {
+  --dim2: #9db1ca;
+}
+body:has(#pv-top[data-topic='maxwell-euler']) .small a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body:has(#pv-top[data-topic='hopf-maximum-principle']) {
+  --tx3: #a4b4ca;
+}
+</style>
+<!-- atlas:/head --></head>
+<body><!-- atlas:start -->
+<div class="pv-top" id="pv-top" role="navigation" aria-label="专题库" data-topic="weak-solutions-sobolev">
+  <div class="pv-inner">
+    <a class="pv-brand" href="../../index.html" aria-label="PDE Visualization 首页"><svg viewBox="0 0 40 38" fill="none" width="38" height="36" aria-hidden="true"><g stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M2 15C11 15 10 3 18 3S25 24 38 10" opacity="1"/><path d="M2 20C11 20 10 8 18 8S25 27 38 15" opacity="0.84"/><path d="M2 25C11 25 10 13 18 13S25 30 38 20" opacity="0.6799999999999999"/><path d="M2 30C11 30 10 18 18 18S25 33 38 25" opacity="0.52"/></g></svg><span>PDE <small>Visualization</small></span></a>
+    <div class="pv-crumb"><a class="pv-back" href="../../index.html#card-weak-solutions-sobolev"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>专题目录</span></a><span class="pv-divider">/</span>
+    <a href="../../index.html?category=elliptic#topics">势场与平衡</a><b>E05</b></div>
+    <div class="pv-actions">
+      <button type="button" class="pv-favorite" data-save="weak-solutions-sobolev" aria-pressed="false" aria-label="收藏弱解与 Sobolev 空间" title="收藏专题"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4z"/></svg></button>
+      <a class="pv-savefile" aria-label="下载当前专题 HTML" title="下载当前专题 HTML" href="index.html" download="weak-solutions-sobolev.html"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+      <button type="button" data-switch><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg> 切换专题 <kbd>/</kbd></button>
+    </div>
+  </div>
+</div>
+<!-- atlas:/start -->
 <header class="wrap hero">
   <div class="eyebrow">Weak solutions · 椭圆型 · 势场与平衡</div>
   <h1>弱解与 Sobolev 空间：<br>把方程"摊"开在积分里</h1>
@@ -575,5 +1134,307 @@ const WeakSolutionCore = (() => {
   document.getElementById("lm-poincare").textContent = lm.poincare.toFixed(4);
 })();
 </script>
-</body>
+<!-- atlas:end -->
+<div class="pv-after" role="navigation" aria-label="更多专题与帮助">
+  <div class="pv-inner">
+    <div class="pv-pager" role="navigation" aria-label="顺序阅读">
+      <a href="../poisson-green/index.html"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg><span>上一篇</span> Poisson 方程与格林函数</a>
+      <a href="#pv-top">返回顶部 ↑</a>
+      <a href="../burgers-equation/index.html"><span>下一篇</span> Burgers 方程与激波<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <div class="pv-more">
+      <strong>关联专题</strong>
+      <a href="../laplace-iterative/index.html"><b>M01</b> Laplace 方程的迭代解法<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="../morse-oscillator/index.html"><b>C11</b> Morse 势与分子振动<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="../poisson-green/index.html"><b>E04</b> Poisson 方程与格林函数<svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <div class="pv-tail"><a class="pv-back" href="../../index.html#card-weak-solutions-sobolev"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg> 返回专题目录</a>
+      <a href="../../index.html#learning">学习路线</a><a href="README.md">说明与源码</a><a href="../../index.html#offline">离线使用</a></div>
+  </div>
+</div>
+<dialog class="pv-finder" id="pv-finder" aria-label="切换专题">
+  <div class="pv-search"><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg><input type="search" id="pv-query" aria-label="检索全部专题" placeholder="输入方程、实验或关键词" autocomplete="off"><button type="button" aria-label="关闭专题搜索" data-close><svg class="pv-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+  <div class="pv-shortcuts"><a href="../../index.html#topics">专题目录</a><a href="../../studio/index.html">四模型联动实验</a><a href="../../index.html#learning">学习路线</a></div>
+  <div class="pv-result" role="status"></div>
+  <div class="pv-list"><a href="../reaction-diffusion/index.html" data-keywords="化学模型 反应与扩散 Fick 菲克 动力学 可逆一级 高斯 质量守恒 chemical kinetics reaction diffusion Gaussian pulse"><b>C01</b><span>可逆反应与扩散</span><small>化学模型</small></a>
+    <a href="../acid-base-front/index.html" data-keywords="化学模型 反应与扩散 neutralization acid base pH HCl NaOH Kw 水自解离 电中性 指示剂 酸碱滴定 erf"><b>C02</b><span>酸碱中和前沿</span><small>化学模型</small></a>
+    <a href="../porous-catalyst/index.html" data-keywords="化学模型 反应与扩散 Thiele modulus factor 反应工程 内扩散 催化效率 一级动力学 多孔介质 扩散限制 pellet"><b>C03</b><span>多孔球催化剂</span><small>化学模型</small></a>
+    <a href="../nernst-planck/index.html" data-keywords="化学模型 界面电化学 Scharfetter Gummel Nernst Planck 电迁移 玻尔兹曼 离子输运 电解质 电化学 finite volume"><b>C04</b><span>离子迁移与扩散</span><small>化学模型</small></a>
+    <a href="../double-layer/index.html" data-keywords="化学模型 界面电化学 Gouy Chapman Poisson Boltzmann PB 德拜长度 屏蔽 表面电荷 电容 电化学 德拜 玻尔兹曼"><b>C05</b><span>扩散双电层</span><small>化学模型</small></a>
+    <a href="../cottrell/index.html" data-keywords="化学模型 界面电化学 chronoamperometry 电化学 计时电流 恒电位 安培法 扩散层 电荷 Cottrell 法拉第 Robin"><b>C06</b><span>电位阶跃与计时安培</span><small>化学模型</small></a>
+    <a href="../cyclic-voltammetry/index.html" data-keywords="化学模型 界面电化学 CV cyclic voltammetry Randles Sevcik Ševčík 电化学 扫速 伏安曲线 Nernst 氧化还原 循环伏安法"><b>C07</b><span>循环伏安与可逆氧化还原</span><small>化学模型</small></a>
+    <a href="../chromatography/index.html" data-keywords="化学模型 分离与谱学 chromatography HPLC GC van Deemter 保留因子 理论塔板 高效液相色谱 分析化学 传质 色谱柱"><b>C08</b><span>色谱迁移与峰分离</span><small>化学模型</small></a>
+    <a href="../diffusion-nmr/index.html" data-keywords="化学模型 分离与谱学 PFG DOSY PGSE Stejskal Tanner Bloch Torrey 核磁共振 扩散系数 回波 磁共振"><b>C09</b><span>脉冲梯度扩散 NMR</span><small>化学模型</small></a>
+    <a href="../hydrogen-orbitals/index.html" data-keywords="化学模型 量子与材料 hydrogen atom orbital Schrödinger electron cloud 薛定谔 波函数 电子云 原子轨道 1s 2s 2p 3d 节面 量子化学"><b>C10</b><span>氢原子轨道</span><small>化学模型</small></a>
+    <a href="../morse-oscillator/index.html" data-keywords="化学模型 量子与材料 Morse vibrational spectrum energy Schrödinger IR 红外 分子光谱 量子化学 双原子分子 同位素效应 约化质量 非谐振子"><b>C11</b><span>Morse 势与分子振动</span><small>化学模型</small></a>
+    <a href="../cahn-hilliard/index.html" data-keywords="化学模型 量子与材料 Cahn Hilliard spinodal decomposition 相场 材料化学 旋节线 分解 粗化 自由能 四阶 模式 斑图"><b>C12</b><span>二元混合物相分离</span><small>化学模型</small></a>
+    <a href="../damped-wave/index.html" data-keywords="波动与振动  阻尼波动方程 受摩擦阻尼的弦 双曲型 波动 振动 能量 稳定性 唯一性 有限差分 damped wave 受摩擦阻尼的弦"><b>W01</b><span>受摩擦阻尼的弦</span><small>波动与振动</small></a>
+    <a href="../maxwell-euler/index.html" data-keywords="波动与振动  Maxwell Euler 麦克斯韦 欧拉 双曲型 非线性 电磁波 声波 介质 菲涅耳 FDTD Yee 激波管 HLL 守恒律 Maxwell 与 Euler 方程组"><b>W02</b><span>Maxwell 与 Euler 方程组</span><small>波动与振动</small></a>
+    <a href="../wave-dalembert/index.html" data-keywords="波动与振动  波动方程 d'Alembert 达朗贝尔 行波 特征线 依赖域 影响域 有限传播速度 反射 镜像 奇延拓 偶延拓 能量守恒 双曲型 wave characteristics 波动方程：d'Alembert 与特征线"><b>W03</b><span>波动方程与 d’Alembert 公式</span><small>波动与振动</small></a>
+    <a href="../circle-drum/index.html" data-keywords="波动与振动  圆形鼓面 圆膜 Bessel 贝塞尔 本征模态 节圆 节径 零点 频率比 极坐标 双曲型 波动 circle drum 圆形鼓面：Bessel 模态与节线"><b>W04</b><span>圆形鼓面与 Bessel 模态</span><small>波动与振动</small></a>
+    <a href="../first-order-characteristics/index.html" data-keywords="波动与振动  一阶方程 特征线 输运 变系数 源项 冲击时刻 拟线性 守恒律 Rankine Hugoniot 熵条件 Lax 双曲型 characteristics 一阶方程与特征线：输运、源项与冲击"><b>W05</b><span>一阶方程与特征线</span><small>波动与振动</small></a>
+    <a href="../wave-huygens/index.html" data-keywords="波动与振动  Huygens 惠更斯 强惠更斯原理 二维波动 三维波动 柱面波 球面波 尾巴 CFL 能量 双曲型 wave huygens 二维与三维波动：Huygens 原理与柱面波的尾巴"><b>W06</b><span>高维波动与 Huygens 原理</span><small>波动与振动</small></a>
+    <a href="../heat-equation/index.html" data-keywords="热与扩散  热方程 热传导 扩散 分离变量 模态衰减 热核 高斯 卷积 无穷传播速度 最大值原理 显式差分 FTCS 稳定性 von Neumann 抛物型 heat diffusion 热方程：分离变量、热核与差分稳定性"><b>D01</b><span>热方程与分离变量</span><small>热与扩散</small></a>
+    <a href="../fisher-kpp/index.html" data-keywords="热与扩散  Fisher KPP 反应扩散 行波 前沿 最小波速 逻辑斯谛 增长 扩散 抛物型 traveling wave Fisher–KPP 反应扩散：行波前沿与最小波速"><b>D02</b><span>Fisher–KPP 行波前沿</span><small>热与扩散</small></a>
+    <a href="../heat-reflection-duhamel/index.html" data-keywords="热与扩散  半直线 反射法 镜像 奇延拓 偶延拓 Dirichlet Neumann 绝热 Duhamel 杜阿梅尔 源项 热源 移动热源 Crank Nicolson 误差函数 抛物型 heat reflection source 半直线与带源的扩散：反射法与 Duhamel 原理"><b>D03</b><span>半直线扩散与 Duhamel 原理</span><small>热与扩散</small></a>
+    <a href="../laplace-rectangles-cuboids/index.html" data-keywords="势场与平衡  调和函数 Laplace 拉普拉斯 矩形 长方体 立方体 分离变量 傅里叶 正弦 双曲正弦 最大值原理 Strauss 6.1 6.2 椭圆型 harmonic rectangles cubes 调和函数：矩形与长方体"><b>E01</b><span>矩形与长方体上的调和函数</span><small>势场与平衡</small></a>
+    <a href="../harmonic-functions/index.html" data-keywords="势场与平衡  调和函数 Poisson 泊松 Laplace 平均值性质 强最大值原理 Green 格林 Dirichlet 能量 Strauss 椭圆型 harmonic mean maximum 调和函数：从边界到内部"><b>E02</b><span>调和函数与平均值原理</span><small>势场与平衡</small></a>
+    <a href="../hopf-maximum-principle/index.html" data-keywords="势场与平衡  Hopf 最大值原理 边界点引理 椭圆型 次调和 拉普拉斯 障碍函数 外法向导数 hopf maximum principle Hopf 最大值原理"><b>E03</b><span>Hopf 最大值原理</span><small>势场与平衡</small></a>
+    <a href="../poisson-green/index.html" data-keywords="势场与平衡  Poisson 泊松方程 基本解 格林函数 镜像法 半平面 圆盘 球 矩形 级数 五点差分 椭圆型 Green function Poisson 方程：基本解、格林函数与镜像法"><b>E04</b><span>Poisson 方程与格林函数</span><small>势场与平衡</small></a>
+    <a href="../weak-solutions-sobolev/index.html" data-keywords="势场与平衡  弱解 Sobolev 空间 变分法 Lax Milgram 存在唯一性 Galerkin 有限元 收敛阶 Poincare 常数 Rellich Kondrachov 紧性 weak solution 弱解与 Sobolev 空间：变分法与存在性" aria-current="page"><b>E05</b><span>弱解与 Sobolev 空间</span><small>势场与平衡</small></a>
+    <a href="../burgers-equation/index.html" data-keywords="非线性与耦合  Burgers 伯格 非线性 耦合 激波 冲击波 特征线 交叠 粘性 扩散 Cole-Hopf 科尔霍普 Godunov 有限体积 守恒律 shock viscosity Burgers 方程：激波形成与粘性平滑"><b>L01</b><span>Burgers 方程与激波</span><small>非线性与耦合</small></a>
+    <a href="../kdv-soliton/index.html" data-keywords="非线性与耦合  KdV 孤立子 孤子 二孤子 Hirota 碰撞 相位移动 守恒量 色散 非线性 谱方法 soliton KdV 方程：孤立子、二孤子碰撞与守恒量"><b>L02</b><span>KdV 孤立子与碰撞</span><small>非线性与耦合</small></a>
+    <a href="../turing-patterns/index.html" data-keywords="非线性与耦合  Turing 图灵 斑图 Gray Scott 反应扩散 失稳 色散关系 斑点 条纹 非线性 pattern formation Turing 斑图：Gray–Scott 反应扩散与图灵失稳"><b>L03</b><span>Turing 斑图与反应扩散</span><small>非线性与耦合</small></a>
+    <a href="../power-series-radius/index.html" data-keywords="级数与收敛  幂级数 收敛半径 收敛圆 比值判别法 逐项积分 逐项求导 复变函数 级数 柯西 阿达马 水墨 power series radius of convergence 幂级数同径图解"><b>A01</b><span>幂级数的收敛半径</span><small>级数与收敛</small></a>
+    <a href="../fourier-series/index.html" data-keywords="级数与收敛  傅里叶级数 Fourier 部分和 Gibbs 吉布斯 超调 Fejér 平均 系数衰减 光滑性 Parseval 正弦级数 余弦级数 奇延拓 偶延拓 分离变量 series 傅里叶级数：部分和与 Gibbs 现象"><b>A02</b><span>傅里叶级数与 Gibbs 现象</span><small>级数与收敛</small></a>
+    <a href="../laplace-iterative/index.html" data-keywords="数值方法  Laplace 迭代 Jacobi Gauss Seidel SOR 超松弛 谱半径 收敛速度 五点差分 数值方法 iterative solver Laplace 方程的迭代解法：Jacobi、Gauss–Seidel、SOR 与谱半径"><b>M01</b><span>Laplace 方程的迭代解法</span><small>数值方法</small></a>
+    <a href="../numerical-schemes/index.html" data-keywords="数值方法  数值稳定性 von Neumann 放大因子 CFL 色散 相位误差 FTCS 迎风 Lax Wendroff Crank Nicolson 数值方法 stability 数值稳定性与色散：von Neumann 判据、CFL 与相位误差"><b>M02</b><span>数值稳定性与色散</span><small>数值方法</small></a></div>
+</dialog>
+<div class="pv-toast" role="status" hidden></div>
+<script>(() => {
+  'use strict';
+  const root = document.querySelector('#pv-top');
+  const slug = root.dataset.topic;
+  const isTopic = !!slug;
+  const finder = document.querySelector('#pv-finder');
+  const toast = document.querySelector('.pv-toast');
+  let timer;
+  function notify(message) {
+    clearTimeout(timer);
+    toast.textContent = message;
+    toast.hidden = false;
+    timer = setTimeout(() => {
+      toast.hidden = true;
+    }, 3000);
+  }
+  const prefix = 'pde-visualization:v1:';
+  const memory = new Map();
+  function load(key) {
+    if (memory.has(key)) return memory.get(key);
+    try {
+      const value = JSON.parse(localStorage.getItem(prefix + key) || '[]');
+      if (Array.isArray(value)) return value.filter((x) => typeof x === 'string');
+    } catch {
+      /* file:// and private browsing can deny storage */
+    }
+    return [];
+  }
+  function store(key, value) {
+    try {
+      localStorage.setItem(prefix + key, JSON.stringify(value));
+      return true;
+    } catch {
+      memory.set(key, value);
+      return false;
+    }
+  }
+  function paint() {
+    const saved = new Set(load('bookmarks'));
+    document.querySelectorAll('[data-save]').forEach((button) => {
+      const active = saved.has(button.dataset.save);
+      button.setAttribute('aria-pressed', String(active));
+      button.title = active ? '取消收藏' : '收藏专题';
+    });
+    document.dispatchEvent(new CustomEvent('atlas:updated'));
+  }
+  const normalize = (text) =>
+    text
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/\p{Mark}/gu, '')
+      .replace(/['’]/g, '')
+      .replace(/[‐‑‒–—−-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  window.PDEAtlas = { normalize, load, store, notify };
+  for (const button of document.querySelectorAll('[data-save]')) {
+    button.addEventListener('click', () => {
+      const data = new Set(load('bookmarks'));
+      const id = button.dataset.save;
+      if (data.has(id)) data.delete(id);
+      else data.add(id);
+      const persisted = store('bookmarks', [...data]);
+      paint();
+      notify((data.has(id) ? '已收藏' : '已取消收藏') + (persisted ? '' : ' · 当前页面暂存'));
+    });
+  }
+  window.addEventListener('pageshow', paint);
+  window.addEventListener('storage', paint);
+  paint();
+  // Derive both optional navigation destinations from one repository ID.
+  const project = 'FelixJiashengFu/pde-visualization';
+  const [owner, repo] = project.split('/');
+  const pagesHost = owner.toLowerCase() + '.github.io';
+  const protocol = location.protocol === 'file:' ? 'https:' : location.protocol;
+  const online = protocol + '//' + pagesHost + '/' + repo + '/';
+  const subDir = isTopic ? 'topics/' + slug : root.hasAttribute('data-studio') ? 'studio' : '';
+  const detached =
+    subDir && location.protocol === 'file:' && !location.pathname.endsWith('/' + subDir + '/index.html');
+  if (detached) {
+    // A copied HTML file has no sibling folders. Keep all in-page anchors
+    // local; other lessons and documentation are optional online destinations.
+    const base = online + subDir + '/index.html';
+    for (const link of document.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      if (!href.startsWith('#') && !link.hasAttribute('download') && !/^[\w-]+:/.test(href)) {
+        link.href = new URL(href, base);
+        link.title = '在浏览器中联网打开';
+      }
+    }
+    root.querySelector('.pv-savefile').hidden = true;
+  }
+  if (location.hostname === pagesHost || detached) {
+    for (const link of document.querySelectorAll('a[href$="README.md"]')) {
+      const url = new URL(link.href);
+      if (url.href.startsWith(online)) {
+        url.hostname = 'github.com';
+        url.pathname = '/' + project + '/blob/main/' + url.pathname.slice(repo.length + 2);
+        link.href = url.href;
+      }
+    }
+  }
+  // Under file: the HTML already exists, and browsers may navigate to
+  // sibling files instead of honoring a download attribute. Reveal its path
+  // locally, without fetching files or putting local paths into share URLs.
+  if (location.protocol === 'file:' && !detached) {
+    for (const link of document.querySelectorAll('.pv-savefile, .download-topic')) {
+      const target = new URL(link.href);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = link.className;
+      button.title = '查看独立 HTML 的文件位置';
+      button.setAttribute('aria-label', '文件位置 · ' + link.download);
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.append(link.querySelector('svg'));
+      if (link.classList.contains('download-topic')) button.append('文件位置');
+      link.replaceWith(button);
+      button.addEventListener('click', () => {
+        const box = document.createElement('dialog');
+        box.className = 'pv-location';
+        box.setAttribute('aria-label', '独立 HTML 的文件位置');
+        const hint = document.createElement('p');
+        hint.textContent = '此专题已保存在本地。复制下面的 HTML 文件即可独立使用。';
+        const path = document.createElement('input');
+        path.type = 'text';
+        path.readOnly = true;
+        path.setAttribute('aria-label', '本地文件路径');
+        const decoded = decodeURIComponent(target.pathname);
+        path.value = /^\/[A-Za-z]:\//.test(decoded) ? decoded.slice(1).replaceAll('/', '\\') : decoded;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '关闭';
+        close.addEventListener('click', () => box.close());
+        box.addEventListener('close', () => box.remove(), { once: true });
+        box.append(hint, path, close);
+        document.body.append(box);
+        box.showModal();
+        path.select();
+      });
+    }
+  }
+  if (!isTopic) return;
+  store('recent', [slug, ...load('recent').filter((x) => x !== slug)].slice(0, 8));
+  if (document.referrer) {
+    const from = new URL(document.referrer),
+      home = new URL('../../', location.href);
+    if (
+      from.origin === location.origin &&
+      [home.pathname, home.pathname + 'index.html'].includes(from.pathname)
+    ) {
+      from.hash = 'card-' + slug;
+      document.querySelectorAll('.pv-back').forEach((a) => {
+        a.href = from.href;
+      });
+    }
+  }
+  const q = finder.querySelector('input');
+  const links = [...finder.querySelectorAll('.pv-list a')];
+  const keywords = links.map((a) => normalize(a.textContent + ' ' + a.dataset.keywords));
+  function filter() {
+    const words = normalize(q.value).split(' ');
+    links.forEach((a, i) => {
+      a.hidden = !words.every((w) => keywords[i].includes(w));
+    });
+    const n = links.filter((a) => !a.hidden).length;
+    finder.querySelector('.pv-result').textContent = n
+      ? n + ' 个专题  ·  ↑ ↓ 选择，回车进入'
+      : '没有匹配的专题，请换一个关键词';
+    finder.querySelector('.pv-list').scrollTop = 0;
+  }
+  function open() {
+    q.value = '';
+    finder.showModal();
+    filter();
+    q.focus();
+  }
+  root.querySelector('[data-switch]').addEventListener('click', open);
+  finder.querySelector('[data-close]').addEventListener('click', () => finder.close());
+  q.addEventListener('input', filter);
+  finder.addEventListener('click', (e) => {
+    if (e.target === finder) finder.close();
+  });
+  finder.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      finder.close();
+      return;
+    }
+    const entries = links.filter((a) => !a.hidden);
+    if (e.key === 'Enter' && e.target === q) {
+      e.preventDefault();
+      entries[0]?.click();
+    }
+    if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const index = entries.indexOf(document.activeElement);
+      const next = index + (e.key === 'ArrowDown' ? 1 : -1);
+      (entries[next] || q).focus();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key !== '/' ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.target.closest?.('input,textarea,select,[contenteditable]') ||
+      document.querySelector('dialog[open]')
+    )
+      return;
+    event.preventDefault();
+    open();
+  });
+})();
+</script><script>// Only add tab stops when a formula or table genuinely scrolls. Recheck
+// after typesetting, opening a proof, or changing the viewport.
+(() => {
+  const panes = [
+    ...document.querySelectorAll('.eq,.table-wrap,.math-display,.formula,.chartbox .cs,.tbl-wrap'),
+  ].filter((node) => !node.hasAttribute('tabindex'));
+  function sync() {
+    for (const el of panes) {
+      const overflow = el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
+      if (overflow && /auto|scroll/.test(getComputedStyle(el).overflowX)) el.tabIndex = 0;
+      else el.removeAttribute('tabindex');
+    }
+  }
+  let task;
+  const schedule = () => {
+    cancelAnimationFrame(task);
+    task = requestAnimationFrame(sync);
+  };
+  sync();
+  window.addEventListener('load', schedule);
+  document.fonts.ready.then(schedule);
+  document.addEventListener('toggle', schedule, true);
+  window.addEventListener('resize', schedule);
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(schedule);
+    for (const el of panes) observer.observe(el);
+  }
+})();
+</script>
+<!-- atlas:/end --></body>
 </html>

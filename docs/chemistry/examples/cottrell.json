@@ -1,0 +1,85 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "cottrell",
+  "parameters": {
+    "mode": 0,
+    "k": 75,
+    "D": 0.8,
+    "C": 1,
+    "area": 3,
+    "t": 0.8
+  },
+  "baseline": {
+    "mode": 1,
+    "k": 75,
+    "D": 0.8,
+    "C": 1,
+    "area": 3,
+    "t": 0.8
+  },
+  "controls": [
+    {
+      "key": "mode",
+      "label": "电极边界",
+      "unit": "",
+      "options": [
+        "完全吸收",
+        "有限表面反应"
+      ]
+    },
+    {
+      "key": "k",
+      "label": "表面速率 kₛ",
+      "unit": "μm/s"
+    },
+    {
+      "key": "D",
+      "label": "扩散系数 D",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "C",
+      "label": "体相浓度 c*",
+      "unit": "mM"
+    },
+    {
+      "key": "area",
+      "label": "电极面积 A",
+      "unit": "mm²"
+    },
+    {
+      "key": "t",
+      "label": "阶跃后时间 t",
+      "unit": "s"
+    }
+  ],
+  "readings": [
+    {
+      "name": "电流绝对值",
+      "value": 5.164254236709047,
+      "unit": "μA"
+    },
+    {
+      "name": "累计电荷绝对值",
+      "value": 8.262806778734475,
+      "unit": "μC"
+    },
+    {
+      "name": "表面浓度",
+      "value": 0,
+      "unit": "mM"
+    },
+    {
+      "name": "达到扩散极限",
+      "value": 100,
+      "unit": "%"
+    }
+  ],
+  "check": {
+    "name": "电荷收支偏差",
+    "value": 0.000003825371679866407,
+    "unit": "μC"
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/cottrell/index.html?modelVersion=1&mode=0&k=75&D=0.8&C=1&area=3&t=0.8&ref=1%2C75%2C0.8%2C1%2C3%2C0.8"
+}

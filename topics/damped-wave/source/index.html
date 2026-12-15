@@ -108,26 +108,26 @@
   <div class="panel">
     <h4>参数</h4>
     <div class="ctrls">
-      <label>摩擦 c</label><input id="s-c" type="range" min="0" max="2" step="0.02" value="0.4"><output id="o-c">0.40</output>
-      <label>波速 a</label><input id="s-a" type="range" min="0.4" max="2" step="0.02" value="1"><output id="o-a">1.00</output>
-      <label>长度 l</label><input id="s-l" type="range" min="0.5" max="2" step="0.05" value="1"><output id="o-l">1.00</output>
-      <label>播放速度</label><input id="s-sp" type="range" min="0" max="3" step="0.05" value="1"><output id="o-sp">1.00</output>
-      <label>模态数 N</label><input id="s-N" type="range" min="20" max="300" step="10" value="160"><output id="o-N">160</output>
-      <label>外源幅度</label><input id="s-fa" type="range" min="0" max="0.12" step="0.005" value="0"><output id="o-fa">0.000</output>
-      <label>外源频率 ω</label><input id="s-fw" type="range" min="0" max="4" step="0.1" value="1.7"><output id="o-fw">1.70</output>
+      <label for="s-c">摩擦 c</label><input id="s-c" type="range" min="0" max="2" step="0.02" value="0.4"><output id="o-c">0.40</output>
+      <label for="s-a">波速 a</label><input id="s-a" type="range" min="0.4" max="2" step="0.02" value="1"><output id="o-a">1.00</output>
+      <label for="s-l">长度 l</label><input id="s-l" type="range" min="0.5" max="2" step="0.05" value="1"><output id="o-l">1.00</output>
+      <label for="s-sp">播放速度</label><input id="s-sp" type="range" min="0" max="3" step="0.05" value="1"><output id="o-sp">1.00</output>
+      <label for="s-N">模态数 N</label><input id="s-N" type="range" min="20" max="300" step="10" value="160"><output id="o-N">160</output>
+      <label for="s-fa">外源幅度</label><input id="s-fa" type="range" min="0" max="0.12" step="0.005" value="0"><output id="o-fa">0.000</output>
+      <label for="s-fw">外源频率 ω</label><input id="s-fw" type="range" min="0" max="4" step="0.1" value="1.7"><output id="o-fw">1.70</output>
     </div>
     <div class="row">
-      <select id="sel-phi">
+      <select id="sel-phi" aria-label="初位移">
         <option value="pluck">初位移：拨弦（三角）</option>
         <option value="gauss">初位移：高斯波包</option>
         <option value="m1">初位移：单模态 sin(πx/l)</option>
         <option value="m12">初位移：前两模态叠加</option>
       </select>
-      <select id="sel-psi">
+      <select id="sel-psi" aria-label="初速度">
         <option value="zero">初速度 ψ = 0</option>
         <option value="m2">初速度 ψ = 0.5·sin(2πx/l)</option>
       </select>
-      <select id="sel-fm">
+      <select id="sel-fm" aria-label="外源空间形状">
         <option value="1">外源空间形状 sin(πx/l)</option>
         <option value="3" selected>外源空间形状 sin(3πx/l)</option>
         <option value="5">外源空间形状 sin(5πx/l)</option>

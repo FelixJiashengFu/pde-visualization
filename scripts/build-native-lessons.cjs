@@ -1,3 +1,4 @@
+const { wrapLesson } = require('../site/frame.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const katex = require('../topics/hopf-maximum-principle/source/vendor/katex.min.js');
@@ -50,6 +51,7 @@ for (const lesson of lessons) {
   let html = renderMath(template).replace('<!doctype html>', `<!doctype html>\n${generatedNotice}`);
   if (html.includes(threeMarker)) html = embedThree(html, source);
 
+  html = wrapLesson(html, lesson);
   const output = path.join(folder, 'index.html');
   if (checkOnly) {
     if (readText(output) !== html) {

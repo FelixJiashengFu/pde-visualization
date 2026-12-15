@@ -1,0 +1,74 @@
+{
+  "format": "pde-visualization/lab",
+  "version": 1,
+  "topic": "acid-base-front",
+  "parameters": {
+    "acid": 1,
+    "base": 1,
+    "D": 1.5,
+    "pKa": 7.1,
+    "t": 4
+  },
+  "baseline": {
+    "acid": 2,
+    "base": 1,
+    "D": 1.5,
+    "pKa": 7.1,
+    "t": 4
+  },
+  "controls": [
+    {
+      "key": "acid",
+      "label": "左侧强酸",
+      "unit": "mM"
+    },
+    {
+      "key": "base",
+      "label": "右侧强碱",
+      "unit": "mM"
+    },
+    {
+      "key": "D",
+      "label": "扩散系数 D",
+      "unit": "10⁻⁹ m²/s"
+    },
+    {
+      "key": "pKa",
+      "label": "指示剂 pKₐ",
+      "unit": ""
+    },
+    {
+      "key": "t",
+      "label": "接触时间 t",
+      "unit": "s"
+    }
+  ],
+  "readings": [
+    {
+      "name": "中性点位置",
+      "value": -2.338057186191159e-14,
+      "unit": "μm"
+    },
+    {
+      "name": "原点 pH",
+      "value": 7,
+      "unit": ""
+    },
+    {
+      "name": "原点碱式比例",
+      "value": 44.268836623770746,
+      "unit": "%"
+    },
+    {
+      "name": "扩散尺度 2√Dt",
+      "value": 154.91933384829667,
+      "unit": "μm"
+    }
+  ],
+  "check": {
+    "name": "中性点 pH 偏差",
+    "value": 4.82280881897168e-13,
+    "unit": ""
+  },
+  "url": "https://felixjiashengfu.github.io/pde-visualization/topics/acid-base-front/index.html?modelVersion=1&acid=1&base=1&D=1.5&pKa=7.1&t=4&ref=2%2C1%2C1.5%2C7.1%2C4"
+}
